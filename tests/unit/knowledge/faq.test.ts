@@ -248,6 +248,20 @@ describe('answers written by the model', () => {
     expect(hits.map(({ text }) => text).join()).not.toContain('满 99 元');
   });
 
+  it('stay when a person has changed them, but name a source only as long as it says so', async () => {
+    const { db, knowledge, site, id } = await world();
+    db.prepare("UPDATE faqs SET origin = 'person', answer = '满 99 元就包邮。'").run();
+    knowledge.bumpVersion(site.id);
+    const match = () => knowledge.matchFaq(site.id, '包邮吗');
+    const change = (content: string) =>
+      knowledge.upsert(site.id, { kind: 'text', title: '运费', content }, { id });
+    expect(match()?.evidence).toHaveLength(1);
+    await change('# 运费\n\n满 199 元包邮。');
+    expect(match()).toMatchObject({ answer: '满 99 元就包邮。', evidence: [] });
+    await change(`# 运费\n\n${quote}`);
+    expect(match()?.evidence).toHaveLength(1);
+  });
+
   it('are not served without their document', async () => {
     const { knowledge, site, id, match } = await world();
     knowledge.remove(site.id, id);
@@ -259,5 +273,34 @@ describe('answers written by the model', () => {
     addFaq(db, site.id, '请问包邮吗', [], '全部包邮。');
     knowledge.bumpVersion(site.id);
     expect(match()).toBe('全部包邮。');
+  });
+});
+
+describe('two languages', () => {
+  const ZH = 'FlowMic 是什么？';
+  const EN = 'What is FlowMic?';
+  const id = (asked: string, lang?: 'zh' | 'en') => knowledge.matchFaq(site.id, asked, lang)?.id;
+
+  it('answers each question with the entry in its language', () => {
+    db.exec('DELETE FROM faqs');
+    const zh = addFaq(db, site.id, ZH, [], '一个语音输入工具。');
+    const en = addFaq(db, site.id, EN, [], 'A voice typing tool.');
+    knowledge.bumpVersion(site.id);
+    expect(id(ZH, 'en')).toBe(zh);
+    expect(id(EN, 'zh')).toBe(en);
+  });
+
+  it('leaves a question to the model when only another language has an entry', () => {
+    expect(score(EN, ZH)).toBe(0);
+    expect(score('FlowMic Cord 是什么', 'What is FlowMic Cord?')).toBe(0);
+  });
+
+  it('takes the language of the visitor for a question that shows none', () => {
+    db.exec('DELETE FROM faqs');
+    const zh = addFaq(db, site.id, 'FlowMic Cord', [], '一根虚拟的麦克风线。');
+    const en = addFaq(db, site.id, 'FlowMic Cord?', [], 'A virtual microphone cable.');
+    knowledge.bumpVersion(site.id);
+    expect(id('FlowMic Cord?', 'zh')).toBe(zh);
+    expect(id('FlowMic Cord?', 'en')).toBe(en);
   });
 });

@@ -8,7 +8,7 @@ All errors have the same shape:
 { "error": { "code": "rate_limited", "message": "…", "retryAfter": 30 } }
 ```
 
-`code` is one of `bad_request` `unknown_site` `origin_not_allowed` `invalid_token` `challenge_required` `rate_limited` `busy` `too_long` `not_found` `unauthorized` `conflict` `with_human` `read_only` `upstream_error` `internal`. `read_only` only comes from the trial console on the website of this project. When a limit is reached, there is a `Retry-After` header as well.
+`code` is one of `bad_request` `unknown_site` `origin_not_allowed` `invalid_token` `challenge_required` `rate_limited` `busy` `too_long` `not_found` `unauthorized` `address_not_allowed` `person_only` `conflict` `with_human` `read_only` `upstream_error` `internal`. `address_not_allowed` and `person_only` only come for requests with an API key. `read_only` only comes from the trial console on the website of this project. When a limit is reached, there is a `Retry-After` header as well.
 
 `GET /healthz` returns `{"ok":true}`.
 
@@ -167,9 +167,35 @@ They go to the first of these that exists:
 
 ## Admin API `/admin/api`
 
+A program uses an API key, and the console uses a session with a cookie. For AI agents there is a guide that explains the whole work with this API, with an example for each step: [AGENT.md](AGENT.md). Every server also serves it at `/agent.md`, and in Chinese at `/agent.zh.md`.
+
+### With an API key
+
+An owner makes a key in the console under “API keys”. Send it with every request:
+
+```
+Authorization: Bearer popbell_…
+```
+
+Cookies are ignored then, and no `X-Popbell-CSRF` is needed. A key has a role, may be limited to certain addresses and may have an end. It can do what its role and the present role of its maker's account both allow. It stops working when it expires or is revoked, and when that account is disabled or removed.
+
+| Status | `code` | Reason |
+|---|---|---|
+| 401 | `unauthorized` | The key is wrong, expired or revoked. The message does not say which |
+| 403 | `address_not_allowed` | The key may not be used from this address, which is named in the message |
+| 403 | `person_only` | No key may do this: everything under `/keys`, `POST /password`, `POST /logout`, `PATCH /me`, signing in, and making, changing or removing the account of an owner |
+| 403 | `unauthorized` | The role does not allow it |
+| 429 | `rate_limited` | More than 600 requests a minute with one key, or more than 30 refused ones a minute from one address |
+
+What a key does is recorded in the activity log under the account of its maker, with the name of the key in `key`. In live support, a key counts as present for 30 seconds after `PUT /live/available` `{on: true}`, claiming, writing or typing, or as long as `GET /live/stream` is open. Visitors then see the name of the account that made the key.
+
+### With a session
+
 To sign in, use `POST /setup`, `/login` or `/join`. You get the cookie `popbell_admin` (HttpOnly, SameSite=Strict, 7 days) and `csrf` in the answer. All requests except `GET` need it in the header `X-Popbell-CSRF`. Bodies are `application/json`, except for file uploads. Requests from other websites are refused.
 
-Every account has a role, which is checked with every request. Without permission the answer is `403`.
+### Roles and requests
+
+Every account and every key has a role, which is checked with every request. Without permission the answer is `403`. An address that does not exist answers `404` for every role.
 
 - `agent`: conversations, live support, leads and messages, and the overview of the website.
 - `editor`: also the knowledge base, Prep, unanswered questions, exports and deleting conversations. Of the website's settings, an editor can change only `settings.behavior.autoPrep`.
@@ -177,7 +203,7 @@ Every account has a role, which is checked with every request. Without permissio
 
 | Method and path | Description |
 |---|---|
-| `GET /me` | `{state: "setup"\|"login"\|"ready", needsLogin?, csrf?, user?, publicUrl?, version, demo}` |
+| `GET /me` | `{state: "setup"\|"login"\|"ready", needsLogin?, csrf?, user?, key?, publicUrl?, version, demo}`. With an API key, `key` is `{id, name, role, expiresAt}`, `csrf` is missing, and `user` is who made the key, with the role that counts |
 | `PATCH /me` | `{name}`, your own name, which visitors see when they talk to you |
 | `POST /setup` | `{token, password}`. The one-time token is in the log of the server |
 | `POST /login` `{login?, password}`, `POST /logout` | Sign in and out. `login` is required when `needsLogin` is true |
@@ -186,21 +212,27 @@ Every account has a role, which is checked with every request. Without permissio
 | `GET /users`, `POST /users` | Owners only. The members; invite one with `{login, name?, role, password?}`, which returns `{user, code, expiresAt}` |
 | `PATCH` `DELETE /users/:id` | Owners only. `PATCH {login?, name?, role?, disabled?, password?}`. Whoever is disabled or removed is signed out at once |
 | `POST /users/:id/invite` | Owners only. `{password?}`, returns a new `{user, code, expiresAt}`, also to reset a password. Earlier codes stop working, and so do all codes of an account that is made an owner |
-| `GET /audit?limit=&offset=` | Owners only. What was done by whom, kept for 180 days |
+| `GET /keys` | Owners only, never with a key, like the next three. `{items, address}`: the API keys, newest first, and the address this request came from. The key itself is not in it, only its last characters in `hint`. `problem` is `expired`, `creator` (the account of its maker is disabled) or `null` |
+| `POST /keys` | `{name, role, allowedIps, days, password}`, all required, returns `{key, secret}`. `secret` is the key and is shown only this once. `allowedIps`: up to 20 IPv4 or IPv6 addresses or networks such as `203.0.113.0/24`; an empty list allows any address. `days`: 1 to 3650, or `null` for no end. `password` is your own. At most 50 keys, then 409 |
+| `PATCH /keys/:id` | `{name?, allowedIps?, password}`. For another role or another end, make a new key |
+| `DELETE /keys/:id` | Revokes it at once |
+| `GET /audit?limit=&offset=` | Owners only. What was done by whom, and with which API key (`key`), kept for 180 days |
+| `GET /events?after=&limit=&site=&types=` | What needs attention, the oldest first, for programs that look in now and then: `{items, cursor, more, hidden}`. Without `after` there are no items, only the cursor of this moment; send the last `cursor` as `after` and each event comes once. `limit`: 1 to 200, default 50. `types`, with commas: `lead.created` `message.created` `human.waiting` `human.missed` `rating.negative` `question.unanswered` `limit.reached` `model.failing` `model.recovered`, and from `editor` up `prep.finished` `prep.paused` `prep.failed` `crawl.failed` `document.failed`. `hidden` names the types that the role does not get. `summary` is written by the server; only `visitorText` holds a visitor's words. Events are kept for 90 days, and reading changes nothing. 400 for an unknown cursor or type, 404 for an unknown `site`. See `AdminEvent` in `src/shared/api.ts` |
 | `GET /sites`, `POST /sites` | List; create with `{name, baseUrl, allowedOrigins?, settings?}` |
 | `GET` `PATCH` `DELETE /sites/:id` | Read, change in part, delete. `settings.behavior.timeZone` is the IANA name of a time zone, such as `America/New_York`, and decides which date the model is told. Empty stands for the time zone of the server process, and an unknown name is refused with 400. Daily limits always count in UTC |
 | `POST /sites/:id/notify/test` | Owners only. Sends the summary of the last seven days, today included, to the saved notification address. Returns `{ok: true}` or `{ok: false, problem, detail}`; `problem` is `refused`, `unreachable` or `busy`, and `detail` is the HTTP status, what the chat tool answered, or why there was no connection. 400 without an address |
 | `GET /sites/:id/channels` | `{seen}`: where the assistant has been opened. `channel` is `web` (website), `page` (chat page) or `wechat` (mini program), and `source` is the origin of the website or the AppID. `lastAt` changes at most once an hour. Trying it in the console does not count |
 | `POST /sites/:id/channels/check` `{url?}` | Owners only. Reads one page of the website and checks the line of code. It looks only at the HTML that the server returns and runs no scripts, so code added by a tag manager is reported as `missing`, and code that another script on the page will load as `later`. At most 10 times a minute for each website. See `InstallCheck` for the values of `result` |
 | `GET /sites/:id/identity`, `POST /sites/:id/identity/rotate` | Owners only. The secret for signed-in visitors, `{secret}`; replace it, after which the old one stops working at once. Both are recorded in the audit log |
-| `GET /sites/:id/overview?days=30` | Statistics for 1 to 365 days |
+| `GET /sites/:id/overview?days=30`, `?from=&to=` | Statistics for the last 1 to 365 days, or from one day to another, both included, at most 366. Days are UTC days, written `2026-12-01`. `days` has the figures of each day, with `tokens` for visitors and `prepTokens` for Prep, and is kept for good. `answers` (kinds of answers), `channels` and `support` (requests for a person, how many got a reply and how fast) come from stored conversations. `topGaps` and `tokensToday` are always as of now. See `AdminOverview` in `src/shared/api.ts` |
 | `GET /sites/:id/documents?q=&limit=&offset=` | The documents |
-| `POST /sites/:id/documents` | Text written by hand, `{title, content}` |
-| `POST /sites/:id/files` | `multipart/form-data` with the field `file`, up to 10 MB: .docx .xlsx .pptx .pdf .csv .tsv .md .txt .html .png .jpg .webp .gif. A file with the same name is replaced. The prep model reads images and scanned pages; the answer then has `state: "reading"`, and `GET /documents/:id` shows the progress. If the file is refused, `error.problem` is a code for the reason, see `src/shared/files.ts` |
-| `GET` `PATCH` `DELETE /documents/:id` | `PATCH {title?, content?, suggestions?}`. `state`: `ready` `reading` `failed`; `progress` such as `"3/12"`; `problem` is why it failed or what is missing; `readBy`: `text` `vision` (a model read it from pictures) `browser` |
-| `POST /sites/:id/crawl` | `{startUrl?, maxPages?}`, returns the job. `maxPages` is 500 unless given, at most 5000; `left` in the job counts the pages that were found beyond it. `startUrl` can be on an allowed origin or on one of `behavior.sources`, and then reading starts only there. Without it, or with the start page of the website, `behavior.sources` are read as well |
+| `POST /sites/:id/documents` | Text written by hand, `{title, content, url?}`. More than 200 or 500,000 characters answer 400, also with `PATCH`. `url` is an `http` or `https` page of the website or of an allowed origin, and sources link to it |
+| `POST /sites/:id/files` | `multipart/form-data` with the field `file` and optionally `url`, up to 10 MB: .docx .xlsx .pptx .pdf .csv .tsv .md .txt .html .png .jpg .webp .gif. A file with the same name is replaced. The prep model reads images and scanned pages; the answer then has `state: "reading"`, and `GET /documents/:id` shows the progress. If the file is refused, `error.problem` is a code for the reason, see `src/shared/files.ts` |
+| `GET` `PATCH` `DELETE /documents/:id` | `PATCH {title?, content?, suggestions?, url?}` (`url: null` takes it away; a page keeps its own address). `state`: `ready` `reading` `failed`; `progress` such as `"3/12"`; `problem` is why it failed or what is missing; `readBy`: `text` `vision` (a model read it from pictures) `browser` |
+| `POST /sites/:id/crawl` | `{startUrl?, maxPages?, include?, exclude?, urls?}`. `include` and `exclude` are up to 50 paths each (`/zh-cn/` is that page and everything below it, `*` and `**` as in `hideOn`), `urls` up to 200 single pages, which are then read without sitemap or links, and not together with paths. Any of the three replaces the stored choice `settings.behavior.reading`, which also holds for later crawls and pages learned from visits; pages outside it are neither read nor removed; `behavior.sources` are not affected. With a choice while a crawl is running: 409. Returns the job with `alreadyRunning`: `true` when it was started before, and this request changed nothing. `maxPages` is 500 unless given, at most 5000; `left` in the job counts the pages that were found beyond it. `startUrl` can be on an allowed origin or on one of `behavior.sources`, and then reading starts only there. Without it, or with the start page of the website, `behavior.sources` are read as well |
+| `POST /sites/:id/try` | `{question, lang?, pageUrl?}`: the answer that a visitor would get, `{answer, by, answered, offTopic?, modelFailed?, sources, faqId?, tokens, ms}`. `by`: `faq` `model` `quote` `none`. Nothing is stored except the tokens, and the answer cache is not used. 30 a minute for each account or key, 4 at once |
 | `GET /sites/:id/crawls`, `POST /crawls/:id/cancel` | The jobs; stop one. `needBrowser` is the number of pages whose text could not be read because there is no browser. `kept` is the number of known pages that the website did not show this time and that stay for now, see [ARCHITECTURE.md](ARCHITECTURE.md#page-awareness) |
-| `GET /sites/:id/faqs`, `POST /sites/:id/faqs` | `{question, answer, variants?, enabled?}` |
+| `GET /sites/:id/faqs?q=&origin=&enabled=&updatedAfter=&limit=&offset=`, `POST /sites/:id/faqs` | Without parameters a list of all entries; with any of them `{items, total}`. `POST`: `{question, answer, variants?, enabled?}` |
 | `POST /sites/:id/faqs/import` | `{csv}` with the columns question, answer and other phrasings (separated by `\|`; a `\|` within a phrasing is written `\\|`), and optionally a fourth column in which `no` stands for disabled. The columns may be separated by commas, semicolons or tabs. Returns `{imported, skipped}`; lines without a question or an answer are skipped |
 | `PATCH` `DELETE /faqs/:id` | Change, delete. Entries with `origin: "ai"` were written by Prep, and `evidence` is the text they rest on. After a change to the question, the answer or the phrasings, an entry counts as written by a person |
 | `GET /sites/:id/prep` | The state of Prep: progress, coverage, topics, how many questions need a person, sources it suggests. `blocked` says why it cannot start |
@@ -208,21 +240,21 @@ Every account has a role, which is checked with every request. Without permissio
 | `POST /sites/:id/prep/stop` | Stops it. What is finished stays |
 | `GET /sites/:id/prep/items?status=&limit=&offset=` | The questions. `status`: `open` (default, everything that waits for a person) `answered` `conflict` `missing` `unsure` `ignored` |
 | `GET /sites/:id/prep/map` | All questions that are not ignored, sorted by topic, for the knowledge map: `{topics: {topic, questions}[]}` |
-| `POST /prep/items/:id/settle` | `{option}` chooses one of the suggested answers, counted from 0, or `{answer}` gives one in your own words. It is published as an FAQ entry written by a person and takes no model |
+| `POST /prep/items/:id/settle` | `{option}` chooses one of the suggested answers, counted from 0, or `{answer}` gives one in your own words. It is published as an FAQ entry written by a person. The model may turn a short answer of your own into a full sentence |
 | `POST /prep/items/:id/ignore` `{ignored}` | Ignore or restore. Ignoring withdraws the answer by AI, and the question does not come up again |
 | `POST /sites/:id/prep/sources` `{origin, accept}` | Accepting adds it to `behavior.sources` and starts reading it. A source that was turned down is not suggested again |
-| `GET /sites/:id/conversations?filter=&q=&limit=&offset=` | `filter`: `all` `unanswered` `negative` `interested` (seems to ask about prices, custom orders or stock, guessed from the words) |
-| `GET` `PATCH` `DELETE /conversations/:id` | `PATCH {blocked}` blocks or unblocks. `channel` is where the visitor is, and `user` is the visitor who is signed in, `{id, name}`, or `null` |
+| `GET /sites/:id/conversations?filter=&q=&from=&to=&limit=&offset=` | The latest activity first. With `from` and `to` (UTC days, both included), only conversations with a matching message in this time. `filter`: `all` `unanswered` `negative` `interested` (seems to ask about prices, custom orders or stock, guessed from the words) |
+| `GET` `PATCH` `DELETE /conversations/:id` | `PATCH {blocked}` blocks or unblocks. `channel` is where the visitor is, and `user` is the visitor who is signed in, `{id, name}`, or `null`. `ratingReason` in a message is what the visitor wrote with the rating |
 | `GET /live` | Staff who are available and the conversations going on: `{available, staff, conversations}` |
 | `PUT /live/available` | `{on}`, whether you take conversations |
-| `GET /live/stream` | SSE (`EventSource`): `live` (as above, after every change), `message`, `typing`, and `contacts` (leads or messages have changed; `added` is `lead` or `message` when a visitor has just left one, and the contact details are not included). After a broken connection, messages of the last hour are sent again from `Last-Event-ID`. Everyone can have 5 open; the next one gets 429 |
+| `GET /live/stream` | SSE (`EventSource`): `live` (as above, after every change), `message`, `typing`, and `contacts` (leads or messages have changed; `added` is `lead` or `message` when a visitor has just left one, and the contact details are not included). After a broken connection, messages of the last hour are sent again from `Last-Event-ID`. Every person and every key can have 5 open; the next one gets 429 |
 | `POST /conversations/:id/claim` | Take over a conversation. 409 if somebody else has it already; an owner can take it from them after 10 seconds |
 | `POST /conversations/:id/messages` | `{text, clientId}` → `{message}`. Only whoever has taken over can send |
 | `POST /conversations/:id/typing`, `/release` | You are typing; end it and hand back to the assistant |
-| `POST /conversations/:id/draft` | `{text, sources}`: a reply drafted from the knowledge base, at most 10 times a minute for each person. An empty `text` means that nothing was found |
-| `GET /sites/:id/gaps?status=open` | Unanswered questions |
-| `PATCH /gaps/:id` `{status}`, `POST /gaps/:id/answer` `{answer}` | Change the status; answer it, which creates an FAQ entry |
-| `GET /sites/:id/contacts?kind=`, `PATCH` `DELETE /contacts/:id` | Contact details left by visitors. `kind`: `all` (default) `leads` `messages`; `lead` says for each which one it is, guessed from the words of the question. `PATCH {read}`, which for a lead means that somebody has got in touch |
+| `POST /conversations/:id/draft` | `{text, sources}`: a reply drafted from the knowledge base, at most 10 times a minute for each person or key. An empty `text` means that nothing was found |
+| `GET /sites/:id/gaps?status=open&limit=&offset=` | Unanswered questions. `{items, total}` with `limit` or `offset`, otherwise a list of at most 500 |
+| `PATCH /gaps/:id` `{status}`, `POST /gaps/:id/answer` `{answer}` | Change the status; answer it, which creates an FAQ entry. 409 when it is resolved already |
+| `GET /sites/:id/contacts?kind=&from=&to=&limit=&offset=`, `PATCH` `DELETE /contacts/:id` | Contact details left by visitors, newest first; `from` and `to` are UTC days, both included. `{items, total}` with `limit` or `offset`, otherwise a list of the latest 1,000. `kind`: `all` (default) `leads` `messages`; `lead` says for each which one it is, guessed from the words of the question. `PATCH {read}`, which for a lead means that somebody has got in touch |
 | `GET /sites/:id/conversations/export?format=csv\|json&filter=&from=&to=` | Download conversations. `from` and `to` are UTC days, `YYYY-MM-DD`. It contains the conversations with a matching message in this time, each one in full. The last columns of the CSV are `channel`, `user_id`, `user_name`. Its times are in the time zone of the website; in JSON they are UTC |
 | `GET /sites/:id/contacts/export?format=csv\|json&kind=` | Download leads and messages, `kind` as above. The CSV has a column `lead` |
 | `GET /sites/:id/faqs/export` | Download the FAQ as CSV, which can be imported as it is |
@@ -235,6 +267,19 @@ Every account has a role, which is checked with every request. Without permissio
 | `GET` `PUT /system/verify-files` | Owners only. `{files: {name, content}[]}`: text files with which WeChat and others confirm who owns a domain. They appear at the root of this server as `/<name>`. At most 5; `name` ends in `.txt`, and the content is plain text of up to 500 characters. `PUT` replaces all files |
 
 An invitation link is `<address of this server>/admin/#/join/<code>`. It is valid for 7 days and works once. The code is returned only when it is created, and the server stores only its hash. To create an owner, or to change or remove the account of another owner, put your own password into `password`.
+
+### What an add-on adds
+
+A server can run with an [add-on](ARCHITECTURE.md#an-add-on). `GET /me` then has `extension`, `{name, active}`, and the end of `/agent.md` describes its own requests. If the add-on translates, these fields appear. Without it they are missing, and nothing else changes.
+
+| Where | Field |
+|---|---|
+| Messages, leads and messages to the team | `lang`, the language of the text, and `translation`, `{lang, text, state}`. `state` is `ok`, `doubt` (a person should look at it) or `failed` (then `text` is empty). The admin API has the text as it was written, and in `translation` what the other side reads. The widget API has the text in the visitor's language, and in `translation` the original |
+| `GET /events` | `visitorTranslation`, `{lang, text}`, beside `visitorText` |
+| `GET /live/stream` | The event `changed`: a message that was sent before, now with its translation |
+| `POST /conversations/:id/messages` | 409 with `error.reply`: nothing was sent, because somebody has to look at the translation first. Send it again with the same `clientId` and `confirmed`, the text as it should go out |
+| `POST /sites/:id/try` | `translated`, `{lang, question, original?, faults}` |
+| The exports of conversations and leads | The columns `lang` and `translation` at the end |
 
 ## Webhook
 

@@ -19,7 +19,7 @@ import type {
   PrepRun,
   PrepStatus,
 } from '../../src/shared/api.ts';
-import { launchBrowser } from './browser.ts';
+import { BROWSER, launchBrowser } from './browser.ts';
 import { freePort } from './port.ts';
 
 const PASSWORD = 'correct horse battery';
@@ -28,7 +28,7 @@ const PAGES = [
   ...['knowledge', 'knowledge/faq'],
   ...['', '/page', '/app', '/wechat', '/users', '/server'].map((place) => `channels${place}`),
 ].map((page) => `#/sites/demo/${page}`);
-const ROUTES = [...PAGES, '#/model', '#/team', '#/account', '#/new-site'];
+const ROUTES = [...PAGES, '#/model', '#/team', '#/keys', '#/account', '#/new-site'];
 
 let child: ChildProcess;
 let dataDir: string;
@@ -72,11 +72,12 @@ async function signIn(
   width: number,
   locale: string,
   timezoneId?: string,
+  origin = base,
 ): Promise<{ page: Page; problems: string[] }> {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale, timezoneId });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
-  await page.goto(`${base}/admin/`);
+  await page.goto(`${origin}/admin/`);
   await page.locator('input[type=password]').fill(PASSWORD);
   await page.keyboard.press('Enter');
   // On a phone the navigation is there, but out of sight.
@@ -126,6 +127,50 @@ it.each([
     await page.context().close();
   },
 );
+
+it('asks for the script of an add-on only when there is one, shares its parts, and works when it is missing', async () => {
+  const { page, problems } = await signIn(1440, 'en-US');
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  // The build that is tested may have an add-on of its own.
+  let extension: object | undefined;
+  let body = '';
+  await page.route('**/admin/api/me', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), extension } });
+  });
+  await page.route('**/admin/extension.js', (route) =>
+    route.fulfill(body ? { contentType: 'text/javascript', body } : { status: 404 }),
+  );
+  await page.reload();
+  await page.locator('main h1').waitFor();
+  await page.waitForLoadState('networkidle');
+  expect(asked).not.toContain('/admin/extension.js');
+
+  extension = { name: 'Sample', active: true };
+  await page.reload();
+  await page.getByText(en.shell.extensionFailed).waitFor();
+  await go(page, '#/extension/sample');
+  await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/\/overview$/);
+  // The browser and the console both say that the script is missing. Nothing else may go wrong.
+  expect(problems.filter((problem) => !problem.includes('404'))).toEqual([]);
+  problems.length = 0;
+
+  body = `import { jsx, useState, Button, PageHead } from './app.js';
+    const View = () => {
+      const [n, setN] = useState(0);
+      return [jsx(PageHead, { title: 'Sample' }), jsx(Button, { onClick: () => setN(n + 1), children: 'Count ' + n })];
+    };
+    const title = { zh: '样例', en: 'Sample' };
+    export default { pages: [{ name: 'sample', title, icon: 'gear', duty: 'manage', view: View }] };`;
+  await page.reload();
+  await page.getByRole('link', { name: 'Sample', exact: true }).click();
+  await page.getByRole('button', { name: 'Count 0' }).click();
+  await page.getByRole('button', { name: 'Count 1' }).waitFor();
+  expect(await page.title()).toBe('Sample · Popbell');
+  expect(problems).toEqual([]);
+  await page.context().close();
+});
 
 it('finds the code on the demo website, and hands out a link once the chat page is on', async () => {
   const { page, problems } = await signIn(1440, 'zh-CN');
@@ -432,7 +477,7 @@ it('shows the last answer in the list of conversations without its markup', asyn
     ...{ pageUrl: null, pageTitle: null, lang: 'en' },
   };
   const live: AdminLive = { available: true, staff: [], conversations: [conversation] };
-  await page.route('**/admin/api/live/stream', (route) =>
+  await page.route('**/admin/api/live/stream?lang=en', (route) =>
     route.fulfill({
       contentType: 'text/event-stream',
       body: `data: ${JSON.stringify({ type: 'live', live })}\n\n`,
@@ -656,4 +701,150 @@ it('opens the unanswered question in the address, also when the list is there al
   }
   expect(problems).toEqual([]);
   await page.context().close();
+});
+
+/** What a program gets that holds the key. */
+const withKey = (secret: string, path: string, method = 'GET', body?: unknown) =>
+  fetch(`${base}/admin/api/${path}`, {
+    method,
+    headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+/** Fills in the dialog and returns the key that it shows. */
+async function createKey(page: Page, name: string): Promise<string> {
+  const k = en.keys;
+  await go(page, '#/keys');
+  await page.getByRole('button', { name: k.create, exact: true }).click();
+  await page.getByLabel(k.name, { exact: true }).fill(name);
+  await page.getByLabel(en.team.ownPassword, { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: k.run, exact: true }).click();
+  await page.getByText(k.once).waitFor();
+  return page.locator('dialog .snippet code').innerText();
+}
+
+it('shows a new API key once, and lets it work until it is revoked', async () => {
+  const { page, problems } = await signIn(1440, 'en-US');
+  const k = en.keys;
+  const dialog = page.getByRole('dialog');
+  const button = (name: string) => dialog.last().getByRole('button', { name, exact: true });
+  const secret = await createKey(page, 'Night shift');
+  expect(secret).toMatch(/^popbell_\w{40,}$/);
+  const handover = await page.locator('.key-handover').innerText();
+  expect(handover).toContain(`${base}/agent.md`);
+  expect(handover).toContain('POPBELL_API_KEY');
+  expect(handover).not.toContain(secret);
+
+  // Neither a slip of the hand nor the back button takes the key away.
+  for (const leave of [
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(5, 5),
+    () => page.evaluate(() => history.back()),
+  ]) {
+    await leave();
+    await page.getByText(k.closeTitle).waitFor();
+    await button(en.common.cancel).click();
+    await page.getByText(k.closeTitle).waitFor({ state: 'detached' });
+    expect(await page.locator('dialog .snippet code').innerText()).toBe(secret);
+  }
+  await button(k.saved).click();
+  await expect.poll(() => dialog.count()).toBe(0);
+  const traces = () =>
+    page.evaluate(() =>
+      [
+        document.documentElement.outerHTML,
+        location.href,
+        JSON.stringify([localStorage, sessionStorage]),
+      ].join(),
+    );
+  expect(await traces()).not.toContain(secret);
+
+  const question = 'Do you sell quagga cups?';
+  const made = await withKey(secret, 'sites/demo/faqs', 'POST', { question, answer: 'Not at the moment.' });
+  expect(made.ok).toBe(true);
+  expect((await withKey(secret, `faqs/${(await made.json()).id}`, 'DELETE')).status).toBe(200);
+
+  await page.reload();
+  const row = page.locator('table.keys tbody tr');
+  await row.waitFor();
+  expect(await traces()).not.toContain(secret);
+  expect(await row.innerText()).toContain(k.hint(secret.slice(-4)));
+  expect(await row.innerText()).toContain(k.from('127.0.0.1'));
+
+  // From now on only from elsewhere.
+  await page.getByRole('button', { name: k.manage('Night shift') }).click();
+  const addresses = page.getByLabel(k.addresses);
+  await addresses.fill('203.0.113.*');
+  await page.getByLabel(en.team.ownPassword, { exact: true }).fill('not my password');
+  await button(en.common.save).click();
+  await page.getByText(k.addressWrong('203.0.113.*')).waitFor();
+  await addresses.fill('203.0.113.0/24, 2001:db8::/32');
+  await button(en.common.save).click();
+  await page.getByText(en.errors.unauthorized).waitFor();
+  expect((await withKey(secret, 'me')).status).toBe(200);
+  await page.getByLabel(en.team.ownPassword, { exact: true }).fill(PASSWORD);
+  await button(en.common.save).click();
+  await expect.poll(() => row.innerText()).toContain('203.0.113.0/24');
+  const refused = await withKey(secret, 'me');
+  expect([refused.status, (await refused.json()).error.code]).toEqual([403, 'address_not_allowed']);
+
+  await page.getByRole('button', { name: k.manage('Night shift') }).click();
+  await button(k.revoke).click();
+  await page.getByText(k.revokeTitle('Night shift')).waitFor();
+  await button(k.revoke).click();
+  await page.getByText(k.empty).waitFor();
+  expect((await withKey(secret, 'me')).status).toBe(401);
+
+  await go(page, '#/team');
+  const lines = page.locator('.activity li p');
+  await lines.first().waitFor();
+  const by = en.team.byKey('Night shift').trim();
+  const { actions } = en.team;
+  expect((await lines.allInnerTexts()).slice(0, 6)).toEqual([
+    `admin ${actions['key.delete']} Night shift`,
+    `${en.team.someone} ${actions['key.refused']} Night shift (127.0.0.1)`,
+    `admin ${actions['key.update']} Night shift`,
+    `admin ${by} ${actions['faq.delete']} ${question}`,
+    `admin ${by} ${actions['faq.create']} ${question}`,
+    `admin ${actions['key.create']} Night shift`,
+  ]);
+  // The browser reports the wrong password.
+  expect(problems.filter((problem) => !problem.includes('401'))).toEqual([]);
+  await page.context().close();
+});
+
+// Without https the browser has no clipboard for the page, and that is how many first installations run.
+it.skipIf(BROWSER === 'webkit')('copies a new API key on a page without https as well', async () => {
+  const { page } = await signIn(1440, 'en-US', undefined, base.replace('127.0.0.1', 'shop.example.test'));
+  expect(await page.evaluate(() => isSecureContext)).toBe(false);
+  const secret = await createKey(page, 'No https');
+  await page.getByRole('button', { name: en.keys.copyKey, exact: true }).click();
+  await page.getByText(en.common.copied, { exact: true }).waitFor();
+  await page.getByRole('button', { name: en.keys.saved, exact: true }).click();
+  await page.getByRole('button', { name: en.keys.create, exact: true }).click();
+  const field = page.getByLabel(en.keys.addresses);
+  const paste = async () => {
+    // The dialog puts the focus into its first field when it opens, and that can come after this one.
+    await field.focus();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('ControlOrMeta+v');
+    return field.inputValue();
+  };
+  await expect.poll(paste).toBe(secret);
+  await page.context().close();
+});
+
+it('shows the page for API keys to owners only', async () => {
+  for (const role of ['editor', 'agent'] as const) {
+    const { page, problems } = await signInAs(role, 'en-US');
+    expect(await page.locator('a[href="#/keys"]').count()).toBe(0);
+    await go(page, '#/keys');
+    await page.waitForURL(/#\/sites\/[^/]+\/overview$/);
+    await page.locator('main h1').waitFor();
+    await page.keyboard.press('Control+k');
+    await finder(page).fill('API key');
+    expect(await page.getByRole('option').filter({ hasNotText: en.shell.tryHint }).count()).toBe(0);
+    expect(problems).toEqual([]);
+    await page.context().close();
+  }
 });

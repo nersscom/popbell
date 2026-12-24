@@ -1,16 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  attribute,
-  buildRequest,
-  data,
-  languageOf,
-  replyLang,
-  words,
-} from '../../../src/server/chat/prompt.ts';
+import { attribute, buildRequest, data, replyLang, words } from '../../../src/server/chat/prompt.ts';
 import { AnswerParser } from '../../../src/server/chat/sentinels.ts';
 import { cpuTime } from '../cpu.ts';
-import { createWorld, hit, ORIGIN } from './fakes.ts';
+import { createWorld, hit, ORIGIN, says } from './fakes.ts';
 
 let world: ReturnType<typeof createWorld>;
 beforeEach(() => {
@@ -156,7 +149,7 @@ it('has the same system prompt for every question of a site, with the owner note
     lang: 'en',
     page: { url: `${ORIGIN}/en`, title: 'Refunds' },
   });
-  const [a, b] = world.llm.requests;
+  const [a, b] = world.llm.requests.filter(({ system }) => !system.startsWith('You help to search'));
   expect(a!.system).toBe(b!.system);
   expect(a!.system.endsWith('称呼用户为您。')).toBe(true);
 });
@@ -175,7 +168,7 @@ it('names the next month in December, where models get the year wrong', () => {
       onPage: false,
       material,
       turns: [],
-      lang: 'en',
+      replyIn: 'English',
       today,
     }).messages[0]!.content;
   };
@@ -214,19 +207,86 @@ describe('the words of a visitor', () => {
   });
 });
 
-describe('language of the answer', () => {
+it.each([
+  ['How do G1 and G2 differ?', 'zh', 'en'],
+  ['Wie lange dauert der Versand?', 'zh', 'en'],
+  ['¿Cuánto cuesta el envío?', 'en', 'en'],
+  ['运费多少', 'en', 'zh'],
+  ['運費多少', 'en', 'zh'],
+  ['保証期間は？', 'zh', 'zh'],
+  ['배송비는 얼마예요?', 'en', 'en'],
+  ['G2', 'zh', 'zh'],
+  ['iPhone 15', 'en', 'en'],
+] as const)('has the words of the server itself in one of two languages: %s', (question, page, own) => {
+  expect(replyLang(question, page)).toBe(own);
+});
+
+describe('a question in another language than the material', () => {
+  const told = async (question: string, over: object = {}) => {
+    world.knowledge.hits = [
+      hit({ title: '价格', text: 'G1 小炉的价格是 ¥899，仅限中国大陆。' }),
+      hit({ chunkId: 2, title: '套装', text: 'G1 入门套装的价格是 ¥999。' }),
+    ];
+    await world.answer(question, over);
+    // Before it, the model was asked for the website's words.
+    return world.llm.requests.at(-1)!;
+  };
+
   it.each([
-    ['How do G1 and G2 differ?', 'zh', /^English/, 'en'],
-    ['My order arrived with a cracked jar', 'zh', /^English/, 'en'],
-    ['Wie lange dauert der Versand?', 'zh', /language in which the question/, 'en'],
-    ['¿Cuánto cuesta el envío?', 'en', /language in which the question/, 'en'],
-    ['运费多少', 'en', /Chinese/, 'zh'],
-    ['保証期間は？', 'zh', /Japanese/, 'zh'],
-    ['배송비는 얼마예요?', 'en', /Korean/, 'en'],
-    ['G2', 'zh', /Chinese/, 'zh'],
-    ['iPhone 15', 'en', /English/, 'en'],
-  ] as const)('%s', (question, page, named, own) => {
-    expect(languageOf(question, page)).toMatch(named);
-    expect(replyLang(question, page)).toBe(own);
+    ['Combien coûte le G1 ?', 'French'],
+    ['¿Cuánto cuesta el G1?', 'Spanish'],
+    ['Was kostet der G1?', 'German'],
+    ['Quanto custa o G1?', 'Brazilian Portuguese'],
+    ['كم سعر G1؟', 'Arabic'],
+    ['G1 多少錢？', 'Traditional Chinese'],
+  ])('is answered in its own language, which the request names: %s', async (question, name) => {
+    expect((await told(question)).messages[0]!.content).toContain(`Reply in ${name} and begin`);
+  });
+
+  it('comes with a reminder of the figure, the currency and the limits, and one of the same language does not', async () => {
+    const { system, messages } = await told('Combien coûte le G1 ?');
+    expect(messages[0]!.content).toContain(
+      'The sources are in Simplified Chinese: take the figure of exactly the thing',
+    );
+    expect(system).toMatch(/not that of a set or bundle/);
+    expect(system).toMatch(/never convert/);
+    world.llm.requests = [];
+    for (const question of ['G1 多少钱？', 'G1 多少錢？']) {
+      expect((await told(question, { clientId: crypto.randomUUID() })).messages[0]!.content).not.toContain(
+        'The sources are in',
+      );
+      world.llm.requests = [];
+    }
+  });
+
+  it('takes the language of the window when the question shows none, and the one that a visitor has picked always', async () => {
+    const language = async (question: string, over: object) => {
+      world.llm.requests = [];
+      return /Reply in (.+?) and begin/.exec((await told(question, over)).messages.at(-1)!.content)![1];
+    };
+    expect(await language('G1?', { lang: 'fr', session: world.newSession('a') })).toBe('French');
+    expect(await language('How much is the G1?', { lang: 'fr', session: world.newSession('b') })).toBe(
+      'English',
+    );
+    expect(
+      await language('How much is the G1?', { lang: 'fr', chosen: true, session: world.newSession('c') }),
+    ).toBe('French');
+  });
+
+  it('goes on in the language of the conversation', async () => {
+    const session = world.newSession('ses_de');
+    await told('Was kostet der G1?', { session });
+    world.llm.requests = [];
+    await world.answer('G1 Set?', { session });
+    expect(world.llm.prompt).toContain('Reply in German and begin');
+  });
+
+  it('is not answered from the cache for somebody who reads another language', async () => {
+    world.llm.script = says('899 [1]');
+    await told('Gulu Roast G1 Mini', { lang: 'fr', session: world.newSession('fr') });
+    await world.answer('Gulu Roast G1 Mini', { lang: 'de', session: world.newSession('de') });
+    expect(world.llm.requests).toHaveLength(2);
+    await world.answer('Gulu Roast G1 Mini', { lang: 'de', session: world.newSession('de2') });
+    expect(world.llm.requests).toHaveLength(2);
   });
 });

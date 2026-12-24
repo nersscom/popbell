@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { listSeen, recordSeen } from '../../../src/server/channels/seen.ts';
-import type { AdminConversation, ChannelStatus, Page } from '../../../src/shared/api.ts';
+import { chatPage } from '../../../src/server/routes/chat-page.ts';
+import type { AdminConversation, ChannelStatus, Page, WidgetTexts } from '../../../src/shared/api.ts';
 import { ORIGIN } from '../chat/fakes.ts';
 import { APP_ID, CHAT_PAGE, CONSOLE, SERVER, start, WEBSITE, WECHAT, type World } from './world.ts';
 
@@ -148,6 +149,48 @@ describe('the chat page', () => {
     expect(await page('?lang=en', { 'accept-language': 'zh' })).toContain('<html lang="en">');
     world.sites.update(world.site.id, { settings: { appearance: { lang: 'zh' } } });
     expect(await page('')).toContain('<html lang="zh-CN">');
+  });
+
+  it('leaves the language to the window unless the address names one', async () => {
+    const page = async (query: string) =>
+      (await open(`${world.site.id}${query}`, { 'accept-language': 'ja' })).text();
+    expect(await page('')).not.toContain('data-lang');
+    expect(await page('?lang=ja')).toContain('data-lang="ja"');
+    expect(await page('?lang=zh-TW')).toContain('data-lang="zh-Hant"');
+    expect(await page('?lang=xx')).not.toContain('data-lang');
+  });
+
+  it('has its own texts in a language that an add-on brings, and stays up without it', async () => {
+    const asked: string[] = [];
+    let words: WidgetTexts | undefined = {
+      lang: 'fr',
+      dir: 'ltr',
+      texts: { 'page.down': 'Assistant <injoignable>', 'page.reload': 'Recharger' },
+    };
+    let isActive = true;
+    const boot = (_site: unknown, tag: string) => {
+      asked.push(tag);
+      if (!words) throw new Error('broken');
+      return { words };
+    };
+    const extension = { name: 'test', isActive: () => isActive, boot };
+    const app = chatPage({ sites: world.sites, log: world.log, extension });
+    const page = async (query = '') =>
+      (
+        await app.request(`/${world.site.id}${query}`, { headers: { 'accept-language': 'fr-CA,en;q=0.5' } })
+      ).text();
+    const html = await page();
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain('<p>Assistant &lt;injoignable&gt;</p><p><a href="">Recharger</a></p>');
+    // What the add-on does not have is English.
+    expect(html).toContain('Turn on JavaScript');
+    await page('?lang=de');
+    expect(asked).toEqual(['fr', 'de']);
+    isActive = false;
+    expect(await page()).toContain('<html lang="en">');
+    isActive = true;
+    words = undefined;
+    expect(await page()).toContain('<html lang="en">');
   });
 
   it('is an ordinary 404 page when it is switched off or unknown', async () => {

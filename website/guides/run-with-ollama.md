@@ -82,7 +82,7 @@ docker compose exec popbell node -e "fetch('http://host.docker.internal:11434/ap
 
 ## Avoid a long wait for the first visitor
 
-Ollama unloads a model from memory [after 5 minutes without a question](https://docs.ollama.com/faq), so the next visitor has to wait while it loads again. To keep it loaded, add `Environment="OLLAMA_KEEP_ALIVE=-1"` to the settings above.
+Ollama unloads a model from memory [after 5 minutes without a question](https://docs.ollama.com/faq), so the next visitor has to wait while it loads again. Meanwhile the chat window says what it is doing, and says so when it takes longer than usual. To keep the model loaded, add `Environment="OLLAMA_KEEP_ALIVE=-1"` to the settings above.
 
 On Linux, Ollama also handles one question at a time by default, so other visitors have to wait. `OLLAMA_NUM_PARALLEL` raises that limit, though it uses more memory.
 

@@ -24,7 +24,7 @@
     </view>
     <view wx:if="{{strip && !form}}" class="strip">
       <view wx:if="{{strip.face}}" class="face">{{strip.face}}</view>
-      <view class="strip-t"><text wx:if="{{strip.name}}" class="name">{{strip.name}} </text><text class="{{strip.busy ? 'busy' : ''}}">{{strip.text}}</text></view>
+      <view class="strip-t"><text wx:if="{{strip.name}}" class="name">{{strip.name}} </text><text>{{strip.text}}</text><view wx:if="{{strip.busy}}" class="dots" aria-hidden="true"><view class="d"></view><view class="d d2"></view><view class="d d3"></view></view></view>
       <view wx:if="{{strip.failed}}" class="btn" hover-class="on" bind:tap="talkToHuman" aria-role="button">{{t.retry}}</view>
       <view wx:if="{{strip.leave}}" class="btn" hover-class="on" bind:tap="leave" aria-role="button">{{strip.leave}}</view>
     </view>
@@ -49,6 +49,7 @@
         <block wx:for="{{group.turns}}" wx:key="key">
           <view wx:if="{{item.kind === 'question'}}" class="q">
             <text user-select>{{item.text}}</text>
+            <view wx:if="{{item.sending}}" class="dots beside" aria-role="img" aria-label="{{t.sending}}"><view class="d"></view><view class="d d2"></view><view class="d d3"></view></view>
             <view wx:if="{{item.note}}" class="note">{{item.note}}<text wx:if="{{item.again}}" class="link" data-key="{{item.key}}" bind:tap="resend">{{t.retry}}</text></view>
           </view>
           <popbell-answer wx:elif="{{item.kind === 'answer'}}" id="a-{{item.key}}" class="answer" data-key="{{item.key}}" home="{{home}}" turn="{{item.key}}" awake="{{awake}}" bind:settled="onAnswered" bind:reveal="onReveal" bind:talk="talkToHuman" bind:contact="openForm" bind:keyboard="onKeyboard"></popbell-answer>
@@ -57,6 +58,7 @@
             <view class="p-b">
               <view wx:if="{{item.author}}" class="name">{{item.author}}</view>
               <view class="p-t"><text user-select><template is="spans" data="{{spans: item.spans}}" /></text></view>
+              <view wx:if="{{item.button}}" class="note orig">{{item.line}}<text class="turn" data-key="{{item.key}}" bind:tap="switchReading" aria-role="button">{{item.button}}</text></view>
             </view>
           </view>
           <view wx:elif="{{item.kind === 'missed'}}" class="card event">
@@ -97,6 +99,6 @@
       <text wx:if="{{left}}" class="left {{over ? 'error' : ''}}">{{left}}</text>
       <view class="go {{busy || ready ? '' : 'idle'}}" hover-class="press" bind:tap="submit" aria-role="button" aria-label="{{busy ? t.stop : t.send}}"><view class="i {{busy ? 'i-stop' : 'i-send'}}"></view></view>
     </view>
-    <view class="fine"><view class="fine-t">{{t.notice}}<block wx:if="{{disclosure}}"> · {{disclosure}}</block></view><view wx:if="{{branding}}">Popbell</view></view>
+    <view class="fine"><view class="fine-t">{{notice}}<block wx:if="{{disclosure}}"> · {{disclosure}}</block></view><view wx:if="{{branding}}">Popbell</view></view>
   </view>
 </popbell-sheet>

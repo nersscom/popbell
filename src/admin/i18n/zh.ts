@@ -1,6 +1,7 @@
 import { channelsZh } from './sections/channels.ts';
 import { deploymentZh } from './sections/deployment.ts';
 import { filesZh } from './sections/files.ts';
+import { keysZh } from './sections/keys.ts';
 import { leadsZh } from './sections/leads.ts';
 import { liveZh } from './sections/live.ts';
 import { notifyZh } from './sections/notify.ts';
@@ -26,6 +27,7 @@ export const zh = {
     settings: '设置',
     model: '大模型',
     team: '团队',
+    keys: 'API 密钥',
     account: '账户',
     addSite: '添加网站',
     switchSite: '切换网站',
@@ -75,6 +77,8 @@ export const zh = {
     rateLimited: (seconds?: number) =>
       seconds ? `操作太频繁，请 ${seconds} 秒后再试。` : '操作太频繁，请稍后再试。',
     unauthorized: '密码不对，请重新输入。',
+    addressNotAllowed: '这个 API 密钥不能在你现在的地址使用。管理员可以在“API 密钥”页面允许这个地址。',
+    personOnly: '这件事不能用 API 密钥做，要由人登录后台来做。',
     notFound: '内容不存在，可能已被删除。',
     conflict: '和已有的内容冲突，可能有人刚改过。请刷新页面再试。',
     tooLong: '内容太长，超过了上限。请删减后再试。',
@@ -636,6 +640,7 @@ export const zh = {
   shell: shellZh,
   channels: channelsZh,
   team: teamZh,
+  keys: keysZh,
 };
 
 export type Strings = typeof zh;

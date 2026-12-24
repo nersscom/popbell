@@ -1,4 +1,4 @@
-import { RequestError } from '../client.ts';
+import { failure } from '../client.ts';
 import { fade, h, icon, iconButton, textButton } from '../dom.ts';
 import { errorText, t } from '../i18n.ts';
 import type { App } from '../state.ts';
@@ -65,7 +65,7 @@ export function createContact(app: App, message: string, intro: string, close: (
       back.focus();
     } catch (err) {
       submit.disabled = false;
-      problem.textContent = errorText(err instanceof RequestError ? err.code : 'network');
+      problem.textContent = errorText(failure(err).code);
       problem.hidden = false;
       submit.before(problem);
     }

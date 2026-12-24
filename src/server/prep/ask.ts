@@ -1,6 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Lang } from '../../shared/api.ts';
-import { Slots } from '../chat/live.ts';
 import type { LlmRequest, Services, Site } from '../contracts.ts';
 import { readJsonAnswer } from '../llm/complete.ts';
 import { LlmError } from '../llm/http.ts';
@@ -9,7 +8,8 @@ import type { Prompt } from './prompts.ts';
 
 /** Visitors' questions go to the same service, so preparing never takes more than this. */
 const CALLS = 3;
-const LONGEST_WAIT = 2 ** 31 - 1;
+const TURN_MS = 100;
+const CALM_MS = 60_000;
 /** An overloaded service recovers in seconds, a restarted one in minutes. */
 const PAUSES = [2_000, 15_000, 60_000, 180_000];
 const MAX_PAUSE = 10 * 60_000;
@@ -33,7 +33,10 @@ export function createAsk(
   deps: Pick<Services, 'llm' | 'guard' | 'log'> & { pauses?: number[] | undefined },
 ): Ask {
   const { llm, guard, log, pauses = PAUSES } = deps;
-  const slots = new Slots(CALLS, Number.POSITIVE_INFINITY, LONGEST_WAIT);
+  let underWay = 0;
+  /** After a failed call: the service may be overloaded, and visitors need it too. */
+  let oneAtATimeUntil = 0;
+  const room = () => (llm.crowded?.() || Date.now() < oneAtATimeUntil ? 1 : CALLS);
   /** Calls under way for each site, and who waits for what they have reserved but do not need. */
   const running = new Map<string, { calls: number; waiting: (() => void)[] }>();
 
@@ -80,7 +83,8 @@ export function createAsk(
     const { site, signal } = context;
     for (let tries = 0; ; tries++) {
       signal.throwIfAborted();
-      if (!(await slots.acquire(signal))) signal.throwIfAborted();
+      while (underWay >= room()) await sleep(TURN_MS, undefined, { signal });
+      underWay++;
       let wait: number;
       try {
         return await call(request, context, await reserve(site, mostTokens(request), signal));
@@ -88,11 +92,12 @@ export function createAsk(
         signal.throwIfAborted();
         // A refused key or an unknown model stays that way. Everything else may be an outage.
         const mayRecover = err instanceof LlmError && (err.retryable || err.status === 0);
+        if (mayRecover) oneAtATimeUntil = Date.now() + CALM_MS;
         const pause = request.think ? pauses[tries] : undefined;
         if (!mayRecover || pause === undefined || err.retryAfterMs > MAX_PAUSE) throw err;
         wait = Math.max(pause, err.retryAfterMs);
       } finally {
-        slots.release();
+        underWay--;
       }
       await sleep(wait, undefined, { signal });
     }

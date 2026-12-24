@@ -22,4 +22,7 @@ addEventListener('beforeunload', (event) => {
   if (hasUnsavedChanges()) event.preventDefault();
 });
 
+// The script of an add-on imports them from this file, see host.ts.
+export * from './host.ts';
+
 render(<App />, document.getElementById('app')!);

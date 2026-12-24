@@ -7,6 +7,7 @@ import type {
   SuggestRequest,
   SuggestResponse,
   WidgetConfig,
+  WidgetTexts,
 } from '../shared/api.ts';
 import { type Bridge, createBridge } from './bridge.ts';
 import { createClient, RequestError } from './client.ts';
@@ -15,7 +16,7 @@ import { createDock } from './dock.ts';
 import { addStyles, h, listen, safe } from './dom.ts';
 import { showPassage } from './highlight.ts';
 import { createHuman } from './human.ts';
-import { detectLang, lang, noticeText, setLang, stateText, t } from './i18n.ts';
+import { langOf, noticeText, setLang, stateText, t, uiLang } from './i18n.ts';
 import { createIdentity } from './identity.ts';
 import { safeLink } from './markdown.ts';
 import { onNavigate } from './navigation.ts';
@@ -27,8 +28,9 @@ import { type App, isPhone, pageLabel, readJson, type Snapshot, samePage, type U
 import { cookieStore, webStore } from './storage.ts';
 import css from './styles.css';
 import { createTheme } from './theme.ts';
+import { shownText } from './translation.ts';
 import { answerText } from './ui/answer.ts';
-import { mountInlineBoxes } from './ui/inline.ts';
+import { mountInlineBoxes, updateInlineBoxes } from './ui/inline.ts';
 import { createLauncher, type Launcher } from './ui/launcher.ts';
 import { createPanel, type Panel, VIEWS, type View } from './ui/panel.ts';
 import { createSelectionAsk } from './ui/selection.ts';
@@ -79,6 +81,13 @@ export function createWidget(options: Options): Widget {
   let isUsed = !!screen || !isNew;
   let vars: Record<string, string> = {};
   let config: WidgetConfig | null = null;
+  /** For languages that the widget does not bring along, and what the visitor can choose from. */
+  let words: WidgetTexts | undefined;
+  let languages: BootResponse['languages'];
+  /** The language that the visitor has picked in the menu. */
+  let choice = shared.get(`${prefix}lang`);
+  /** Any BCP 47 tag. */
+  let tag = '';
   let booting: Promise<void> | null = null;
   let ready = false;
   /** The panel and launcher; null until the server has answered once. */
@@ -115,7 +124,7 @@ export function createWidget(options: Options): Widget {
     store: shared,
     prefix,
     site: () => config?.siteId ?? options.site,
-    describe: () => ({ page: describe(), lang }),
+    describe: () => ({ page: describe(), lang: tag }),
     onToken: (_token, mine) => mine && send({ type: 'token' }),
   });
 
@@ -155,7 +164,8 @@ export function createWidget(options: Options): Widget {
   const chat = createConversation({
     client,
     session,
-    lang: () => lang,
+    lang: () => tag,
+    chosen: () => !options.lang && !!choice,
     page: (quote) => (screen ? describe() : readPage(vars, quote)),
     changed: refresh,
     answered: (turn) => {
@@ -187,7 +197,8 @@ export function createWidget(options: Options): Widget {
     arrived(message) {
       if (!isNews(message)) return;
       const said = message.mode === 'human';
-      if (!document.hidden) app.announce(said ? `${message.author}: ${message.text}` : noticeText(message));
+      if (!document.hidden)
+        app.announce(said ? `${message.author}: ${shownText(message)}` : noticeText(message));
       if (said) report();
       if (!inSight()) bridge?.send({ type: 'unread', count: ++missed });
     },
@@ -220,6 +231,7 @@ export function createWidget(options: Options): Widget {
   function refresh(): void {
     if (ui.open) ui.seen = chat.turns.filter((turn) => !turn.delivery).pop()?.id;
     view?.panel.update();
+    updateInlineBoxes();
     const news = unread();
     if (news) view?.launcher.notify(news);
     rememberSoon();
@@ -241,6 +253,9 @@ export function createWidget(options: Options): Widget {
     save();
     const last: Snapshot = {
       config,
+      tag,
+      words,
+      languages,
       messages: messages.slice(-40).map(({ contact: _, ...turn }) => turn),
       human: human.state,
     };
@@ -281,6 +296,20 @@ export function createWidget(options: Options): Widget {
       save();
     },
     suggestions: [],
+    get languages() {
+      // Where the website has set the language, it stays.
+      return (!options.lang && languages) || [];
+    },
+    async choose(code) {
+      const before = choice;
+      choice = code;
+      await boot().catch(() => {
+        choice = before;
+        view!.panel.toast(t['error.other']);
+      });
+      shared.set(`${prefix}lang`, choice);
+      view?.panel.focus();
+    },
     page: { url: '', label: '' },
     prepare: () => session.prepare(),
     open,
@@ -322,7 +351,7 @@ export function createWidget(options: Options): Widget {
         isSaved = false;
         const isGone = (err as RequestError).code === 'invalid_token';
         if (isGone) session.drop(token!);
-        view?.panel.toast(isGone ? t.errors.unauthorized : t.notSaved);
+        view?.panel.toast(isGone ? t['error.unauthorized'] : t.notSaved);
       }
       // As long as others are on their way, the visitor sees the latest choice.
       if (--own.count === 0) {
@@ -367,7 +396,7 @@ export function createWidget(options: Options): Widget {
     announce(text) {
       if (!view) return;
       // One element each: several at once, such as after a reconnect, are all read. Gone before anyone finds them twice.
-      const line = h('p', {}, text.slice(0, 1200));
+      const line = h('p', { lang: langOf(text) }, text.slice(0, 1200));
       view.live[view.panel.isOpen ? 'inside' : 'outside'].append(line);
       setTimeout(() => line.remove(), 5000);
     },
@@ -436,8 +465,6 @@ export function createWidget(options: Options): Widget {
     if (human.state) human.say(quoted(question, quote));
     else if (chat.ask(question, quote)) {
       emit('ask', { question });
-      // It can take a while until there is an answer to read.
-      app.announce(t.searching);
     } else {
       // Another answer is still being written: keep the question for later.
       view.panel.draft(question);
@@ -575,7 +602,7 @@ export function createWidget(options: Options): Widget {
     const { appearance } = config!;
     const root = h('div', {
       class: 'popbell',
-      lang: lang === 'zh' ? 'zh-CN' : 'en',
+      lang: uiLang,
       'data-side': appearance.position,
     });
     root.style.setProperty('--ox', `${appearance.offsetX}px`);
@@ -631,7 +658,7 @@ export function createWidget(options: Options): Widget {
     let lost = 0;
     const observer = new MutationObserver(
       safe(() => {
-        if (host.isConnected || !document.body) return;
+        if (host.isConnected || !document.body || view?.host !== host) return;
         // Whoever takes it out this often, such as an ad blocker, means it. Going on would freeze the page.
         if (lost > 9) return close();
         lost++;
@@ -664,6 +691,25 @@ export function createWidget(options: Options): Widget {
     }
   }
 
+  /** The visitor's choice, what the owner has set, the page, the browser. An attribute of the script wins over all of them. */
+  function speak(): void {
+    const own = options.lang || choice;
+    const { lang = 'auto' } = config?.appearance ?? {};
+    const isSet = !own && lang !== 'auto';
+    // The chat page is in the language of the browser, or in English if it does not have that.
+    const found = (!screen && document.documentElement.lang) || navigator.language || 'en';
+    tag = own || (isSet ? lang : found);
+    setLang(tag, isSet ? undefined : words);
+    if (!view || view.root.lang === uiLang) return;
+    // In another language it is made anew. The old one is out of the page and hidden, so it does nothing any more.
+    const { host, panel } = view;
+    panel.hide();
+    view = null;
+    host.remove();
+    mountInlineBoxes(app, boxSight, true);
+    render(true);
+  }
+
   function proactiveQuestion(): string | undefined {
     if (!config?.proactive || ui.quiet || ui.open || chat.busy || human.state) return undefined;
     const asked = new Set(chat.turns.map((turn) => turn.text));
@@ -680,7 +726,7 @@ export function createWidget(options: Options): Widget {
   /** One call per page load: config, suggestions and the conversation so far. */
   async function boot(): Promise<void> {
     const page = describe();
-    const body: BootRequest = { page: bare(page), lang };
+    const body: BootRequest = { page: bare(page), lang: options.lang || choice || tag };
     if (options.site) body.site = options.site;
     const token = session.refresh();
     if (token) body.token = token;
@@ -690,8 +736,9 @@ export function createWidget(options: Options): Widget {
     lookedAt = Date.now();
     // Where the assistant stays hidden is about pages of the website, and the look comes with the chat page.
     if (screen) config = { ...config, hidden: false, appearance: { ...config.appearance, theme: 'auto' } };
-    if (config.appearance.lang !== 'auto' && !options.lang) setLang(config.appearance.lang);
+    ({ words, languages } = res);
     setPage(page);
+    speak();
     if (told !== page.url) app.suggestions = res.suggestions;
     session.setChallenge(res.challenge);
     // The visitor may have gone on in the meantime. Some pages change their address all the time.
@@ -789,7 +836,7 @@ export function createWidget(options: Options): Widget {
   async function lookForStaff(): Promise<void> {
     if (!withStaff() || config!.staffOnline || Date.now() - lookedAt < 60_000) return;
     lookedAt = Date.now();
-    const body: SuggestRequest = { site: config!.siteId, page: bare(describe()), lang };
+    const body: SuggestRequest = { site: config!.siteId, page: bare(describe()), lang: tag };
     const res = await client.post<SuggestResponse>('suggest', body).catch(() => null);
     if (!res?.staffOnline) return;
     config = { ...config!, staffOnline: true };
@@ -798,7 +845,7 @@ export function createWidget(options: Options): Widget {
 
   /** Asks the server about this page. False: the visitor has gone on in the meantime. */
   async function learn(page: PageContext, isFull = false): Promise<boolean> {
-    const body: SuggestRequest = { site: config!.siteId, page: isFull ? page : bare(page), lang };
+    const body: SuggestRequest = { site: config!.siteId, page: isFull ? page : bare(page), lang: tag };
     const res = await client.post<SuggestResponse>('suggest', body).catch(() => null);
     if (app.page.url !== page.url) return false;
     if (res) {
@@ -853,12 +900,16 @@ export function createWidget(options: Options): Widget {
 
   // ------------------------------------------------------------- start
 
-  setLang(detectLang(options.lang));
-  const last = ui.open ? readJson<Snapshot>(tab, `${prefix}last`) : null;
-  if (last) {
+  const kept = ui.open ? readJson<Snapshot>(tab, `${prefix}last`) : null;
+  config = kept?.config ?? null;
+  speak();
+  // This page may be in another language than the one before. Then only the server has the words for it.
+  const last = kept?.tag === tag ? kept : null;
+  if (!last) config = null;
+  else {
     // The panel was open a moment ago on the previous page: put it back before the first paint.
-    config = last.config;
-    if (config.appearance.lang !== 'auto' && !options.lang) setLang(config.appearance.lang);
+    ({ words, languages } = last);
+    speak();
     setPage(describe());
     // Not followed yet: the boot call tells whether the answer is still being written.
     chat.restore(last.messages);

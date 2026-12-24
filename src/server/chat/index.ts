@@ -1,4 +1,13 @@
-import type { AnswerMode, ChatMessage, Lang, PageContext, Source, StreamEvent } from '../../shared/api.ts';
+import type {
+  AnswerMode,
+  ChatMessage,
+  Lang,
+  PageContext,
+  Source,
+  StreamEvent,
+  TryAnswer,
+} from '../../shared/api.ts';
+import type { Translation } from '../../shared/languages.ts';
 import { redactPii } from '../../shared/redact.ts';
 import {
   type AskInput,
@@ -13,6 +22,9 @@ import {
 } from '../contracts.ts';
 import { tx } from '../db/index.ts';
 import { isPassing, Retries } from '../db/retries.ts';
+import type { AnswerHooks, AskModel, Heard, Phrases, Said } from '../extension/answers.ts';
+import type { Extension } from '../extension/index.ts';
+import { type OwnersTexts, ownersTexts } from '../extension/texts.ts';
 import { SAME_QUESTION } from '../knowledge/faq.ts';
 import { normalizeQuestion } from '../knowledge/tokenize.ts';
 import { LlmError, withRetry } from '../llm/http.ts';
@@ -26,12 +38,20 @@ import { draftReply } from './draft.ts';
 import { pinpoint } from './evidence.ts';
 import { extract } from './extractive.ts';
 import { isOnlyContact, showsInterest } from './interest.ts';
+import { answerLanguage, isInAnotherLanguage, langOfTag, languageIn } from './language.ts';
 import { LiveAnswer, Slots } from './live.ts';
 import { gather, type Material, numbered } from './material.ts';
 import { cleanPage } from './page.ts';
 import { PHRASES } from './phrases.ts';
 import { beforeMarks, withSources } from './prepared.ts';
-import { buildRequest, MAX_STAFF_TURNS, replyLang, type TextRequest, type Turn } from './prompt.ts';
+import {
+  buildRequest,
+  MAX_STAFF_TURNS,
+  replyLang,
+  type TextRequest,
+  type Turn,
+  writeAgain,
+} from './prompt.ts';
 import { asksOverview, dependsOnPage, isVague, smallTalk, wantsPerson, weight } from './question.ts';
 import { readSearches, rephraseRequest } from './rephrase.ts';
 import { AnswerParser } from './sentinels.ts';
@@ -61,16 +81,26 @@ const QUEUE = 64;
 const QUEUE_WAIT_MS = PATIENCE_MS + 7_000;
 const MAX_RUNNING = 300;
 const MAX_WATCHERS = 10;
+/** Of the model calls, so that somebody who tries out many questions takes nothing from visitors. */
+const MAX_TRIALS = 4;
 const SAVE_EVERY_MS = 1_000;
 const CLOSE_WAIT_MS = 8_000;
 /** For answers without a first word. A model that hangs must not hold up a restart. */
 const CLOSE_WAIT_SILENT_MS = 3_000;
 /** Visitors are waiting: a slow second search is given up. */
 const REPHRASE_MS = 6_000;
+/** For whatever an extension does before or instead of the model's answer. Each of its model calls has a limit of its own. */
+const HOOK_MS = 30_000;
 const MAX_FOLLOWUPS = 3;
 const MAX_FOLLOWUP_CHARS = 120;
 
 const ANSWER_ONLY = '\n\nWrite only the answer this time, without follow-up questions.';
+
+const TRIED_BY: Partial<Record<AnswerMode, TryAnswer['by']>> = {
+  faq: 'faq',
+  llm: 'model',
+  extractive: 'quote',
+};
 
 /** Why a running answer was aborted. */
 const STOPPED = 'stopped';
@@ -87,21 +117,30 @@ function tryTo(write: () => void): void {
 
 export type ChatDeps = Pick<Services, 'db' | 'log' | 'knowledge' | 'llm' | 'guard' | 'usage' | 'sites'> & {
   live: Pick<Live, 'online'>;
+  /** Asked at the moment of use. */
+  addOn?: () => Extension | null;
   /** For tests. */
   retryMs?: number;
 };
 
 /** `failed`: no model could say what to search for, so nobody knows whether the website has the answer. */
 type SecondLook = Material | null | 'failed';
+type OnMiss = () => Promise<SecondLook>;
 
 /** What the pipeline decided. Text that was already streamed is not repeated here. */
 interface Outcome {
   mode: AnswerMode;
   answered: boolean;
   text?: string;
+  /** From an extension: `text` for the team. */
+  translation?: Translation | undefined;
+  /** An extension has looked at `text` and found nothing wrong. */
+  isReviewed?: boolean;
   sources?: Source[];
   followups?: string[];
   offTopic?: boolean;
+  /** The entry that answered. */
+  faqId?: string;
   /** The visitor asked for a person. */
   wantsPerson?: boolean;
   /** The model could not be asked, or did not answer. The website may well say it. */
@@ -119,10 +158,21 @@ interface Context {
   /** Our own copy of that page. */
   known: KnownPage | null;
   lang: Lang;
+  /** As the visitor's window gives it. `lang` follows the question. */
+  tag: string;
+  chosen: boolean;
   turns: Turn[];
   /** A way to reach the visitor, as they typed it. In the stored question it is masked. */
   gave: { contact: string; only: boolean } | null;
+  /** Null outside a conversation. */
+  sessionId: string | null;
+  /** What an extension has made of the question, and the hooks that did. */
+  heard: (Heard & { hooks: AnswerHooks }) | null;
 }
+
+const phrasesFor = ({ heard, lang }: Context): Phrases => heard?.phrases ?? PHRASES[lang];
+/** The words that our own rules look at. */
+const questionIn = ({ heard }: Context, live: LiveAnswer) => heard?.question ?? live.question.text;
 
 export function createChat(deps: ChatDeps): Chat {
   const { db, log, knowledge, llm, guard, usage, live: staff } = deps;
@@ -136,6 +186,7 @@ export function createChat(deps: ChatDeps): Chat {
   const retries = new Retries(log, deps.retryMs);
   const drafting = new AbortController();
   let closing = false;
+  let trials = 0;
 
   function ask(input: AskInput): { messageId: string } {
     const { site, session, clientId } = input;
@@ -148,6 +199,29 @@ export function createChat(deps: ChatDeps): Chat {
       throw new HttpError(409, 'busy', 'The previous answer is still being written', { retryAfter: 2 });
     }
 
+    const { live, context } = prepare(input, session.id, (clean) =>
+      recentTurns(db, session.id, MAX_STAFF_TURNS, clean),
+    );
+    const { question, message: answer } = live;
+    saveExchange(db, site.id, session.id, clientId, { question, answer });
+
+    running.set(session.id, live);
+    const task = run(live, session.id, context).finally(() => {
+      running.delete(session.id);
+      tasks.delete(task);
+    });
+    tasks.add(task);
+    return { messageId: answer.id };
+  }
+
+  /** The empty answer, and everything that the pipeline has to know about the question. */
+  function prepare(
+    input: Pick<AskInput, 'site' | 'page' | 'text' | 'lang' | 'chosen'>,
+    /** Null for a question that is only tried out. */
+    sessionId: string | null,
+    turnsBefore: (clean: (text: string) => string) => Turn[],
+  ): { live: LiveAnswer; context: Context } {
+    const { site } = input;
     const clean = site.settings.privacy.redactPii ? redactPii : (text: string) => text;
     // Looked up by the real address, before personal data is removed from it.
     const known = input.page.url ? knowledge.getPage(site.id, input.page.url) : null;
@@ -170,20 +244,68 @@ export function createChat(deps: ChatDeps): Chat {
       followups: [],
       rating: null,
     };
-    const turns = recentTurns(db, session.id, MAX_STAFF_TURNS, clean);
-    saveExchange(db, site.id, session.id, clientId, { question, answer });
-
-    const live = new LiveAnswer(question, answer);
-    running.set(session.id, live);
-    const lang = replyLang(question.text, input.lang);
+    const lang = replyLang(question.text, langOfTag(input.lang));
     const contact = contactIn(input.text)?.contact;
     const gave = contact ? { contact, only: isOnlyContact(input.text) } : null;
-    const task = run(live, session.id, { site, page, known, lang, turns, gave }).finally(() => {
-      running.delete(session.id);
-      tasks.delete(task);
-    });
-    tasks.add(task);
-    return { messageId: answer.id };
+    return {
+      live: new LiveAnswer(question, answer, sessionId !== null),
+      context: {
+        ...{ site, page, known, lang, turns: turnsBefore(clean), gave, sessionId, heard: null },
+        tag: input.lang,
+        chosen: input.chosen === true,
+      },
+    };
+  }
+
+  /** The same way as for a visitor, up to where the answer would be stored. */
+  async function tryOut(
+    site: Site,
+    { question, lang, pageUrl }: { question: string; lang: string; pageUrl: string },
+    signal: AbortSignal,
+  ): Promise<TryAnswer> {
+    if (closing) throw new HttpError(503, 'busy', 'The server is stopping', { retryAfter: 5 });
+    if (trials >= MAX_TRIALS) {
+      throw new HttpError(429, 'rate_limited', `At most ${MAX_TRIALS} questions can be tried at once`, {
+        retryAfter: 5,
+      });
+    }
+    const title = (pageUrl && knowledge.getPage(site.id, pageUrl)?.title) || '';
+    const input = { site, text: question, lang, page: { url: pageUrl, title } };
+    const { live, context } = prepare(input, null, () => []);
+    const { controller, message, cost } = live;
+    const ending = AbortSignal.any([signal, drafting.signal]);
+    const leave = () => controller.abort(STOPPED);
+    if (ending.aborted) leave();
+    ending.addEventListener('abort', leave, { once: true });
+    trials++;
+    try {
+      const outcome = await answer(live, context).catch((err) => {
+        if (!controller.signal.aborted) throw err;
+        return null;
+      });
+      if (!outcome || controller.signal.aborted) throw new HttpError(503, 'busy', 'The attempt was stopped');
+      if (outcome.status) {
+        throw new HttpError(502, 'upstream_error', 'The AI model broke off in the middle of the answer');
+      }
+      conclude(live, null, context, outcome);
+      const { heard } = context;
+      const translated = heard?.hooks.tried?.(heard, saidIn(message, outcome));
+      return {
+        answer: message.text,
+        by: TRIED_BY[outcome.mode] ?? 'none',
+        answered: message.answered === true,
+        ...(outcome.offTopic && { offTopic: true }),
+        ...(outcome.unavailable && { modelFailed: true }),
+        sources: message.sources ?? [],
+        ...(outcome.faqId && { faqId: outcome.faqId }),
+        ...(translated && { translated }),
+        tokens: cost.tokensIn + cost.tokensOut,
+        ms: live.elapsedMs,
+      };
+    } finally {
+      trials--;
+      ending.removeEventListener('abort', leave);
+    }
   }
 
   async function run(live: LiveAnswer, sessionId: string, context: Context): Promise<void> {
@@ -209,22 +331,69 @@ export function createChat(deps: ChatDeps): Chat {
       } catch {
         // The reason was logged above.
       }
-      live.finish({ type: 'error', code: 'internal', message: PHRASES[context.lang].interrupted });
+      live.finish({ type: 'error', code: 'internal', message: phrasesFor(context).interrupted });
+    }
+  }
+
+  /** Lets an extension translate the question. Null when it need not or cannot: then everything goes its usual way. */
+  async function hear(live: LiveAnswer, context: Context, hooks: AnswerHooks): Promise<Context['heard']> {
+    const { site, tag, chosen, turns, sessionId } = context;
+    const { signal } = live.controller;
+    const ask: AskModel = async (request, { timeoutMs }) => {
+      if (!llm.ready) throw new LlmError('No model is connected');
+      const ending = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
+      if (!(await slots.acquire(ending))) {
+        ending.throwIfAborted();
+        throw new LlmError('Too many model calls at once');
+      }
+      try {
+        let text = '';
+        for await (const event of withRetry(() => metered(site, request, ending, live.cost), ending)) {
+          if (event.type === 'text') text += event.text;
+        }
+        return text;
+      } finally {
+        slots.release();
+      }
+    };
+    const question = live.question.text;
+    const input = { site, question, tag, chosen, turns, sessionId, ask, signal };
+    const heard = await soon('hear', () => hooks.hear(input), signal);
+    return heard && { ...heard, hooks };
+  }
+
+  /** Null as well when an extension takes too long, because visitors are waiting. */
+  async function soon<T>(
+    hook: string,
+    work: () => Promise<T | null>,
+    signal: AbortSignal,
+  ): Promise<T | null> {
+    try {
+      return await unlessAborted(work(), AbortSignal.any([signal, AbortSignal.timeout(HOOK_MS)]));
+    } catch (err) {
+      signal.throwIfAborted();
+      log.error('a hook of the add-on failed', { hook, error: String(err) });
+      return null;
     }
   }
 
   /** FAQ, cache, retrieval, then the model or quoted passages. */
   async function answer(live: LiveAnswer, context: Context): Promise<Outcome> {
-    const { site, page, known, lang, turns, gave } = context;
-    const question = live.question.text;
+    const { site, page, known, lang, turns, gave, tag, chosen } = context;
+    const hooks = deps.addOn?.()?.answers;
+    if (hooks) context.heard = await hear(live, context, hooks);
+    const { heard } = context;
+    const question = questionIn(context, live);
     const { signal } = live.controller;
-    const words = PHRASES[lang];
+    const words = phrasesFor(context);
 
     const talk = smallTalk(question);
     if (talk) {
       const text = talk === 'who' ? words.who(site.name) : words[talk];
       const questions =
-        talk === 'thanks' ? [] : suggest(knowledge, site, page, lang, known).map((s) => s.text);
+        talk === 'thanks'
+          ? []
+          : suggest(knowledge, site, page, lang, known, ownersFor(context)).map((s) => s.text);
       return { mode: 'none', answered: true, text, followups: questions };
     }
 
@@ -232,15 +401,25 @@ export function createChat(deps: ChatDeps): Chat {
       return { mode: 'none', answered: true, text: words.confirmContact, followups: [] };
     }
 
-    const faq = page.selection ? null : knowledge.matchFaq(site.id, question);
+    const faq = page.selection
+      ? null
+      : (heard?.faq ?? knowledge.matchFaq(site.id, question, heard ? undefined : langOfTag(tag)));
     const asksForPerson = site.settings.behavior.handoff.enabled && wantsPerson(question);
-    if (faq && faq.score >= SAME_QUESTION) {
-      tryTo(() => db.prepare('UPDATE faqs SET hits = hits + 1 WHERE id = ?').run(faq.id));
+    let said: Said | null = null;
+    if (faq && (faq === heard?.faq || faq.score >= SAME_QUESTION)) {
+      said = heard ? await soon('sayFaq', () => heard.sayFaq(faq), signal) : { text: faq.answer };
+    }
+    if (faq && said) {
+      if (live.isKept) {
+        tryTo(() => db.prepare('UPDATE faqs SET hits = hits + 1 WHERE id = ?').run(faq.id));
+      }
       return {
         mode: 'faq',
         answered: true,
+        faqId: faq.id,
         wantsPerson: asksForPerson,
-        ...withSources(faq.answer, faq.evidence),
+        ...withSources(said.text, faq.evidence),
+        translation: said.translation,
       };
     }
     if (asksForPerson) {
@@ -248,31 +427,105 @@ export function createChat(deps: ChatDeps): Chat {
       return { mode: 'none', answered: true, text, wantsPerson: true };
     }
 
+    // Without a model there is only searching by the words as they are.
+    if (heard?.lost && llm.ready) return { mode: 'none', answered: false, unavailable: true };
+
     const onPage = dependsOnPage(question) || asksOverview(question);
     const { model } = llm.describe();
     const docId = known?.docId ?? null;
     const today = todayOf(site);
     const cacheable =
+      live.isKept &&
       turns.length === 0 &&
       !isVague(question) &&
       !page.selection &&
       Object.keys(page.vars ?? {}).length === 0 &&
       (!onPage || docId !== null);
-    const key = { site, model, question, lang, today, docId };
+    const before = turns.map((turn) => turn.question);
+    const replyIn = heard?.writeIn ?? answerLanguage(question, { tag, chosen, before });
+    const key = {
+      ...{ site, model, today, docId },
+      question: live.question.text,
+      // An answer that was not reviewed never stands in for one that has to be.
+      lang: heard ? JSON.stringify([heard.lang, heard.rules]) : replyIn,
+    };
     const hit = cacheable && llm.ready ? cache.find(key, onPage) : null;
     if (hit) return { mode: 'cache', answered: true, ...hit };
 
-    const look = (also: string[] = []) => {
-      const previous = turns.at(-1)?.question ?? null;
+    const look = (more: string[] = []) => {
+      // What an extension has heard stands by itself.
+      const previous = heard ? null : (turns.at(-1)?.question ?? null);
+      const also = heard ? [...heard.also, ...more] : more;
       return unlessAborted(gather(knowledge, { site, question, previous, page, known, also }), signal);
     };
-    const write = async (found: Material, onMiss?: () => Promise<SecondLook>) => {
-      const request = buildRequest({ site, question, page, onPage, material: found, turns, lang, today });
-      const attempt = () => generate(live, request, found, site, onMiss);
+    const writeOn = async (sheet: LiveAnswer, request: TextRequest, found: Material, onMiss?: OnMiss) => {
+      const attempt = () => generate(sheet, request, found, site, onMiss);
       const first = await attempt();
       if (first === 'forgotten') request.messages.at(-1)!.content += ANSWER_ONLY;
       const outcome = first === 'forgotten' ? await attempt() : first;
       return outcome === 'forgotten' ? null : outcome;
+    };
+    const asked = { site, page, onPage, turns, today };
+    const write = (found: Material, onMiss?: OnMiss) =>
+      heard
+        ? writeReviewed(heard, found)
+        : writeOn(live, buildRequest({ ...asked, material: found, question, replyIn }), found, onMiss);
+    const inOriginal = async (text: string, translate: boolean): Promise<Said> =>
+      (await soon('original', () => heard!.original(text, translate), signal)) ?? { text };
+    /** The answer in the visitor's language. Nobody sees it before it has passed the review. */
+    const writeReviewed = async (heard: Heard, found: Material): Promise<Outcome | null> => {
+      const draft = async (request: TextRequest) => {
+        const sheet = live.sheet();
+        const outcome = await writeOn(sheet, request, found);
+        signal.throwIfAborted();
+        // Half an answer cannot be reviewed.
+        return outcome && !outcome.status ? { outcome, text: sheet.message.text } : null;
+      };
+      const request = buildRequest({
+        ...{ ...asked, material: found, replyIn, rules: heard.rules },
+        question: live.question.text,
+        restated: question,
+      });
+      const isFine = (text: string) => !('faults' in heard.review(text, found));
+      /** What the visitor may see of a draft, or what is wrong with it. */
+      const judge = (outcome: Outcome, text: string): Outcome | string[] => {
+        const result = heard.review(text, found);
+        if ('faults' in result) {
+          // For these the server has sentences of its own.
+          if (outcome.offTopic) return { ...outcome, sources: [], text: words.offTopic(site.name) };
+          return outcome.answered ? result.faults : { ...outcome, sources: [] };
+        }
+        const { text: checked, translation } = result;
+        const followups = outcome.followups?.filter(isFine);
+        return {
+          ...outcome,
+          ...{ text: checked, translation, isReviewed: true },
+          ...(followups && { followups }),
+        };
+      };
+      let unanswered: Outcome | null = null;
+      for (let round = 1; round <= 2 && !unanswered; round++) {
+        const written = await draft(request);
+        if (!written) return null;
+        const shown = judge(written.outcome, written.text);
+        if (Array.isArray(shown)) request.messages.at(-1)!.content += writeAgain(written.text, shown);
+        else if (shown.answered || shown.offTopic || found.isWeak || heard.unrelated) return shown;
+        else unanswered = shown;
+      }
+      // Models find less in passages when they have to write in another language: "220 V" was no answer to "110 V?" in Japanese, and was
+      // one in Chinese.
+      const own = languageIn(question);
+      // A question that could not be translated is still in the visitor's language, and nothing would be gained.
+      const isOwn = own && own !== 'other' && own.english !== replyIn;
+      const ownLanguage = isOwn ? own.english : 'the language of the sources';
+      const plain = await draft(buildRequest({ ...asked, material: found, question, replyIn: ownLanguage }));
+      if (!plain) return unanswered;
+      if (!plain.outcome.answered || plain.outcome.offTopic) {
+        return unanswered ?? { mode: 'llm', answered: false };
+      }
+      const { text, translation } = await inOriginal(plain.text, true);
+      if (unanswered && translation?.state === 'failed') return unanswered;
+      return { ...plain.outcome, text, translation, followups: [] };
     };
     let material = await look();
     let unavailable = false;
@@ -281,6 +534,11 @@ export function createChat(deps: ChatDeps): Chat {
       let unrelated = false;
       /** The same search in the website's words. Null when that finds nothing new. */
       const lookAgain = async (): Promise<SecondLook> => {
+        if (heard) {
+          // The question is in the website's words already.
+          unrelated = heard.unrelated;
+          return null;
+        }
         const pageTitle = onPage ? (known?.title ?? page.title) : '';
         const searches = await rephrase(
           live,
@@ -298,31 +556,42 @@ export function createChat(deps: ChatDeps): Chat {
       };
       // A person may have answered this before in the conversation.
       const isEmpty = material.isWeak && !turns.some(({ byStaff }) => byStaff);
-      let outcome = isEmpty ? null : await write(material, lookAgain);
-      let isAsked = !isEmpty;
-      const better = isEmpty ? await lookAgain() : outcome?.better;
+      // "Quel est le prix du G1 ?" shares only "G1" with Chinese pages, and so finds the bundle but not the price of the product.
+      const isForeign =
+        !heard &&
+        !isEmpty &&
+        isInAnotherLanguage(
+          question,
+          tag,
+          material.passages.map(({ text }) => text),
+        );
+      const looksFirst = isEmpty || isForeign;
+      let outcome = looksFirst ? null : await write(material, lookAgain);
+      let isAsked = !looksFirst;
+      const better = looksFirst ? await lookAgain() : outcome?.better;
       if (better && better !== 'failed') {
         material = better;
         isAsked = true;
         outcome = await write(material);
       } else if (isEmpty && unrelated) {
         return { mode: 'none', answered: false, offTopic: true, text: words.offTopic(site.name) };
-      } else if (isEmpty && (material.passages.length > 0 || turns.length > 0)) {
+      } else if (isForeign || (isEmpty && (material.passages.length > 0 || turns.length > 0))) {
         // The words have nothing in common, as in another language or in "and the one after that?".
         isAsked = true;
         outcome = await write(material, better === 'failed' ? async () => better : undefined);
       }
       if (outcome) {
-        const { answered, offTopic, sources = [], followups } = outcome;
-        const { text } = live.message;
+        const { answered, offTopic, sources = [], followups, translation } = outcome;
+        const text = outcome.text ?? live.message.text;
         // Follow-ups are present only when the model finished properly.
         const isGood = answered && !offTopic && followups;
-        const mayKeep = cacheable && !material.fromBrowser && !hasUnknownNumber(text, question, material);
+        const isSafe = heard ? outcome.isReviewed : !hasUnknownNumber(text, question, material);
+        const mayKeep = cacheable && !material.fromBrowser && isSafe;
         if (isGood && mayKeep) {
           const pageUrl = material.passages.find((p) => p.onPage)?.source.url;
           const leansOnPage = onPage || (pageUrl && sources.some((s) => s.url === pageUrl));
           const entry = { ...key, docId: leansOnPage ? docId : null };
-          tryTo(() => cache.save(entry, { text, sources, followups }));
+          tryTo(() => cache.save(entry, { text, sources, followups, ...(translation && { translation }) }));
         }
         return outcome;
       }
@@ -332,7 +601,13 @@ export function createChat(deps: ChatDeps): Chat {
 
     const quote = extract(material, question, lang);
     return quote
-      ? { mode: 'extractive', answered: true, ...quote }
+      ? {
+          mode: 'extractive',
+          answered: true,
+          unavailable,
+          ...quote,
+          ...(heard && (await inOriginal(quote.text, false))),
+        }
       : { mode: 'none', answered: false, unavailable, isUnmatched: material.isWeak };
   }
 
@@ -375,7 +650,7 @@ export function createChat(deps: ChatDeps): Chat {
     let text = '';
     let isAlive = false;
     try {
-      for await (const event of metered(site, request, signal, live.cost)) {
+      for await (const event of withRetry(() => metered(site, request, signal, live.cost), signal)) {
         isAlive = true;
         if (event.type === 'text') text += event.text;
       }
@@ -429,7 +704,7 @@ export function createChat(deps: ChatDeps): Chat {
         announced = order;
       }
       live.append(text);
-      if (Date.now() - savedAt > SAVE_EVERY_MS) {
+      if (live.isKept && Date.now() - savedAt > SAVE_EVERY_MS) {
         savedAt = Date.now();
         tryTo(() => saveProgress(db, live.message));
       }
@@ -482,20 +757,29 @@ export function createChat(deps: ChatDeps): Chat {
     };
   }
 
-  /** Stores the finished answer, updates the counters and tells everyone who is watching. */
-  function settle(live: LiveAnswer, sessionId: string, context: Context, outcome: Outcome): void {
-    const { site, page, lang } = context;
-    const { message, question } = live;
+  /**
+   * Completes the message with everything that the visitor gets to see. Writes nothing. `sessionId` is null outside
+   * a conversation.
+   */
+  function conclude(
+    live: LiveAnswer,
+    sessionId: string | null,
+    context: Context,
+    outcome: Outcome,
+  ): { isGap: boolean; interested: boolean } {
+    const { site, heard } = context;
+    const { message } = live;
+    const question = questionIn(context, live);
     const { mode, status = 'done' } = outcome;
     const answered = outcome.answered || outcome.offTopic === true;
-    const words = PHRASES[lang];
+    const words = phrasesFor(context);
     const onTopic = outcome.offTopic !== true;
-    const interested = onTopic && showsInterest(question.text);
-    let gap: Parameters<typeof recordGap>[1] | null = null;
+    const interested = onTopic && showsInterest(question);
+    let isGap = false;
 
     if (status === 'done') {
       if (onTopic && (interested || context.gave) && site.settings.behavior.leads.enabled) {
-        const { asked, left } = contactState(db, sessionId);
+        const { asked, left } = contactState(db, sessionId ?? '');
         // Once in a conversation is enough, unless they bring it up or there is no other answer for them.
         if (context.gave || (!left && (!asked || !answered))) message.offerContact = true;
       }
@@ -511,30 +795,48 @@ export function createChat(deps: ChatDeps): Chat {
       if (outcome.wantsPerson || (!answered && staff.online(site))) message.offerHuman = true;
       message.followups =
         outcome.wantsPerson || context.gave?.only ? [] : followupsFor(live, context, outcome);
-      usage.add(site.id, { ...(answered && { answered: 1 }), ...(mode !== 'none' && { [mode]: 1 }) });
-      const norm = normalizeQuestion(question.text);
       // Without a model, what no page seems to be about is still worth a look. The rest may well be answered there.
-      const isGap = !answered && (!outcome.unavailable || outcome.isUnmatched);
-      if (isGap && weight(norm) >= 2) {
-        const pageUrl = page.url || null;
-        gap = {
-          id: newId('gap'),
-          siteId: site.id,
-          norm: norm.slice(0, 200),
-          question: question.text,
-          pageUrl,
-        };
-      }
+      isGap =
+        !answered &&
+        (!outcome.unavailable || outcome.isUnmatched === true) &&
+        weight(normalizeQuestion(question)) >= 2;
     }
     message.mode = mode;
     message.status = status;
     message.sources = outcome.sources ?? [];
+    if (heard) message.lang = heard.lang;
+    if (outcome.translation) message.translation = outcome.translation;
+    return { isGap, interested };
+  }
+
+  /** Stores the finished answer, updates the counters and tells everyone who is watching. */
+  function settle(live: LiveAnswer, sessionId: string, context: Context, outcome: Outcome): void {
+    const { site, page, heard } = context;
+    const { message } = live;
+    const question = questionIn(context, live);
+    const { isGap, interested } = conclude(live, sessionId, context, outcome);
+    const { mode } = outcome;
+    if (message.status === 'done') {
+      usage.add(site.id, { ...(message.answered && { answered: 1 }), ...(mode !== 'none' && { [mode]: 1 }) });
+    }
+    const gap = isGap && {
+      id: newId('gap'),
+      siteId: site.id,
+      norm: normalizeQuestion(question).slice(0, 200),
+      question,
+      pageUrl: page.url || null,
+      conversationId: sessionId,
+    };
     const cost = { ...live.cost, totalMs: live.elapsedMs };
     const save = () => {
       try {
         tx(db, () => {
           saveAnswer(db, message, cost, interested);
           if (gap) recordGap(db, gap);
+          if (heard) {
+            const said = saidIn(message, outcome);
+            heard.hooks.stored?.({ site, questionId: live.question.id, answerId: message.id, heard, said });
+          }
         });
       } catch (err) {
         if (isPassing(err)) throw err;
@@ -545,10 +847,14 @@ export function createChat(deps: ChatDeps): Chat {
     };
     unsaved.set(message.id, live);
     retries.run('an answer', save, () => unsaved.delete(message.id));
-    const event = closingEvent(message, lang);
+    const event = closingEvent(message, phrasesFor(context));
     const contact = message.offerContact && context.gave?.contact;
     live.finish(contact && event.type === 'done' ? { ...event, contact } : event);
   }
+
+  /** Whoever writes in the language of the website can read the questions there. */
+  const ownersFor = ({ site, heard }: Context): OwnersTexts | undefined =>
+    heard ? ownersTexts(deps.addOn?.(), site, heard.lang) : undefined;
 
   /** The model's own follow-ups, or else stored questions of the cited pages. */
   function followupsFor(live: LiveAnswer, context: Context, outcome: Outcome): string[] {
@@ -558,9 +864,11 @@ export function createChat(deps: ChatDeps): Chat {
       const cited = (outcome.sources ?? []).flatMap((s) =>
         s.url ? ((s.url === known?.url ? known : knowledge.getPage(site.id, s.url)) ?? []) : [],
       );
+      const owners = ownersFor(context);
+      const stored = cited.flatMap((doc) => doc.suggestions);
       candidates = [
-        ...cited.flatMap((doc) => doc.suggestions),
-        ...suggest(knowledge, site, page, lang, known).map((s) => s.text),
+        ...(owners?.questions(stored) ?? stored),
+        ...suggest(knowledge, site, page, lang, known, owners).map((s) => s.text),
       ];
     }
     const seen = new Set(askedQuestions(db, live.message.id).map(sameQuestion));
@@ -590,8 +898,10 @@ export function createChat(deps: ChatDeps): Chat {
     return replay(exchange, resume);
   }
 
-  function suggestFor(site: Site, page: PageContext, lang: Lang) {
-    return suggest(knowledge, site, page, lang, page.url ? knowledge.getPage(site.id, page.url) : null);
+  function suggestFor(site: Site, page: PageContext, lang: Lang, tag?: string) {
+    const known = page.url ? knowledge.getPage(site.id, page.url) : null;
+    const owners = tag === undefined ? undefined : ownersTexts(deps.addOn?.(), site, tag);
+    return suggest(knowledge, site, page, lang, known, owners);
   }
 
   function stop(session: VisitorSession, messageId: string): void {
@@ -611,7 +921,7 @@ export function createChat(deps: ChatDeps): Chat {
     };
     const timers = [
       setTimeout(
-        giveUp((live) => !live.message.text),
+        giveUp((live) => !live.hasBegun),
         CLOSE_WAIT_SILENT_MS,
       ),
       setTimeout(
@@ -631,19 +941,24 @@ export function createChat(deps: ChatDeps): Chat {
     suggest: suggestFor,
     draft: (site, sessionId) =>
       draftReply({ db, log, knowledge, llm, guard, slots }, site, sessionId, drafting.signal),
+    tryOut,
     close,
   };
 }
+
+/** What the visitor was told, unless it is a fixed sentence of the server. */
+const saidIn = ({ text }: ChatMessage, { mode, translation }: Outcome): Said | null =>
+  mode === 'none' || !text ? null : { text, ...(translation && { translation }) };
 
 /** Cited sources by first appearance in the text, then the others. */
 function inOrder(sources: Source[], cited: number[]): Source[] {
   return [...cited.map((n) => sources[n - 1]!), ...sources.filter((s) => !cited.includes(s.n))];
 }
 
-function closingEvent(message: ChatMessage, lang: Lang): StreamEvent {
+function closingEvent(message: ChatMessage, words: Phrases): StreamEvent {
   return message.status === 'done' || message.status === 'stopped'
     ? { type: 'done', message }
-    : { type: 'error', code: 'upstream_error', message: PHRASES[lang].interrupted };
+    : { type: 'error', code: 'upstream_error', message: words.interrupted };
 }
 
 /** The events of an answer that is no longer running. */
@@ -654,7 +969,7 @@ async function* replay({ question, answer }: Exchange, resume: boolean): AsyncGe
     if (answer.sources?.length) yield { type: 'sources', sources: answer.sources };
     if (answer.text) yield { type: 'delta', text: answer.text };
   }
-  yield closingEvent(answer, replyLang(question.text, 'en'));
+  yield closingEvent(answer, PHRASES[replyLang(question.text, 'en')]);
 }
 
 /** Gives up waiting on abort. The work itself may run on and is ignored. */

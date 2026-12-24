@@ -2,6 +2,7 @@ import type { DocReader, DocState } from '../../shared/api.ts';
 import type { FileProblem } from '../../shared/files.ts';
 import { type DocumentInput, HttpError, type KnownPage } from '../contracts.ts';
 import { type Db, tx } from '../db/index.ts';
+import { noteEvent } from '../events.ts';
 import { newId, sha256Hex } from '../security/crypto.ts';
 import { pause, workApart } from './apart.ts';
 import { type Chunk, chunkMarkdown } from './chunk.ts';
@@ -133,8 +134,16 @@ export function createDocuments(db: Db) {
       updated_at = excluded.updated_at`);
   const setProgress = db.prepare("UPDATE documents SET progress = ? WHERE id = ? AND state = 'reading'");
   const setFailed = db.prepare(
-    "UPDATE documents SET state = 'failed', problem = ?, progress = NULL, updated_at = ? WHERE id = ? AND state = 'reading'",
+    "UPDATE documents SET state = 'failed', problem = ?, progress = NULL, updated_at = ? WHERE id = ? AND state = 'reading' RETURNING site_id AS siteId",
   );
+  const setUrl = db.prepare(
+    "UPDATE documents SET url = ?1 WHERE id = ?2 AND site_id = ?3 AND kind <> 'page' AND url IS NOT ?1",
+  );
+  const relinkFaqs = db.prepare(`
+    UPDATE faqs SET evidence = (
+      SELECT json_group_array(json(CASE value ->> 'docId' WHEN ?2 THEN json_set(value, '$.url', ?1) ELSE value END))
+      FROM (SELECT value FROM json_each(faqs.evidence) ORDER BY key))
+    WHERE site_id = ?3 AND EXISTS (SELECT 1 FROM json_each(faqs.evidence) WHERE value ->> 'docId' = ?2)`);
   const chunkIds = db.prepare('SELECT id FROM chunks WHERE doc_id = ?');
   const deleteWords = db.prepare('DELETE FROM chunks_fts WHERE rowid = ?');
   const deleteChunks = db.prepare('DELETE FROM chunks WHERE doc_id = ?');
@@ -148,9 +157,17 @@ export function createDocuments(db: Db) {
   const siteExists = db.prepare('SELECT 1 FROM sites WHERE id = ?');
 
   // Pictures wait in memory, so what still says "reading" was cut off by a restart.
-  db.prepare(
-    "UPDATE documents SET state = 'failed', problem = 'interrupted', progress = NULL WHERE state = 'reading'",
-  ).run();
+  tx(db, () => {
+    const interrupted = db
+      .prepare(
+        `UPDATE documents SET state = 'failed', problem = 'interrupted', progress = NULL WHERE state = 'reading'
+         RETURNING id, site_id AS siteId`,
+      )
+      .all() as { id: string; siteId: string }[];
+    for (const { id, siteId } of interrupted) {
+      noteEvent(db, 'document.failed', { siteId, ref: id, error: 'interrupted' });
+    }
+  });
 
   // Words whose passage a crash or a full disk has kept from being stored, or from being deleted completely.
   db.exec('DELETE FROM chunks_fts WHERE rowid NOT IN (SELECT id FROM chunks)');
@@ -322,7 +339,12 @@ export function createDocuments(db: Db) {
     },
     /** False when nobody waits for this text any more. */
     setProgress: (docId: string, progress: string) => setProgress.run(progress, docId).changes > 0,
-    setFailed: (docId: string, problem: FileProblem) => void setFailed.run(problem, Date.now(), docId),
+    setFailed(docId: string, problem: FileProblem): void {
+      tx(db, () => {
+        const failed = setFailed.get(problem, Date.now(), docId) as { siteId: string } | undefined;
+        if (failed) noteEvent(db, 'document.failed', { siteId: failed.siteId, ref: docId, error: problem });
+      });
+    },
 
     /**
      * Returns the ids of the deleted chunks, or null when there is no such document. With `forget`, a page does not
@@ -346,6 +368,19 @@ export function createDocuments(db: Db) {
     welcome: (siteId: string, url: string) => void welcomePage.run(siteId, normalizeUrl(url)),
 
     bump: (siteId: string) => void bump.run(siteId),
+
+    /**
+     * The page that a typed or uploaded document links to. Its words stay, so nothing is indexed or prepared again;
+     * answers that quote it link to the new address as well. False when nothing changed.
+     */
+    setUrl(siteId: string, docId: string, url: string | null): boolean {
+      return tx(db, () => {
+        if (setUrl.run(url, docId, siteId).changes === 0) return false;
+        relinkFaqs.run(url, docId, siteId);
+        bump.run(siteId);
+        return true;
+      });
+    },
 
     idByKey(siteId: string, urlKey: string): string | null {
       return (byUrl.get(siteId, urlKey) as Row | undefined)?.id ?? null;

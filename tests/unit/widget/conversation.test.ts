@@ -29,7 +29,7 @@ const done = (text: string): StreamEvent => ({
   message: message('a1', { text, status: 'done' }),
 });
 
-function setup(scripts: Script[], session: Partial<Session> = {}) {
+function setup(scripts: Script[], session: Partial<Session> = {}, chosen?: () => boolean) {
   const calls: { path: string; body: Record<string, unknown> }[] = [];
   const client: Client = {
     async post<T>(path: string, body: unknown) {
@@ -69,6 +69,7 @@ function setup(scripts: Script[], session: Partial<Session> = {}) {
       ...session,
     } as Session,
     lang: () => 'en',
+    chosen,
     page: () => ({ url: 'https://a.com/', title: 'A' }),
     changed() {},
     answered: vi.fn(),
@@ -242,6 +243,45 @@ describe('Conversation', () => {
     expect(chat.turns.map((t) => t.id)).toEqual(['a', 'm1', 'unsent']);
     chat.deliver(chat.turns[2]!, at('m1', 50));
     expect(chat.turns.map((t) => t.id)).toEqual(['a', 'm1']);
+  });
+
+  it('takes in a translation that comes after the message', () => {
+    const { chat } = setup([]);
+    const said = message('s1', { mode: 'human', text: '你好', status: 'done' });
+    chat.add(said);
+    const [turn] = chat.turns;
+    expect(
+      chat.add({ ...said, translation: { lang: 'en', text: 'Hello', state: 'ok' } }),
+      'it is not a new message',
+    ).toBe(false);
+    expect(chat.turns).toHaveLength(1);
+    expect(chat.turns[0]).toBe(turn);
+    expect(turn!.translation?.text).toBe('Hello');
+    // One that is late itself takes nothing away.
+    chat.add(said);
+    expect(turn!.translation?.text).toBe('Hello');
+  });
+
+  it('tells the server whether the visitor has picked the language', async () => {
+    let isChosen = false;
+    const { chat, calls, settled } = setup(
+      [
+        [meta, done('Hello')],
+        [meta, done('Hello')],
+      ],
+      {},
+      () => isChosen,
+    );
+    chat.ask('hi');
+    await settled();
+    isChosen = true;
+    chat.ask('hi');
+    await settled();
+    const asked = calls.filter(({ path }) => path === 'ask').map(({ body }) => [body.lang, body.chosen]);
+    expect(asked).toEqual([
+      ['en', false],
+      ['en', true],
+    ]);
   });
 
   it('gives up resuming after a few attempts', async () => {

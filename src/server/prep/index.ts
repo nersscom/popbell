@@ -1,6 +1,7 @@
 import type { PrepRun, PrepStatus } from '../../shared/api.ts';
 import { HttpError, type Prep, type Services, type Site } from '../contracts.ts';
 import { tx } from '../db/index.ts';
+import { noteEvent } from '../events.ts';
 import { createEvidenceCheck } from '../knowledge/evidence.ts';
 import { LlmError } from '../llm/http.ts';
 import { utcDay } from '../usage.ts';
@@ -147,7 +148,15 @@ export function createPrep(
     const { run } = me;
     Object.assign(run, { status, error, finishedAt: status === 'paused' ? null : Date.now() });
     if (status === 'done') run.stage = 'finished';
-    runs.save(run);
+    tx(db, () => {
+      runs.save(run);
+      if (status === 'paused') noteEvent(db, 'prep.paused', { siteId, ref: run.id });
+      if (status === 'failed') noteEvent(db, 'prep.failed', { siteId, ref: run.id, error });
+      if (status === 'done') {
+        const { published, needsYou } = run;
+        noteEvent(db, 'prep.finished', { siteId, ref: run.id, published, needsYou });
+      }
+    });
     suggestOnPages(siteId);
   }
 
@@ -246,7 +255,13 @@ export function createPrep(
     const last = runs.latest(site.id);
     if (last?.status === 'running') {
       if (hasModel()) launch(site.id, last);
-      else runs.save({ ...last, status: 'failed', error: 'No model is configured', finishedAt: Date.now() });
+      else {
+        const error = 'No model is configured';
+        tx(db, () => {
+          runs.save({ ...last, status: 'failed', error, finishedAt: Date.now() });
+          noteEvent(db, 'prep.failed', { siteId: site.id, ref: last.id, error });
+        });
+      }
     } else if (last?.status === 'paused') {
       if (hasModel() && hasTokens(site) && exhausted.get(site.id) !== allowance(site)) launch(site.id, last);
     } else if (!readAccepted(site) && isDue(site, last)) {

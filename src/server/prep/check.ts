@@ -2,7 +2,7 @@
 import type { Evidence, Lang } from '../../shared/api.ts';
 import { Relevance } from '../chat/relevance.ts';
 import { contradicts, NEGATION, numbersIn, unknownNumbers } from '../chat/support.ts';
-import { normalize } from '../knowledge/tokenize.ts';
+import { normalize, tokenize } from '../knowledge/tokenize.ts';
 
 export interface Statement {
   question: string;
@@ -85,16 +85,50 @@ export function isPartOf(question: string, phrasing: string): boolean {
   return all.size === 0 ? named.size === 0 : named.size > 0 && [...named].every((name) => all.has(name));
 }
 
-/** Takes out what an answer must not look like. What it says stays the same. */
+/** A fenced block, or a span in backticks. */
+const CODE = /^ {0,3}(```|~~~)[\s\S]*?(?:^ {0,3}\1.*$|(?![\s\S]))|(`+)(?:(?!\2)[^\n])+\2/gm;
+
+/** Takes out what an answer must not look like. What it says stays the same, and code stays as it is. */
 export function tidyAnswer(answer: string): string {
+  const code: string[] = [];
   return answer
     .replace(/\r\n?/g, '\n')
+    .replace(CODE, (part) => `\uE000${code.push(part) - 1}\uE001`)
     .replace(/!\[([^[\]\n]*)\]\([^()\n]*\)/g, '$1')
     .replace(/<\/?[a-z][^<>\n]{0,300}>/gi, '')
     .replace(/^#{1,6}\s+(.*)$/gm, '**$1**')
     .replace(/\s?\[\d{1,3}\](?!\()/g, '')
     .replace(/\n{3,}/g, '\n\n')
+    .replace(/\uE000(\d+)\uE001/g, (_, i) => code[Number(i)] ?? '')
     .trim();
+}
+
+/** Backticks with nothing between them: what they held was lost, so the answer says nothing where it matters. */
+export function lostContent(answer: string): boolean {
+  const rest = answer.replace(CODE, (part) => {
+    const isBlock = /^ {0,3}(```|~~~)/.test(part) && part.includes('\n');
+    const inside = isBlock
+      ? part
+          .split('\n')
+          .slice(1)
+          .filter((line) => !/^ {0,3}(```|~~~)/.test(line))
+          .join('')
+      : part.replace(/^`+|`+$/g, '');
+    return inside.trim() ? 'code' : '``';
+  });
+  return /(?<!`)``(?!`)/.test(rest);
+}
+
+/**
+ * The sources of an answer after a person has changed it. An answer that is a new one, or has another figure, does not come from
+ * them any more.
+ */
+export function stillSaid(statement: Statement & { before: string }): Evidence[] {
+  const { answer, before, evidence } = statement;
+  const known = new Set(tokenize(`${before}\n${evidence.map(({ quote }) => quote).join('\n')}`));
+  const words = [...new Set(tokenize(answer))];
+  const isNew = words.filter((word) => known.has(word)).length * 3 < words.length;
+  return isNew || findFault(statement) !== null ? [] : evidence;
 }
 
 /** Null when every fact of the answer stands in the quotes. */
@@ -105,6 +139,13 @@ export function findFault({ question, answer, evidence, lang }: Statement): Faul
     reason: zh ? chinese : english,
   });
   if (!answer) return fault('The answer is empty.', '没有写出答案。', 'No answer was written.');
+  if (lostContent(answer)) {
+    return fault(
+      'The answer has empty backticks. Copy the code between them letter by letter.',
+      '答案里的代码缺失了。',
+      'The code in the answer is missing.',
+    );
+  }
   if (!isSameScript(answer, question)) {
     return fault(
       'The answer must be in the language of the question.',

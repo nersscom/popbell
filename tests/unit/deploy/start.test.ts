@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SHELLS, world } from './world.ts';
 
@@ -122,6 +123,19 @@ describe.each(SHELLS)('start.sh in %s', (shell) => {
     expect(settings(w.env())).toContain(
       'COMPOSE_FILE=docker-compose.yml:docker-compose.https.yml:docker-compose.override.yml',
     );
+  });
+
+  it('uses the Compose file of an add-on as long as it is there', () => {
+    fresh();
+    const file = join(w.dir, 'docker-compose.addon.yml');
+    writeFileSync(file, 'services: {}\n');
+    w.run(['popbell.example.com']);
+    w.run();
+    const files = 'COMPOSE_FILE=docker-compose.yml:docker-compose.https.yml';
+    expect(settings(w.env())).toContain(`${files}:docker-compose.addon.yml`);
+    rmSync(file);
+    w.run();
+    expect(settings(w.env())).toContain(files);
   });
 
   it('understands a domain however it was pasted', () => {

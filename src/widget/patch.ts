@@ -1,6 +1,6 @@
 import type { Source } from '../shared/api.ts';
 import { icon } from './dom.ts';
-import { t } from './i18n.ts';
+import { fill, t } from './i18n.ts';
 import type { MdNode } from './markdown.ts';
 
 type VNode = string | { tag: string; attrs: Record<string, string>; children: VNode[] };
@@ -17,11 +17,16 @@ const v = (tag: string, attrs: Record<string, string>, ...children: VNode[]): VN
  */
 const AUTO = { dir: 'auto' };
 
+const RTL = /[\u0590-\u08ff]/;
+/** Such as a phone number. Between Arabic words its groups would change places, and it has no letter that says how it is read. */
+const NUMBER = /(\+?\d[\d ().,:/-]*\d)/;
+const isolated = (part: string, i: number) => (i % 2 ? v('bdi', { dir: 'ltr' }, part) : part);
+
 /** Markdown data to element descriptions. Attribute names are fixed here; values are checked URLs and numbers. */
-function shape(node: MdNode, sources: Map<number, Source>): VNode {
-  if (typeof node === 'string') return node;
+function shape(node: MdNode, sources: Map<number, Source>): VNode | VNode[] {
+  if (typeof node === 'string') return RTL.test(node) ? node.split(NUMBER).map(isolated) : node;
   if (node.tag === 'cite') return cite(node.n!, sources.get(node.n!));
-  const children = keepTogether(node.children.map((child) => shape(child, sources)));
+  const children = keepTogether(node.children.flatMap((child) => shape(child, sources)));
   switch (node.tag) {
     case 'a':
       return v('a', { href: node.href!, rel: 'noopener nofollow' }, ...children);
@@ -48,7 +53,7 @@ function shape(node: MdNode, sources: Map<number, Source>): VNode {
 
 function cite(number: number, source: Source | undefined): VNode {
   const n = String(source?.n ?? number);
-  const attrs = { class: 'cite', 'data-n': n, 'aria-label': `${t.source(Number(n))}: ${source?.title}` };
+  const attrs = { class: 'cite', 'data-n': n, 'aria-label': `${fill(t.source, n)}: ${source?.title}` };
   return source?.url
     ? v('a', { ...attrs, href: source.url }, n)
     : v('button', { ...attrs, type: 'button' }, n);
@@ -96,7 +101,7 @@ function keepTogether(nodes: VNode[]): VNode[] {
 export function renderMarkdown(parent: Element, nodes: MdNode[], sources: Map<number, Source>): void {
   patch(
     parent,
-    nodes.map((n) => shape(n, sources)),
+    nodes.flatMap((n) => shape(n, sources)),
   );
 }
 

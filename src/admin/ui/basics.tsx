@@ -255,10 +255,14 @@ async function copyText(text: string): Promise<boolean> {
     const area = document.createElement('textarea');
     area.value = text;
     area.className = 'sr';
-    document.body.append(area);
+    // While a dialog is open, nothing outside it can be selected, and the browser would report success all the same.
+    const place = [...document.querySelectorAll<HTMLElement>('dialog[open]')].at(-1) ?? document.body;
+    const focused = document.activeElement;
+    place.append(area);
     area.select();
     const ok = document.execCommand('copy');
     area.remove();
+    if (focused instanceof HTMLElement) focused.focus();
     return ok;
   }
 }
@@ -296,24 +300,33 @@ export function CopyButton({
   );
 }
 
-export function Snippet({ code, primary = false }: { code: string; primary?: boolean }) {
+export function Snippet({
+  code,
+  label,
+  primary = false,
+}: {
+  code: string;
+  /** Says what is copied, where there is more than one thing to copy. */
+  label?: string;
+  primary?: boolean;
+}) {
   return (
     <div class="snippet">
       <code>{code}</code>
-      <CopyButton text={code} tone={primary ? 'primary' : 'secondary'} />
+      <CopyButton text={code} label={label} tone={primary ? 'primary' : 'secondary'} />
     </div>
   );
 }
 
 /** Several lines of code, with the button in the corner. */
-export function CodeBlock({ code }: { code: string }) {
+export function CodeBlock({ code, label }: { code: string; label?: string }) {
   return (
     <div class="code-block">
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: long lines scroll sideways, also with the keyboard */}
       <pre tabIndex={0}>
         <code>{code}</code>
       </pre>
-      <CopyButton small text={code} />
+      <CopyButton small text={code} label={label} />
     </div>
   );
 }

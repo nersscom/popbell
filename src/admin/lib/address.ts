@@ -32,6 +32,23 @@ export function isOrigin(input: string): boolean {
     : host.includes('.') || /^(localhost|\[)/i.test(host);
 }
 
+/** Addresses and networks as people list them: one per line, or with commas between them. */
+export const readNetworks = (text: string): string[] => [
+  ...new Set(text.split(/[\s,;，；、]+/).filter(Boolean)),
+];
+
+/** Whether it looks like an IP address or a network. The server looks closer. */
+export function isNetwork(text: string): boolean {
+  const [, address = '', size] = /^([^/]*)(?:\/(\d{1,3}))?$/.exec(text) ?? [];
+  const bits = Number(size ?? 0);
+  if (address.includes(':')) return bits <= 128 && URL.canParse(`http://[${address}]/`);
+  return (
+    bits <= 32 &&
+    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(address) &&
+    address.split('.').every((n) => Number(n) < 256)
+  );
+}
+
 export function snippetFor(publicUrl: string, siteId: string): string {
   return `<script src="${publicUrl}/popbell.js" data-site="${siteId}" async></script>`;
 }

@@ -30,6 +30,7 @@ Staff ────────────  /admin ───────►│ a
 | `src/server/live/` | Conversations with staff: queue, taking over, delivering messages, ending |
 | `src/server/channels/` | Where the assistant is used: a record of it, the check of the line of code, signed-in visitors, domain verification files |
 | `src/server/summary.ts` | The weekly summary for the notification address |
+| `src/server/extension/` | Places where an add-on can take part: loading it, its hooks and its routes |
 | `src/server/routes/` | The widget API `/v1`, the chat page `/chat` and the admin API `/admin/api`. `permissions.ts` is the only table of roles and permissions |
 | `src/widget/` | The widget and the chat page, without a framework |
 | `src/admin/` | The console, with Preact |
@@ -37,7 +38,7 @@ Staff ────────────  /admin ───────►│ a
 | `src/server/shipped.ts` | Brings the answers and settings of those websites up to the installed release, and leaves alone what the owner has changed, switched off or deleted |
 | `src/server/trial/` | The trial console at `/try/`, and the examples it shows |
 | `demo/` | The demo website, in English at `/demo/` and in Chinese at `/demo/zh/` |
-| `website/` | The website of this project, <https://popbell.nerss.dev> |
+| `website/` | The website of this project, <https://popbell.dev> |
 
 ## What happens to a question
 
@@ -47,6 +48,22 @@ Staff ────────────  /admin ───────►│ a
 4. **Retrieval**: BM25 and vectors each give a ranking, and the two are fused. Passages of the current page weigh more. A follow-up question brings the keywords of the one before.
 5. **Generation**: the LLM answers only from the passages that were found and marks them with `[n]`. Without an LLM, when the budget is used up or when the provider and its backups fail, the answer quotes the passages instead.
 6. **Completion**: the answer, its sources and its usage are stored. Questions without an answer go to the unanswered questions. Once somebody writes an answer there, it becomes an FAQ entry.
+
+`POST /admin/api/sites/:id/try` answers a question through the same code as a visitor's question, but stores nothing except the tokens it used. It neither reads nor fills the answer cache, so an edit made a moment ago shows at once. At most four such questions run at the same time, out of the 32 calls that the model gets at once, so that trying many of them does not hold up visitors.
+
+## An add-on
+
+The server is complete without an add-on. When it starts, it looks for `enterprise/server.js` beside `dist/server.js`. If the file is there and names the same version, it is loaded. If it is missing, belongs to another version or fails, the server starts without it, and the log says why unless it is only missing. The types in `src/server/extension/` say what an add-on can do.
+
+- **Hooks**: `answers.ts` is for the way of an answer, and `people.ts` for what staff read and write. The other parts ask for the add-on at the moment they need it. A hook that throws is logged, and the server goes on as if it were not there. There are two exceptions. An answer whose check failed is not shown, and a reply of staff that may be in the wrong language is not sent until staff has decided.
+- **Answers that are checked**: when an add-on takes over a question, the text of the model is held back until it has been checked. If the check finds faults, the model writes the answer once more and is told what was wrong. If that fails too, the visitor gets an answer in the language of the content.
+- **Texts of the owner**: `texts` gives suggested questions, the welcome text and the like in the visitor's language. It answers at once and never waits for a model: what has no translation yet comes in the original, and is there the next time.
+- **When the model cannot be reached**, a question that has to be translated first is not searched for in the wrong language. The hook says that it is lost, and the visitor is told that there is no answer now.
+- **Chapters for agents**: while the add-on is active, `/agent.md` ends with its `guide`.
+- **Installing**: files of the add-on go into `dist/enterprise/`. If it brings a `docker-compose.addon.yml`, `start.sh` uses that too, so that the container gets the files.
+- **Routes**: an add-on can add routes below `/admin/api`. They go through the same sign-in, CSRF check, limits, roles and activity record as ours. Each needs a duty, and one that could answer for a route of ours is refused.
+- **Console**: `/admin/extension.js` is the script that an add-on brings for the console. Without an add-on the address answers with 404.
+- **Trust**: an add-on runs in the process of the server and can do everything the server can. Only install one from a source you trust.
 
 ## Prep
 
@@ -77,7 +94,7 @@ Only three kinds of questions go to a person: contradictions, what the content d
 
 Word, Excel, PowerPoint, CSV, PDF and images are read in a separate child process (`knowledge/files/`), one at a time, with a limit of 30 seconds and about 400 MB. When it goes over, the process is ended, and the service itself is not affected. Office files go through our own readers for ZIP and XML, which refuse DTDs and limit the unpacked size. The result is Markdown. When a long table is cut into chunks, each chunk repeats the header.
 
-Images and PDF pages with almost no text go to the prep model (`knowledge/pictures.ts`). They are read one by one in the background, count towards the Prep budget, and are not searched until they are complete. The model first judges whether the picture is sharp. If not, the server removes the numbers from what was read, because models make up prices that look plausible. Pictures that are waiting are only in memory and have to be uploaded again after a restart. The crawler does not read images, since visitors must not decide what is spent.
+Images and PDF pages with almost no text go to the prep model (`knowledge/pictures.ts`). They are read one by one in the background, count towards the Prep budget, and are not searched until they are complete. The model first judges whether the picture is sharp. If not, the server removes the numbers from what was read, because models make up prices that look plausible. Pictures that are waiting are only in memory and have to be uploaded again after a restart. The crawler does not read images, since visitors must not decide what is spent. Which pages of the website it reads can be limited in `behavior.reading`; pages outside the choice are neither added nor removed.
 
 ## One conversation for the whole website
 
@@ -172,10 +189,22 @@ A page can read the width of the sidebar from the CSS variable `--popbell-dock`,
 
 ## Accounts and permissions of the console
 
-- All requests to `/admin/api` go through the same check first: the session is valid, the request does not come from another site, and the role allows it. Routes that are not in `permissions.ts` are open to owners only. If somebody forgets to add a new route, the result is that it does not open, and not that everybody can use it.
+- All requests to `/admin/api` go through the same check first: the session or the API key is valid, the request does not come from another site, and the role allows it. Routes that are not in `permissions.ts` are open to owners only. If somebody forgets to add a new route, the result is that it does not open, and not that everybody can use it.
 - Role and disabled state are read from the database with every request, so changes apply at once. Streams that stay open for long (SSE) have to call `c.get('stillAllowed')()` regularly and close when it returns `false`.
 - Failed sign-ins are counted by address and sign-in name, with further limits for the whole address and its network. Browsers that have signed in before are counted separately, so nobody can lock out the real person there by guessing passwords. All other browsers share a limit of 60 attempts a minute for the whole server: while somebody uses it up from many addresses, sign in from a browser that you have used before. An unknown name, a disabled account and a wrong password give the same answer and take the same time.
-- The table `audit` records who did what: sign-ins, accounts, settings, adding and deleting content, exports. It names only the fields that changed, never contents or keys. It is kept for 180 days and up to 50,000 rows.
+- The table `audit` records who did what: sign-ins, accounts, API keys, settings, adding, editing and deleting content, blocking visitors, taking over conversations, “Available” and “Away”, exports. An edit that changes nothing leaves no line. It names only the fields that changed, never contents or keys. Where a text may be a visitor's, as in FAQ entries that answer an unanswered question, it gives the website and the id instead. It is kept for 180 days. What people did has 50,000 rows, and each API key has 10,000 of its own, so that a busy program pushes out neither what people did nor what other keys did. When a key does the same to the same thing again within an hour, that is one line.
+
+### API keys
+
+A program sends `Authorization: Bearer popbell_…` to the same routes as the console. `src/server/security/api-keys.ts` makes and checks the keys.
+
+- The table `api_keys` holds the SHA-256 hash of a key and its last 4 characters. A key has 260 random bits, so a slow hash would add nothing.
+- With this header, only the key counts: cookies are ignored, and no CSRF token is needed, because no browser adds the header by itself. That also holds for a key that is misspelled or sent twice: it is refused, whatever cookies come along. Any other content of the header is ignored, `Basic` as well as `Bearer` tokens that do not begin with `popbell_`, since a proxy in front of the console may pass on its own.
+- The checks come in this order: the key exists, has not expired, and its maker's account can sign in. If not, the answer is always the same 401. Then the address, the limit of 600 requests a minute, and the role. A stranger therefore never learns from an address or a limit that a key exists.
+- `c.get('user')` is the owner who made the key, with the lower one of the two roles. `c.get('key')` names the key, and `c.get('cookie')` is empty. The body is received before the second check, and `stillAllowed` asks for the key again, so open streams and downloads end after it is revoked.
+- `needsPerson` in `permissions.ts` lists what no key may do. Owner accounts are guarded in `admin-users.ts`, because the path does not show whose account it is.
+- The address list needs the exact address, and the limits work with a network. `clientAddress` therefore differs from `clientIp`: when the address is not certain, for example because `X-Forwarded-For` has fewer entries than there are proxies, it gives none, and a key with a list is refused.
+- A member of staff is there as long as the console has its stream open. A program with a key may open the same stream. Without one, it counts as there for 30 seconds after `PUT /live/available`, taking a conversation, a message or `typing`, and it keeps the conversations it has for 2 minutes. Requests that only read do not count. Each key can have 5 streams open, apart from the 5 of the person who made it.
 
 ## Trust boundaries
 
@@ -192,6 +221,7 @@ A page can read the width of the sidebar from the CSS variable `--popbell-dock`,
 | Pages that were read, uploaded files, text in images | Partly trusted. They may contain prompt injection and are marked as data in the prompt. Answers never render HTML or images, and only links to hosts on the allowlist can be clicked |
 | What the prep model writes | Untrusted. Published only after the checks described above |
 | Owners | Trusted |
+| Programs with an API key | Trusted as far as the lower role of the key and its maker goes, and never for keys, passwords and owner accounts |
 | Editors, agents | Trusted as far as their role goes. Editors are responsible for the knowledge base; website settings, keys and the team are open only to owners |
 
 ## The website of the project and the trial console

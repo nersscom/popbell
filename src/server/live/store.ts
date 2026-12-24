@@ -2,6 +2,7 @@ import type { ChatMessage, HumanState, Lang, LiveConversation, NoticeCode } from
 import { redactPii } from '../../shared/redact.ts';
 import { type MessageRow, toMessage } from '../chat/store.ts';
 import type { Db } from '../db/index.ts';
+import { noteEvent } from '../events.ts';
 import { newId } from '../security/crypto.ts';
 
 /** A conversation, with or without a person in it. */
@@ -118,6 +119,9 @@ export function addMessage(db: Db, talk: Pick<Talk, 'id' | 'siteId'>, m: NewMess
     now,
   );
   db.prepare('UPDATE sessions SET last_active_at = ? WHERE id = ?').run(now, talk.id);
+  if (m.mode === 'notice' && (m.text === 'human.waiting' || m.text === 'human.missed')) {
+    noteEvent(db, m.text, { siteId: talk.siteId, conversationId: talk.id });
+  }
   return toMessage(db.prepare('SELECT * FROM messages WHERE id = ?').get(id) as unknown as MessageRow);
 }
 
@@ -138,13 +142,13 @@ export function isFirst(db: Db, sessionId: string, code: NoticeCode): boolean {
 }
 
 /** Where this conversation started, for a person who was not there. */
-export function firstQuestion(db: Db, sessionId: string): string {
+export function firstQuestion(db: Db, sessionId: string): ChatMessage | null {
   const row = db
     .prepare(
-      "SELECT text FROM messages WHERE session_id = ? AND role = 'user' ORDER BY created_at, rowid LIMIT 1",
+      "SELECT * FROM messages WHERE session_id = ? AND role = 'user' ORDER BY created_at, rowid LIMIT 1",
     )
-    .get(sessionId) as { text: string } | undefined;
-  return row?.text ?? '';
+    .get(sessionId);
+  return row ? toMessage(row as unknown as MessageRow) : null;
 }
 
 /**
@@ -168,7 +172,7 @@ export function missedByStaff(
   after: string,
   since: number,
   limit: number,
-): { conversationId: string; message: ChatMessage }[] {
+): { conversationId: string; siteId: string; message: ChatMessage }[] {
   const last = db
     .prepare('SELECT rowid AS at FROM messages WHERE id = ? AND created_at >= ?')
     .get(after, since) as { at: number } | undefined;
@@ -177,8 +181,12 @@ export function missedByStaff(
     .prepare(
       `SELECT * FROM messages WHERE rowid > ? AND mode IN ('human', 'notice') ORDER BY rowid DESC LIMIT ?`,
     )
-    .all(last.at, limit) as unknown as MessageRow[];
-  return rows.reverse().map((row) => ({ conversationId: row.session_id, message: toMessage(row) }));
+    .all(last.at, limit) as unknown as (MessageRow & { site_id: string })[];
+  return rows.reverse().map((row) => ({
+    conversationId: row.session_id,
+    siteId: row.site_id,
+    message: toMessage(row),
+  }));
 }
 
 /** An answer of the assistant that is still being written. */
@@ -191,7 +199,8 @@ export function runningAnswer(db: Db, sessionId: string): string | null {
 
 const PREVIEW_CHARS = 200;
 
-export function listLive(db: Db, limit: number): LiveConversation[] {
+/** `lastId`: the message that `lastText` is from. Null for one of staff, who can read it. */
+export function listLive(db: Db, limit: number): (LiveConversation & { lastId: string | null })[] {
   const last = (what: string, condition: string) =>
     `(SELECT ${what} FROM messages m WHERE m.session_id = s.id AND ${condition} ORDER BY m.rowid DESC LIMIT 1)`;
   const isText = "m.mode IS NOT 'notice' AND m.text <> ''";
@@ -205,6 +214,7 @@ export function listLive(db: Db, limit: number): LiveConversation[] {
          (SELECT count(*) FROM messages m WHERE m.session_id = s.id AND m.role = 'user' AND m.rowid >
             coalesce(${last('m.rowid', `m.role = 'assistant' AND ${isText}`)}, 0)) AS unanswered,
          coalesce(substr(${preview('m.text')}, 1, ${PREVIEW_CHARS}), '') AS lastText,
+         ${preview("CASE WHEN m.role = 'user' OR m.mode IS NOT 'human' THEN m.id END")} AS lastId,
          coalesce(${preview('m.created_at')}, s.human_since) AS lastAt,
          ${last('m.page_url', 'm.page_url IS NOT NULL')} AS pageUrl,
          ${last('m.page_title', 'm.page_url IS NOT NULL')} AS pageTitle, s.lang
@@ -212,7 +222,7 @@ export function listLive(db: Db, limit: number): LiveConversation[] {
        WHERE s.human IS NOT NULL
        ORDER BY s.human = 'active', s.human_since, s.rowid LIMIT ?`,
     )
-    .all(limit) as unknown as LiveConversation[];
+    .all(limit) as unknown as (LiveConversation & { lastId: string | null })[];
 }
 
 /** Masks personal data in what the visitor wrote to a person. Until then staff may need an order or phone number. */

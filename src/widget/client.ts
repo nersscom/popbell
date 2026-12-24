@@ -22,6 +22,9 @@ export class RequestError extends Error {
   }
 }
 
+/** Whatever else goes wrong counts as a lost connection. */
+export const failure = (err: unknown) => (err instanceof RequestError ? err : new RequestError('network'));
+
 export interface Client {
   /** Also solves the challenge when the server wants one: a new conversation, or a pace that looks automated. */
   post<T>(path: string, body: unknown): Promise<T>;

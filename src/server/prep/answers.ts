@@ -11,6 +11,7 @@ import {
   findFault,
   isPartOf,
   isSameScript,
+  lostContent,
   needsPerson,
   readable,
   tidyAnswer,
@@ -192,7 +193,8 @@ export function createAnswers(deps: {
         };
         continue;
       }
-      options.push({ answer, evidence });
+      // Not even as a choice for the owner.
+      if (!lostContent(answer)) options.push({ answer, evidence });
       fault ??= findFault({ question, answer, evidence, lang });
     }
     if (!fault && options.length < (draft.result === 'conflict' ? 2 : 1)) {

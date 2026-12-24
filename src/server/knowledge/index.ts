@@ -137,6 +137,9 @@ export function createKnowledge(deps: {
     ingestFile,
     remove: (siteId, docId) => remove(siteId, docId, true),
     bumpVersion: documents.bump,
+    setUrl(siteId, docId, url) {
+      if (documents.setUrl(siteId, docId, url)) invalidate();
+    },
     startCrawl: crawler.start,
     cancelCrawl: crawler.cancel,
     jobs: crawler.jobs,

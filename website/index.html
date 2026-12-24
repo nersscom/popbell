@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popbell: open-source AI chatbot for your website</title>
 <meta name="description" content="An open-source assistant that answers visitors from your own pages and marks the sentence each answer comes from. Runs on your own server with Docker.">
-<link rel="canonical" href="https://popbell.nerss.dev/">
-<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/">
-<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/zh.html">
-<link rel="alternate" hreflang="x-default" href="https://popbell.nerss.dev/">
+<link rel="canonical" href="https://popbell.dev/">
+<link rel="alternate" hreflang="en" href="https://popbell.dev/">
+<link rel="alternate" hreflang="zh" href="https://popbell.dev/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://popbell.dev/">
 <meta property="og:title" content="Popbell: open-source AI chatbot for your website">
 <meta property="og:description" content="It answers visitors from your own pages and marks the sentence each answer comes from. Free under the MIT license, on your own server.">
-<meta property="og:image" content="https://popbell.nerss.dev/images/en/share.png">
-<meta property="og:url" content="https://popbell.nerss.dev/">
+<meta property="og:image" content="https://popbell.dev/images/en/share.png">
+<meta property="og:url" content="https://popbell.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -110,7 +110,7 @@
 <section class="wrap facts" aria-label="In short">
 <p><b>MIT</b> Free, including commercial use</p>
 <p><b>1 GB</b> of memory is enough for the server</p>
-<p><b>45 KB</b> Script, the page doesn’t wait for it</p>
+<p><b>47 KB</b> Script, the page doesn’t wait for it</p>
 <p><b>SQLite</b> One file on your server, no database to set up</p>
 </section>
 
@@ -244,6 +244,58 @@
 </ol>
 </section>
 
+<section id="agent" class="band">
+<div class="wrap sec">
+<div class="say pair">
+<div>
+<h2>Your own AI agent can do the weekly work in the console, with an API key</h2>
+</div>
+<div>
+<p>Somebody has to read what visitors asked, add what is missing and correct what is wrong. You can do that yourself in the console, or give the work to an AI agent. The agent isn’t part of Popbell: you bring your own, and any that can send HTTP requests will do.</p>
+<p class="more"><a href="guides/let-an-ai-agent-run-it.html">How to set it up, with tasks to copy</a><a href="details.html#agent">What a key can and can’t do</a></p>
+</div>
+</div>
+<div class="arch arch-key">
+<div class="arch-box arch-page">
+<p class="arch-tab">Not part of Popbell</p>
+<p class="arch-h">Your AI agent</p>
+<p>Reads the instructions that your Popbell server has for it at <code>/agent.md</code>, and the task you give it.</p>
+<p>What it reads goes to the provider of its model, which also charges you for the tokens.</p>
+</div>
+<div class="arch-link one">
+<p class="to"><b>1</b>Request with the API key</p>
+<p class="from">Result</p>
+</div>
+<div class="arch-box arch-server">
+<p class="arch-tab">Your server</p>
+<p class="arch-h">Popbell checks the key</p>
+<ol>
+<li><b>2</b>Is it still valid? It ends on the date you chose, or when you revoke it.</li>
+<li><b>3</b>Does the request come from an address on your list? Without a list, any address will do.</li>
+<li><b>4</b>Does its role allow this? There are the three roles of the console: “Owner”, “Editor” and “Agent”.</li>
+</ol>
+</div>
+<div class="arch-link two">
+<p class="to">Only if all three are right</p>
+</div>
+<div class="arch-box arch-out">
+<p class="arch-tab">Console functions</p>
+<p class="arch-h">The agent does the work</p>
+<ul>
+<li>Uploads material and starts Prep</li>
+<li>Adds answers that were missing</li>
+<li>Reports how many questions were asked and answered, and how many leads came in</li>
+</ul>
+<p class="last"><b>5</b>What it adds, changes or deletes is listed under “Activity”, with <mark>the name of the key</mark>.</p>
+</div>
+<div class="arch-box small arch-staff">
+<p class="arch-tab">Only for a person</p>
+<p>Making and changing API keys, changing passwords, and everything about owner accounts.</p>
+</div>
+</div>
+</div>
+</section>
+
 <section id="install" class="board">
 <div class="wrap sec">
 <div class="split">
@@ -276,7 +328,7 @@ cd popbell
 <h2>Conversations are stored on your own server, and phone numbers and email addresses are masked before an AI model gets them</h2>
 </div>
 <div>
-<p>The knowledge base, conversations and leads are in one SQLite file on your server. If you connect a model from a provider, it receives each question that the FAQ doesn’t answer, together with matching passages and the last few messages. With a model on your own machine, or without one, no question goes to an AI provider.</p>
+<p>The knowledge base, conversations and leads are in one SQLite file on your server. If you connect a model from a provider, it receives each question that the FAQ doesn’t answer, together with matching passages and the last few messages. With a model on your own machine, or without one, Popbell sends no question to an AI provider.</p>
 <p class="more"><a href="details.html#data">What is sent, what is masked, and how to leave pages out</a></p>
 </div>
 </div>
@@ -284,7 +336,7 @@ cd popbell
 <div class="arch-box arch-page">
 <p class="arch-tab">Visitor’s browser</p>
 <p class="arch-h">Your website</p>
-<p><code>&lt;script src="…/popbell.js" async&gt;</code><br>45 KB compressed. Your page doesn’t wait for it.</p>
+<p><code>&lt;script src="…/popbell.js" async&gt;</code><br>47 KB compressed. Your page doesn’t wait for it.</p>
 <p class="last"><b>6</b>A click on a source scrolls to <mark>the sentence</mark> and marks it.</p>
 </div>
 <div class="arch-link one">

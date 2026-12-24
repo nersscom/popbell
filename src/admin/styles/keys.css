@@ -1,0 +1,82 @@
+/* ---------------------------------------------------------------- API keys */
+
+.key-address {
+  max-width: 220px;
+}
+
+.key-address > span,
+.key-address > small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.key-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.keys td small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+.keys td small .tag {
+  margin-left: 8px;
+}
+
+.key-facts {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.key-more {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.key-more .row {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  overflow-wrap: anywhere;
+}
+
+/* Sentences, so the lines break instead of scrolling. */
+.key-handover pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.key-handover h3 {
+  font-size: var(--fs-m);
+  font-weight: 600;
+}
+
+.key-handover .hint {
+  margin: 4px 0 8px;
+}
+
+@media (max-width: 720px) {
+  .key-address {
+    max-width: none;
+  }
+
+  /* Without the head of the table, each value says what it is. */
+  .table.keys td[data-label] {
+    display: grid;
+    flex: 0 0 100%;
+    grid-template-columns: 120px minmax(0, 1fr);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table.keys td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-3);
+  }
+
+  .table.keys td[data-label] > small {
+    grid-column: 2;
+  }
+}

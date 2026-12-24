@@ -89,6 +89,7 @@ const ICONS = {
   mail: 'M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5',
   person: 'M8.2 8a3.8 3.8 0 1 0 7.6 0 3.8 3.8 0 1 0-7.6 0M4.5 19.5c1.5-6 13.5-6 15 0',
   plus: 'M12 5.5v13M5.5 12h13',
+  globe: 'M3.5 12a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0h17M12 3.5a4 8.5 0 1 0 0 17 4 8.5 0 1 0 0-17',
 };
 export type IconName = keyof typeof ICONS;
 
@@ -115,6 +116,10 @@ export function mark(): SVGElement {
   svg.append(highlighted);
   return svg;
 }
+
+/** Three dots that move as long as something is going on. What it is stands next to them. */
+export const dots = (cls = '') =>
+  h('span', { class: `dots ${cls}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

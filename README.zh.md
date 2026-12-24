@@ -10,7 +10,7 @@ Popbell（泡贝）是装在网站上的客服窗口：访客提问，AI 按你�
 
 ![演示商店的使用说明，右下角是回答访客的小窗口，答案依据的那句话在网页上标成黄色](website/images/zh/clip.webp)
 
-不用安装就能试：在[演示网站](https://popbell.nerss.dev/demo/zh/)上当访客提问，或者打开[试用后台](https://popbell.nerss.dev/try/?lang=zh)看店主那一边，登录名 `guest`，密码 `popbell-guest`。
+不用安装就能试：在[演示网站](https://popbell.dev/demo/zh/)上当访客提问，或者打开[试用后台](https://popbell.dev/try/?lang=zh)看店主那一边，登录名 `guest`，密码 `popbell-guest`。
 
 ## 在自己的电脑上跑起来，不需要大模型密钥
 
@@ -55,12 +55,14 @@ Popbell 读你的网页，也读你上传的 Word、Excel、PDF 和图片。上�
 
 ![访客问价格，答案下面有一个留联系方式的输入框](website/images/zh/lead.webp)
 
+这些每周都要有人打理。你可以自己在后台做，也可以开一个 API 密钥，让你自己的 AI 智能体（Agent）来做：准备备课用的资料，给没答上的问题补答案，或者汇报问了多少、来了几条线索。密钥能做什么、从哪些地址能用、什么时候到期，都由你定。怎么操作写在[给 AI 智能体的说明](docs/AGENT.zh.md)里，你的服务器上也有一份，地址是 `/agent.zh.md`。
+
 每个部分的细节、选项和限制，都在[使用说明](docs/GUIDE.zh.md)里。
 
 ## 费用、数据和它做不到的事
 
 - **软件免费。** MIT 许可，可以商用，不按访客数或客服人数收费。大模型的费用由你直接付给服务商，后台可以设每天的上限，用完以后改用写好的问答和原文来回答。
-- **数据在你的服务器上。** 接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商。如果访客正在看的页面 Popbell 没有读过，比如订单页，页面上的一部分文字也可能一起发过去；不想发的内容，用 [`data-popbell-ignore`](docs/GUIDE.zh.md#隐私限额和防护) 标出来。手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。接自己机器上的模型，提问就不会发给别人。
+- **数据在你的服务器上。** 接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商。如果访客正在看的页面 Popbell 没有读过，比如订单页，页面上的一部分文字也可能一起发过去；不想发的内容，用 [`data-popbell-ignore`](docs/GUIDE.zh.md#隐私限额和防护) 标出来。手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。接自己机器上的模型，Popbell 就不会把提问发给别人。给 AI 智能体开了 API 密钥的话，它读到的内容会发给它自己用的模型。
 - **大模型会有答错的时候。** 所以答案都附出处，你也可以把正确的答案写成常见问答，以后就按你写的回答。
 - **它只回答问题。** 不能替访客下单、改订单或者查物流。
 - **只能在一台服务器上运行。** 访问量大到要几台机器分担的网站不适合。
@@ -80,9 +82,10 @@ POPBELL_LLM_API_KEY=...
 
 ## 文档
 
-- [使用说明](docs/GUIDE.zh.md)：备课、线索、转人工、权限、限额、JavaScript 接口、环境变量
+- [使用说明](docs/GUIDE.zh.md)：备课、线索、转人工、权限、API 密钥、限额、JavaScript 接口、环境变量
 - [部署指南](docs/DEPLOY.zh.md)：反向代理、升级、备份和恢复、排错
 - [接入指南](docs/INTEGRATE.zh.md)：各种网站、聊天页、App、微信小程序、识别已登录的访客
+- [给 AI 智能体的说明](docs/AGENT.zh.md)：智能体怎么用 API 密钥操作后台，怎么准备好资料
 - 给开发者的文档只有英文：[架构](docs/ARCHITECTURE.md)、[HTTP 接口](docs/API.md)、[文案与界面规范](docs/STYLE.md)、[参与贡献](CONTRIBUTING.md)
 
 发现安全问题，请按 [SECURITY.md](SECURITY.md) 里的办法告诉我们，不要公开提 issue。
@@ -96,4 +99,4 @@ npm run build && npm run test:e2e   # 需要 Google Chrome
 node scripts/mock-llm.mjs --port 8790   # 不花钱的模拟模型，用法见文件开头
 ```
 
-由 Nerss Digital Intelligence 维护 · [官网](https://popbell.nerss.dev/zh.html) · [MIT 许可](LICENSE)
+由 Nerss Digital Intelligence 维护 · [官网](https://popbell.dev/zh.html) · [MIT 许可](LICENSE)

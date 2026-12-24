@@ -12,7 +12,7 @@ const as = (role: Role, id = 'u1'): AdminMe => ({
   csrf: 'token',
   user: { id, login: id, name: '', role },
 });
-const PAGES: Route['page'][] = [...SITE_PAGES, 'home', 'new-site', 'model', 'team', 'account'];
+const PAGES: Route['page'][] = [...SITE_PAGES, 'home', 'new-site', 'model', 'team', 'keys', 'account'];
 const openFor = (role: Role) => {
   setMe(as(role));
   return PAGES.filter(mayOpen).sort();
@@ -27,6 +27,7 @@ describe('what each role sees', () => {
   it('shows nothing that needs a right before someone is signed in', () => {
     expect(can('inbox')).toBe(false);
     expect(mayOpen('team')).toBe(false);
+    expect(mayOpen('keys')).toBe(false);
   });
 
   it('opens the pages of the role and no others', () => {

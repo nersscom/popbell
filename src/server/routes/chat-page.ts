@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { type Context, Hono } from 'hono';
 import type { Lang } from '../../shared/api.ts';
+import { languageOfTag } from '../../shared/languages.ts';
 import type { Services, Site } from '../contracts.ts';
 
 /** The colours of the widget's panel, so that the page does not flash before the widget has started. */
@@ -11,17 +12,22 @@ const INK = { light: '#1a1a19', dark: '#ededea' };
 const WECHAT_SCRIPT = 'https://res.wx.qq.com/open/js/jweixin-1.3.2.js';
 const IN_WECHAT = /micromessenger|miniprogram/i;
 
-const TEXTS = {
+const MISSING = {
+  zh: { title: '这个页面现在打不开', why: '对话页面没有开启，或者链接不完整。' },
+  en: {
+    title: 'This page is not available',
+    why: 'The chat page is switched off, or the link is incomplete.',
+  },
+};
+
+/** For a visitor whose browser does not get as far as the window. An add-on names them "page.down" and so on. */
+export const PAGE_TEXTS = {
   zh: {
-    missing: '这个页面现在打不开',
-    missingWhy: '对话页面没有开启，或者链接不完整。',
     down: '暂时连不上助手，请检查网络后再试。',
     reload: '重新加载',
     script: '请在浏览器里开启 JavaScript，再打开这个页面。',
   },
   en: {
-    missing: 'This page is not available',
-    missingWhy: 'The chat page is switched off, or the link is incomplete.',
     down: 'The assistant cannot be reached right now. Check your connection and try again.',
     reload: 'Reload',
     script: 'Turn on JavaScript in your browser, then open this page again.',
@@ -29,21 +35,23 @@ const TEXTS = {
 };
 
 /** The assistant as a page of its own, for links, QR codes, apps and iframes. */
-export function chatPage({ sites }: Pick<Services, 'sites'>): Hono {
+export function chatPage(services: Pick<Services, 'sites' | 'log' | 'extension'>): Hono {
   const app = new Hono();
   const show = (c: Context) => {
-    const site = sites.get(c.req.param('site') ?? '');
-    return site?.settings.channels.page ? page(c, site) : missing(c);
+    const site = services.sites.get(c.req.param('site') ?? '');
+    return site?.settings.channels.page ? page(c, services, site) : missing(c);
   };
   app.get('/:site', show);
   app.get('/:site/', show);
   return app;
 }
 
-function page(c: Context, site: Site): Response {
+function page(c: Context, services: Pick<Services, 'log' | 'extension'>, site: Site): Response {
   const { appearance } = site.settings;
-  const lang = langOf(c, appearance.lang);
-  const words = TEXTS[lang];
+  const wished = languageOfTag(c.req.query('lang'))?.code;
+  // What visitors ask for, then what the owner has set, then what their browser prefers.
+  const tag = wished ?? (appearance.lang === 'auto' ? preferred(c) : appearance.lang);
+  const { lang, texts } = wordsFor(services, site, tag);
   const wish = c.req.query('theme');
   const theme = wish === 'light' || wish === 'dark' ? wish : appearance.theme;
   const title = appearance.title || site.name;
@@ -73,25 +81,25 @@ function page(c: Context, site: Site): Response {
       theme,
       nonce,
       head: `${bar}\n<link rel="icon" href="${icon(own)}">`,
-      body: `<div id="popbell-down"><p>${words.down}</p><p><a href="">${words.reload}</a></p></div>
-<noscript><style nonce="${nonce}">#popbell-down{display:none}</style><div><p>${words.script}</p></div></noscript>
-<script src="/popbell.js" nonce="${nonce}" data-page data-site="${escapeHtml(site.id)}" data-lang="${lang}"></script>`,
+      body: `<div id="popbell-down"><p>${escapeHtml(texts.down)}</p><p><a href="">${escapeHtml(texts.reload)}</a></p></div>
+<noscript><style nonce="${nonce}">#popbell-down{display:none}</style><div><p>${escapeHtml(texts.script)}</p></div></noscript>
+<script src="/popbell.js" nonce="${nonce}" data-page data-site="${escapeHtml(site.id)}"${wished ? ` data-lang="${wished}"` : ''}></script>`,
     }),
   });
 }
 
 function missing(c: Context): Response {
-  const lang = langOf(c, 'auto');
-  const words = TEXTS[lang];
+  const lang = ownLang(preferred(c));
+  const words = MISSING[lang];
   const nonce = randomBytes(16).toString('base64');
   return send(c, 404, nonce, {
     html: document({
-      lang,
-      title: words.missing,
+      lang: HTML_LANG[lang],
+      title: words.title,
       theme: 'auto',
       nonce,
       head: '',
-      body: `<div><h1>${words.missing}</h1><p>${words.missingWhy}</p></div>`,
+      body: `<div><h1>${words.title}</h1><p>${words.why}</p></div>`,
     }),
   });
 }
@@ -122,7 +130,7 @@ function send(
 }
 
 function document(p: {
-  lang: Lang;
+  lang: string;
   title: string;
   theme: 'light' | 'dark' | 'auto';
   nonce: string;
@@ -135,7 +143,7 @@ function document(p: {
       ? `@media (prefers-color-scheme:dark){html{background:${SURFACE.dark};color:${INK.dark}}}`
       : '';
   return `<!doctype html>
-<html lang="${p.lang === 'zh' ? 'zh-CN' : 'en'}">
+<html lang="${p.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -152,12 +160,34 @@ ${p.body}
 `;
 }
 
-/** What visitors ask for, then what the owner has set, then what their browser prefers. */
-function langOf(c: Context, setting: 'auto' | Lang): Lang {
-  const wish = c.req.query('lang');
-  if (wish === 'zh' || wish === 'en') return wish;
-  if (setting !== 'auto') return setting;
-  return /^\s*zh\b/i.test(c.req.header('accept-language') ?? '') ? 'zh' : 'en';
+/** The first language that the browser names. */
+const preferred = (c: Context) => (c.req.header('accept-language') ?? '').split(/[,;]/)[0]!.trim();
+
+const HTML_LANG = { zh: 'zh-CN', en: 'en' };
+const ownLang = (tag: string): Lang => (/^zh\b/i.test(tag) ? 'zh' : 'en');
+
+/** The texts of the page itself, also in a language that only an add-on has. */
+function wordsFor(
+  { log, extension }: Pick<Services, 'log' | 'extension'>,
+  site: Site,
+  tag: string,
+): { lang: string; texts: (typeof PAGE_TEXTS)['en'] } {
+  const own = ownLang(tag);
+  const texts = PAGE_TEXTS[own];
+  try {
+    const words = extension?.isActive() && extension.boot?.(site, languageOfTag(tag)?.code ?? '').words;
+    if (words) {
+      const other = (key: keyof typeof texts) => {
+        const text = words.texts[`page.${key}`];
+        return typeof text === 'string' ? text : PAGE_TEXTS.en[key];
+      };
+      const lang = languageOfTag(words.lang)?.code ?? 'en';
+      return { lang, texts: { down: other('down'), reload: other('reload'), script: other('script') } };
+    }
+  } catch (err) {
+    log.warn('an add-on failed', { hook: 'boot', error: String(err) });
+  }
+  return { lang: HTML_LANG[own], texts };
 }
 
 /** An allowed origin as it may stand in a policy. IPv6 addresses may not. */

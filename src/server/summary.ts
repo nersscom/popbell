@@ -2,7 +2,9 @@ import type { Lang, SummaryNumbers } from '../shared/api.ts';
 import { createWebhook, type Delivery } from './chat/webhook.ts';
 import type { Services, Site } from './contracts.ts';
 import type { Db } from './db/index.ts';
+import type { PeopleHost } from './extension/people.ts';
 import { listGaps } from './routes/admin-conversations.ts';
+import { teamLanguage } from './team-language.ts';
 import { utcDay } from './usage.ts';
 
 const HOUR = 3_600_000;
@@ -52,7 +54,10 @@ export function summarize(db: Db, site: Site, until: string): SummaryNumbers {
   };
 }
 
-/** The language the website is set to. Otherwise that of most visitors, and without any, that of its name. */
+/**
+ * While nobody knows what the team reads: the language the website is set to. Otherwise that of most visitors, and without any,
+ * that of its name.
+ */
 export function languageOf(db: Db, site: Site): Lang {
   const { lang } = site.settings.appearance;
   if (lang !== 'auto') return lang;
@@ -66,18 +71,24 @@ export function languageOf(db: Db, site: Site): Lang {
   return /[\u3400-\u9fff]/.test(site.name) ? 'zh' : 'en';
 }
 
-type Deps = Pick<Services, 'config' | 'db' | 'log' | 'sites'>;
+type Deps = Pick<Services, 'config' | 'db' | 'sites'> & PeopleHost;
+
+const readsIn = (deps: Omit<Deps, 'sites'>, site: Site): Lang =>
+  teamLanguage(deps, site) ?? languageOf(deps.db, site);
 
 /** Sends the last seven days at once: shows the owner what arrives, and whether it arrives. */
-export function createTrialSummary({ config, db, log }: Omit<Deps, 'sites'>) {
-  const webhook = createWebhook({ config, log });
-  return (site: Site): Promise<Delivery> =>
-    webhook.summary(site, summarize(db, site, utcDay(Date.now() + DAY)), languageOf(db, site), 'trial');
+export function createTrialSummary(deps: Omit<Deps, 'sites'>) {
+  const webhook = createWebhook(deps);
+  return (site: Site): Promise<Delivery> => {
+    const numbers = summarize(deps.db, site, utcDay(Date.now() + DAY));
+    return webhook.summary(site, numbers, readsIn(deps, site), 'trial');
+  };
 }
 
 /** Sends every website's summary on Mondays. Returns a function that stops it. */
-export function startSummaries({ config, db, log, sites }: Deps): () => void {
-  const webhook = createWebhook({ config, log });
+export function startSummaries(deps: Deps): () => void {
+  const { db, log, sites } = deps;
+  const webhook = createWebhook(deps);
   const look = async () => {
     const monday = dueMonday(Date.now());
     if (!monday) return;
@@ -93,7 +104,7 @@ export function startSummaries({ config, db, log, sites }: Deps): () => void {
       const summary = summarize(db, site, monday);
       // A week without visitors is no news.
       if (summary.questions || summary.leads) {
-        await webhook.summary(site, summary, languageOf(db, site), 'weekly');
+        await webhook.summary(site, summary, readsIn(deps, site), 'weekly');
       }
     }
   };

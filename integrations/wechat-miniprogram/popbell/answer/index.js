@@ -5,6 +5,8 @@ const { parseMarkdown } = require('../lib/markdown');
 const { markPassage } = require('../lib/passage');
 const { nextLength } = require('../lib/reveal');
 const { citedSources, mergeSources } = require('../lib/sources');
+const { readingView } = require('../lib/translation');
+const { createWait } = require('../lib/wait');
 const { errorText, wordsFor } = require('../lib/words');
 
 const FRAME_MS = 60;
@@ -23,7 +25,11 @@ Component({
   },
   data: {
     t: {},
+    /** What the visitor is waiting for before there is text, and what a screen reader is told about it. */
     stage: '',
+    leave: false,
+    said: '',
+    stalled: false,
     rows: [],
     live: false,
     sources: [],
@@ -33,10 +39,17 @@ Component({
     why: '',
     lead: null,
     offer: null,
+    line: '',
+    button: '',
   },
   observers: {
     awake(awake) {
-      if (awake && this.app) this.render();
+      if (!this.app) return;
+      if (awake) this.render();
+      else {
+        clearTimeout(this.timer);
+        this.timer = 0;
+      }
     },
   },
   lifetimes: {
@@ -46,12 +59,15 @@ Component({
       this.openSources = new Set();
       this.showsAll = false;
       this.why = '';
+      this.wantsOriginal = false;
       /** The field for a contact: what is in it, and what became of it. */
       this.lead = { value: null, error: '', sending: false, sent: '' };
       // Text that is already there when the answer appears was read before.
       const turn = this.find();
       this.length = turn ? turn.text.length : 0;
       this.last = Date.now();
+      this.wait = createWait();
+      this.said = '';
       this.unlisten = this.app.listen(() => this.renderSoon());
       this.render();
     },
@@ -67,7 +83,12 @@ Component({
     },
 
     renderSoon(delay = FRAME_MS) {
-      if (this.timer || !this.properties.awake) return;
+      if (this.timer < 0 || !this.properties.awake) return;
+      const due = Date.now() + delay;
+      // One that only looks how long it takes must not hold up what has just arrived.
+      if (this.timer && this.due <= due) return;
+      clearTimeout(this.timer);
+      this.due = due;
       this.timer = setTimeout(() => {
         this.timer = 0;
         this.render();
@@ -86,16 +107,18 @@ Component({
       turn.shown = this.length;
       const live = streaming || this.length < text.length;
       const wasLive = this.view.live;
-      const view = this.viewOf(turn, live);
+      const waiting = this.wait.look(turn);
+      const view = this.viewOf(turn, live, waiting);
       const patch = changes(this.view, view);
       this.view = view;
       if (Object.keys(patch).length) this.setData(patch);
       if (this.length < text.length) this.renderSoon();
       else if (view.failure && view.failure.wait) this.renderSoon(1000);
+      else if (waiting.next) this.renderSoon(waiting.next);
       if (wasLive && !live) this.triggerEvent('settled');
     },
 
-    viewOf(turn, live) {
+    viewOf(turn, live, { phase, say }) {
       const { app } = this;
       const t = wordsFor(app.lang);
       const sources = turn.sources || [];
@@ -104,20 +127,29 @@ Component({
       const merged = mergeSources(sources, turn.text);
       const cited = done ? listedSources(turn, merged) : [];
       const visible = this.showsAll || cited.length <= VISIBLE_SOURCES + 1 ? cited.length : VISIBLE_SOURCES;
-      const key = `${this.length} ${live} ${sources.length}`;
+      const reading = readingView(t, turn, this.wantsOriginal);
+      const text = live ? reading.text.slice(0, this.length) : reading.text;
+      const key = `${this.length} ${live} ${sources.length} ${reading.button}`;
       if (key !== this.parsed) {
         this.parsed = key;
-        this.rows = parseMarkdown(turn.text.slice(0, this.length), {
+        this.rows = parseMarkdown(text, {
           live,
           link: (url) => app.link(url, sources),
           sourceOf: (n) => (merged.has(n) ? merged.get(n).n : 0),
         });
       }
+      if (say) this.said = phaseText(t, app, turn, say);
+      else if (!live) this.said = '';
       return {
         t: t.page,
-        stage: live && !turn.text ? stageText(t, turn) : '',
+        stage: phase && phase !== 'stalled' ? phaseText(t, app, turn, phase) : '',
+        leave: phase === 'long' && mayLeave(app),
+        said: this.said,
+        stalled: phase === 'stalled',
         rows: this.rows,
         live,
+        line: done ? reading.line : '',
+        button: done ? reading.button : '',
         sources: cited.slice(0, visible).map((source) => this.sourceView(source, turn)),
         more: visible < cited.length ? t.moreSources(cited.length - visible) : '',
         failure: failed ? failureView(t, turn.failure) : null,
@@ -181,6 +213,11 @@ Component({
       this.render();
     },
 
+    switchReading() {
+      this.wantsOriginal = !this.wantsOriginal;
+      this.render();
+    },
+
     showSources() {
       this.showsAll = true;
       this.render();
@@ -197,7 +234,9 @@ Component({
 
     copyAnswer() {
       const { app } = this;
-      copy(app, app.answerText(this.find()) + wordsFor(app.lang).copiedNotice);
+      const t = wordsFor(app.lang);
+      const turn = this.find();
+      copy(app, app.answerText(turn, readingView(t, turn, this.wantsOriginal).text) + t.copiedNotice);
     },
 
     rate({ currentTarget: { dataset } }) {
@@ -279,14 +318,22 @@ Component({
   },
 });
 
-/** The sources arrive before the first word: naming them shows what the answer will be based on. */
-function stageText(t, turn) {
-  if (turn.stage === 'verifying') return t.verifying;
-  const titles = Array.from(new Set((turn.sources || []).map(({ title }) => pageLabel(title, '')))).slice(
-    0,
-    2,
-  );
-  return titles.length ? `${t.reading} ${titles.join(t.comma)}` : t.searching;
+/** Whoever is talking to a person needs no form. */
+const mayLeave = ({ config, human }) => config.handoff.enabled && !human.state;
+
+function phaseText(t, app, turn, phase) {
+  if (phase === 'reconnecting') return t.reconnecting;
+  if (phase === 'reading') {
+    // Naming the sources shows what the answer will be based on.
+    const titles = Array.from(new Set(turn.sources.map(({ title }) => pageLabel(title, ''))));
+    return `${t.reading} ${titles.slice(0, 2).join(t.comma)}`;
+  }
+  if (phase !== 'long') return t.phases[phase];
+  // Without an id nothing has come from the server yet, so nobody can say that it is at work.
+  const text = turn.id ? t.phases.long : t.phases.slow;
+  // With a person in the conversation, the button that stops an answer sends messages.
+  if (app.human.state) return text;
+  return text + t.space + (mayLeave(app) ? t.mayLeave : t.mayStop);
 }
 
 /** "Pricing | Gulu Roast" on the site "Gulu Roast (demo)" is "Pricing". */

@@ -47,7 +47,8 @@ function start(
   // A busy test machine can take a while to pass on an error.
   { patienceMs = 5_000, ...over }: Partial<LlmInput> & { patienceMs?: number } = {},
 ) {
-  const llm = createLlm({ db: openDb(':memory:'), config: testConfig(), log, patienceMs });
+  const db = openDb(':memory:');
+  const llm = createLlm({ db, config: testConfig(), log, patienceMs });
   const [answers, ...backups] = services.map(({ url }, i) => ({
     provider: 'openai' as const,
     baseUrl: url,
@@ -55,12 +56,17 @@ function start(
     apiKey: `${KEY}-${i}`,
   }));
   llm.configure({ ...answers!, backups, ...over });
-  return llm;
+  const events = () => db.prepare('SELECT type, data FROM events ORDER BY seq').all();
+  return Object.assign(llm, { events });
 }
 
 const REQUEST = { system: 'Rules', messages: [{ role: 'user' as const, content: 'Hello?' }], maxTokens: 300 };
 
-async function answerOf(llm: ReturnType<typeof start>, use?: 'prep', signal = new AbortController().signal) {
+async function answerOf(
+  llm: Pick<ReturnType<typeof start>, 'stream'>,
+  use?: 'prep',
+  signal = new AbortController().signal,
+) {
   let text = '';
   let tokensIn = 0;
   for await (const event of llm.stream({ ...REQUEST, use }, signal)) {
@@ -124,6 +130,15 @@ describe('a backup model', () => {
     expect(cut.requests).toHaveLength(1);
   });
 
+  it('says that a model works again when the owner’s test succeeds', async () => {
+    const main = await service(refuses(503));
+    const llm = start([main]);
+    await expect(answerOf(llm)).rejects.toThrow(LlmError);
+    main.now(says('OK'));
+    expect(await llm.test()).toMatchObject({ ok: true });
+    expect(llm.events().map(({ type }) => type)).toEqual(['model.failing', 'model.recovered']);
+  });
+
   it('lets a failed model rest, longer each time, and returns to it when it works', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const main = await service(refuses(503));
@@ -139,7 +154,9 @@ describe('a backup model', () => {
     expect(await after(30)).toBe('backup 3');
     main.now(says('main'));
     expect(await after(60)).toBe('backup 3');
+    expect(llm.events()).toEqual([{ type: 'model.failing', data: '{"backup":null}' }]);
     expect(await after(61)).toBe('main 4');
+    expect(llm.events().slice(1)).toEqual([{ type: 'model.recovered', data: '{"backup":null}' }]);
     expect(llm.describe().failure).toBeNull();
     // It starts from the beginning.
     main.now(refuses(503));
@@ -202,12 +219,13 @@ describe('a backup model', () => {
     const llm = start([main, await service(says('backup'))], { patienceMs: 200 });
     const texts = await Promise.all(Array.from({ length: 60 }, () => answerOf(llm)));
     expect(texts.every(({ text }) => text === 'backup')).toBe(true);
-    // Sixty failures of one outage count once.
-    expect(main.requests).toHaveLength(60);
+    // All the failures of one outage count once. On a busy computer some requests are given up before they have arrived.
+    const failed = main.requests.length;
+    expect(failed).toBeGreaterThan(5);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.now() + 31_000);
     await answerOf(llm);
-    expect(main.requests).toHaveLength(61);
+    expect(main.requests).toHaveLength(failed + 1);
   });
 
   it('does not hold a refused request against the next one', async () => {

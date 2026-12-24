@@ -74,7 +74,7 @@ describe('on a page', () => {
     page.tapQuestion({ currentTarget: { dataset: { text: '保修多久？' } } });
     await settle();
     const answer = answerOf(page);
-    expect(answer.data.stage).toBe('正在查找资料');
+    expect(answer.data).toMatchObject({ stage: '正在发送问题', said: '正在发送问题' });
     const source = {
       n: 1,
       title: '保修 | 咕噜焙',
@@ -211,6 +211,107 @@ describe('on a page', () => {
   });
 });
 
+describe('while nothing comes', () => {
+  const user = { id: 'u1', role: 'user', text: '保修多久？', status: 'done', createdAt: 1 };
+  const meta = { type: 'meta', userMessage: user, messageId: 'a1' };
+  const status = (stage: string) => ({ type: 'status', stage });
+  const send = (...events: object[]) => streams.at(-1)!.piece(events.map(frame).join(''));
+  const ask = async () => {
+    const page = phone.mount('index', properties);
+    await settle();
+    page.ask('保修多久？');
+    const answer = answerOf(page);
+    await settle();
+    return { page, answer };
+  };
+
+  it('says what is going on, that it takes long, and what else can be done', async () => {
+    const { answer } = await ask();
+    expect(answer.data.stage).toBe('正在发送问题');
+    send(meta, status('searching'));
+    await settle(600);
+    expect(answer.data.stage).toBe('正在查找资料');
+    send(status('writing'));
+    await settle(600);
+    expect(answer.data.stage).toBe('正在思考怎么回答');
+    await settle(7000);
+    expect(answer.data).toMatchObject({ stage: '这次花的时间比平时长。', leave: false });
+    await settle(13_000);
+    const words = '还在准备回答。你可以再等等，也可以先停止，或者给我们留言。';
+    expect(answer.data).toMatchObject({ stage: words, said: words, leave: true });
+    // Nothing is drawn while nothing changes.
+    answer.patches.length = 0;
+    await settle(10_000);
+    expect(answer.patches).toEqual([]);
+
+    send({ type: 'delta', text: '整机保修 2 年，' });
+    await settle(500);
+    expect(answer.data).toMatchObject({ stage: '', leave: false, stalled: false });
+    await settle(3500);
+    expect(answer.data).toMatchObject({ stage: '', stalled: true, said: '回答还没写完，正在继续' });
+    send({ type: 'delta', text: '加热管 3 年。' });
+    await settle(500);
+    expect(answer.data.stalled).toBe(false);
+    await settle(3000);
+    expect(answer.data.stalled).toBe(true);
+    send({
+      type: 'done',
+      message: { ...user, id: 'a1', role: 'assistant', text: '整机保修 2 年，加热管 3 年。' },
+    });
+    await settle(500);
+    expect(answer.data).toMatchObject({ stage: '', stalled: false, said: '', live: false });
+  });
+
+  it('stops with the answer, and draws nothing while the panel is closed', async () => {
+    const { page, answer } = await ask();
+    send(meta, status('writing'));
+    await settle(1000);
+    answer.set({ awake: false });
+    answer.patches.length = 0;
+    await settle(9000);
+    expect(answer.patches).toEqual([]);
+    answer.set({ awake: true });
+    expect(answer.data.stage).toBe('这次花的时间比平时长。');
+    page.app.chat.stop();
+    await settle();
+    expect(answer.data).toMatchObject({ stage: '', said: '', live: false, actions: { stopped: true } });
+    await settle(20_000);
+    expect(answer.data.stage).toBe('');
+  });
+
+  it('shows that a message to a person is on its way, when that takes a while', async () => {
+    const human = { stage: 'active', since: 1, agent: '小米' };
+    const session = { token: 't1.secret', messages: [], activeMessageId: null, human };
+    boot = (call) => call.success(200, { config, suggestions: [], session });
+    const says: Call[] = [];
+    phone = startPhone((call) => {
+      if (call.enableChunked) streams.push(call);
+      else if (call.path === 'boot') boot(call);
+      else if (call.path === 'say') says.push(call);
+      else call.success(200, { ok: true });
+    });
+    const page = phone.mount('index', properties);
+    await settle();
+    page.ask('周五前能到吗？');
+    await settle(500);
+    const message = () => page.data.groups.at(-1).turns[0];
+    expect(message()).toMatchObject({ text: '周五前能到吗？', sending: false });
+    await settle(1000);
+    expect(message()).toMatchObject({ sending: true, note: '' });
+    says[0]!.success(200, { message: { ...user, id: 'h1', text: '周五前能到吗？' } });
+    await settle();
+    expect(message().sending).toBe(false);
+  });
+
+  it('ends with an error', async () => {
+    const { answer } = await ask();
+    send(meta, { type: 'error', code: 'upstream_error', message: '' });
+    await settle();
+    expect(answer.data).toMatchObject({ stage: '', said: '' });
+    expect(answer.data.failure).toBeTruthy();
+  });
+});
+
 describe('someone who may want to buy', () => {
   const finish = async (text: string, extra: object) => {
     const page = phone.mount('index', properties);
@@ -278,6 +379,76 @@ describe('when something is not set up', () => {
     expect(vi.mocked(console.warn).mock.calls.flat().join()).toContain(words);
   });
 
+  it('says that a text was translated, and leads to the original and back', async () => {
+    const base = { createdAt: 1, status: 'done', pageUrl: null, pageTitle: null };
+    const original = { lang: 'zh-Hans', text: '保修 2 年。', state: 'ok' };
+    const messages = [
+      { ...base, id: 'u1', role: 'user', text: 'Warranty?', translation: { ...original, text: '保修？' } },
+      {
+        ...base,
+        id: 'a1',
+        role: 'assistant',
+        mode: 'faq',
+        lang: 'en',
+        text: '2 **years**.',
+        translation: original,
+      },
+      { ...base, id: 's1', role: 'assistant', mode: 'human', author: 'Lin', text: '你好' },
+    ];
+    boot = (call) =>
+      call.success(200, { config, suggestions: [], session: { token: 't1.secret', messages, human: null } });
+    start({ language: 'en' });
+    const page = phone.mount('index', { ...properties, lang: 'en' });
+    await settle();
+    page.open();
+    await settle();
+    const turns = () => page.data.groups[0].turns;
+    // What a question means to the team is not shown.
+    expect(turns()[0].text).toBe('Warranty?');
+    const { home } = page.data;
+    const answer = phone.mount('answer/index', { home, turn: 'a1', awake: true });
+    expect(answer.data).toMatchObject({ line: 'Translated automatically · ', button: 'Show original' });
+    answer.switchReading();
+    expect(answer.data).toMatchObject({ line: '', button: 'Show translation' });
+    expect(answer.data.rows[0].spans[0].text).toBe('保修 2 年。');
+    answer.copyAnswer();
+    expect(phone.shown.copied).toEqual(['保修 2 年。 (Written by AI)']);
+
+    // The translation of what a person wrote comes a moment later, as the same message.
+    expect(turns()[2]).toMatchObject({ line: '', button: '', spans: [{ text: '你好' }] });
+    const { chat } = phone.require('lib/assistant').assistantOf(home);
+    const late = { ...messages[2], translation: { lang: 'en', text: 'Hello', state: 'ok' } };
+    expect(chat.add(late)).toBe(false);
+    await settle();
+    expect(turns()).toHaveLength(3);
+    expect(turns()[2]).toMatchObject({ button: 'Show original', spans: [{ text: 'Hello' }] });
+    page.switchReading({ currentTarget: { dataset: { key: 's1' } } });
+    expect(turns()[2]).toMatchObject({ button: 'Show translation', spans: [{ text: '你好' }] });
+  });
+
+  it('names the automatic translation, and says so when there is none', async () => {
+    const base = { createdAt: 1, role: 'assistant', status: 'done', pageUrl: null, pageTitle: null };
+    let message: object = { ...base, id: 'a1', mode: 'llm', lang: 'en', text: 'Two years.' };
+    boot = (call) =>
+      call.success(200, {
+        config,
+        suggestions: [],
+        session: { token: 't1.secret', messages: [message], human: null },
+      });
+    const look = async () => {
+      start();
+      const page = phone.mount('index', properties);
+      await settle();
+      page.open();
+      await settle();
+      const answer = phone.mount('answer/index', { home: page.data.home, turn: 'a1', awake: true });
+      return [page.data.notice, answer.data.line, answer.data.button];
+    };
+    expect(await look()).toEqual(['内容由 AI 生成并自动翻译，可能有误', '', '']);
+    message = { ...message, translation: { lang: 'en', text: '', state: 'failed' } };
+    expect(await look()).toEqual(['内容由 AI 生成，可能有误', '这段没能翻译，先显示原文。', '']);
+  });
+
   it('does not show visitors a button that leads nowhere', async () => {
     boot = refuse('origin_not_allowed');
     const page = phone.mount('index', properties);
@@ -328,7 +499,8 @@ describe('the files', () => {
     for (const name of files.filter((file) => file.endsWith('.wxss'))) {
       const css = read(name)
         .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '');
+        .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '')
+        .replace(/@media[^{]*\{/g, '');
       for (const [, selector] of css.matchAll(/([^{};]+)\{/g))
         for (const part of (selector as string).split(/[\s,>+~]+/).filter(Boolean))
           expect(part, `${name}: ${selector}`).toMatch(/^(:host|[.@:])/);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { markDirty } from './store.ts';
+import { markDirty, type Question } from './store.ts';
 
 export interface Loaded<T> {
   data: T | undefined;
@@ -33,11 +33,11 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, deps: unkn
   return { data: state.data, error: state.error, loading: state.loading, reload, set };
 }
 
-/** Registers unsaved work, so that leaving the page asks first. */
-export function useDirty(dirty: boolean): void {
+/** Registers unsaved work, so that leaving the page asks first: `question`, or whether to discard what was typed. */
+export function useDirty(dirty: boolean, question?: () => Question): void {
   const key = useRef<symbol>(Symbol());
   useEffect(() => {
-    markDirty(key.current, dirty);
+    markDirty(key.current, dirty, question);
     return () => markDirty(key.current, false);
   }, [dirty]);
 }

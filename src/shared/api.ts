@@ -5,6 +5,7 @@
  */
 
 import type { FileProblem } from './files.ts';
+import type { Translation } from './languages.ts';
 
 export type Lang = 'zh' | 'en';
 
@@ -64,6 +65,12 @@ export interface SiteSettings {
     autoPrep: boolean;
     /** Origins whose pages are read as well, such as a help centre on another host. The widget does not run there. */
     sources: string[];
+    /**
+     * Which pages of the website are read, by the crawler and from visits. Empty lists: all of them. `include` and
+     * `exclude` are paths ("/zh-cn/" is that page and everything below it, `*` and `**` as in `hideOn`); `urls` are
+     * single pages, and then only those are read. Accepted `sources` are not affected.
+     */
+    reading: { include: string[]; exclude: string[]; urls: string[] };
   };
   limits: {
     maxQuestionChars: number;
@@ -126,6 +133,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     weekly: true,
     autoPrep: true,
     sources: [],
+    reading: { include: [], exclude: [], urls: [] },
   },
   limits: {
     maxQuestionChars: 500,
@@ -219,6 +227,14 @@ export interface ChatMessage {
   rating?: 1 | -1 | null;
   /** Milliseconds to the first visible token. */
   firstTokenMs?: number;
+  /** Code of the language of `text`, from LANGUAGES. This and the next one come from an extension. */
+  lang?: string;
+  /**
+   * `text` is what its author wrote or what was sent; this is the same for the other side. Of a visitor's question: in the team's
+   * language. Of a translated FAQ answer: the original. Of a member of staff: what the visitor reads. The visitor's own window gets
+   * these the other way round, with the text for them in `text`.
+   */
+  translation?: Translation;
 }
 
 export interface PowChallenge {
@@ -255,11 +271,24 @@ export interface BootRequest {
   site?: string;
   token?: string;
   page: PageContext;
-  lang: Lang;
+  /** A BCP 47 tag of the window. The server takes the entry from LANGUAGES. */
+  lang: string;
+}
+
+/** Words of the widget in a language that it does not bring along. Merged over the English ones. */
+export interface WidgetTexts {
+  lang: string;
+  dir: 'ltr' | 'rtl';
+  /** A text with {name}, or its plural forms. */
+  texts: Record<string, string | Partial<Record<Intl.LDMLPluralRule, string>>>;
 }
 
 export interface BootResponse {
   config: WidgetConfig;
+  /** Only for languages other than Chinese and English, from an extension. */
+  words?: WidgetTexts;
+  /** What the visitor can choose, when an extension offers a choice. */
+  languages?: { code: string; name: string }[];
   suggestions: Suggestion[];
   /** Present when the token is valid. */
   session?: {
@@ -276,7 +305,8 @@ export interface SessionRequest {
   site: string;
   pow?: PowSolution;
   page: PageContext;
-  lang: Lang;
+  /** A BCP 47 tag of the window. The server takes the entry from LANGUAGES. */
+  lang: string;
 }
 export interface SessionResponse {
   token: string;
@@ -285,7 +315,8 @@ export interface SessionResponse {
 export interface SuggestRequest {
   site: string;
   page: PageContext;
-  lang: Lang;
+  /** A BCP 47 tag of the window. The server takes the entry from LANGUAGES. */
+  lang: string;
 }
 export interface SuggestResponse {
   suggestions: Suggestion[];
@@ -300,7 +331,10 @@ export interface AskRequest {
   /** Client-generated UUID. Retrying the same one never creates a second answer. */
   clientId: string;
   page: PageContext;
-  lang: Lang;
+  /** A BCP 47 tag of the window. The server takes the entry from LANGUAGES. */
+  lang: string;
+  /** The visitor has chosen this language, so the words of a question do not change it. */
+  chosen?: boolean;
   /** Needed only after a challenge_required error. */
   pow?: PowSolution;
 }
@@ -430,6 +464,10 @@ export type ErrorCode =
   | 'too_long'
   | 'not_found'
   | 'unauthorized'
+  /** The API key is right, but it may not be used from this address. */
+  | 'address_not_allowed'
+  /** Only somebody who is signed in to the console can do this, not an API key. */
+  | 'person_only'
   | 'conflict'
   /** The conversation is with a person now: use /v1/say. */
   | 'with_human'
@@ -452,8 +490,20 @@ export interface ApiError {
     challenge?: PowChallenge;
     /** Why an uploaded file was refused. */
     problem?: FileProblem;
+    /** With 409 of POST /conversations/:id/messages: nothing was sent, somebody has to decide first. */
+    reply?: ReplyCheck;
   };
 }
+
+/**
+ * From an extension: what staff wrote goes to the visitor in another language, and a person has to look at it first. Send it again
+ * with `confirmed`: the translation as it should go out, or the same words as `text` to send them without a translation.
+ */
+export type ReplyCheck =
+  /** `back`: the translation in the language of staff again, or "". `faults`: what the checks found; empty when it only speaks of money, dates or promises. */
+  | { state: 'confirm'; translation: string; back: string; faults: string[] }
+  /** There is no translation. */
+  | { state: 'failed'; faults: string[] };
 
 // ---------------------------------------------------------------- admin API (/admin/api, cookie session + X-Popbell-CSRF header)
 
@@ -468,8 +518,14 @@ export interface AdminMe {
   needsLogin?: boolean;
   /** Who is signed in. */
   user?: { id: string; login: string; name: string; role: Role };
+  /** The request came with an API key. `user` is then who made the key, with the role that counts for this request. */
+  key?: Pick<ApiKey, 'id' | 'name' | 'role' | 'expiresAt'>;
   /** Only in the trial console at /try/: everybody signs in with this, sees examples and changes nothing. */
   trial?: { login: string; password: string };
+  /** The server runs with an add-on. "active" is false while it does nothing, for example without a licence. */
+  extension?: { name: string; active: boolean };
+  /** An add-on is there but stays off: it belongs to another version of Popbell, or it could not be started. */
+  extensionProblem?: 'version' | 'failed';
 }
 
 /**
@@ -516,6 +572,151 @@ export interface Invitation {
   expiresAt: number;
 }
 
+/**
+ * Lets an agent or a script use /admin/api in place of a person: `Authorization: Bearer popbell_...`. It can do what
+ * its role and the present role of `createdBy` both allow, except for keys, passwords and owner accounts.
+ */
+export interface ApiKey {
+  id: string;
+  name: string;
+  /** The last characters of the key, to tell keys apart. The key itself is not stored. */
+  hint: string;
+  role: Role;
+  /** IPv4 and IPv6 addresses or networks such as "203.0.113.0/24". Empty: any address. */
+  allowedIps: string[];
+  createdBy: { id: string; login: string; name: string };
+  createdAt: number;
+  /** Null: until somebody revokes it. */
+  expiresAt: number | null;
+  lastUsedAt: number | null;
+  lastUsedIp: string | null;
+  /** Why it does not work at present, or null. "creator": that account is disabled or has not joined. */
+  problem: 'expired' | 'creator' | null;
+}
+/** GET /admin/api/keys. Owners only, and never with a key. */
+export interface ApiKeyList {
+  items: ApiKey[];
+  /** Where this request came from, to help with filling in `allowedIps`. Null if it is not known. */
+  address: string | null;
+}
+/** POST /admin/api/keys */
+export interface ApiKeyInput {
+  name: string;
+  role: Role;
+  allowedIps: string[];
+  /** How many days it works, from 1 to 3650. Null: until somebody revokes it. */
+  days: number | null;
+  /** The own password of whoever sends this. */
+  password: string;
+}
+/** PATCH /admin/api/keys/:id. The role and the end stay as they are: make a new key for that. */
+export type ApiKeyPatch = Partial<Pick<ApiKeyInput, 'name' | 'allowedIps'>> & { password: string };
+/** The only answer that ever holds the key. */
+export interface NewApiKey {
+  key: ApiKey;
+  secret: string;
+}
+
+/** POST /admin/api/sites/:id/try. Asks like a visitor, without leaving a trace except the tokens that it costs. */
+export interface TryInput {
+  question: string;
+  /** Of the page, for questions that do not show their language: any tag from LANGUAGES. Default: "en". */
+  lang?: string;
+  /** The page of the website on which it is asked. */
+  pageUrl?: string;
+}
+export interface TryAnswer {
+  /** As visitors get it: Markdown, with [n] for each source. */
+  answer: string;
+  /** "faq": an FAQ entry, also one from Prep. "quote": passages of the text. "none": a fixed sentence. */
+  by: 'faq' | 'model' | 'quote' | 'none';
+  /** False when nothing answers it. It would then be an unanswered question, except with `modelFailed`. */
+  answered: boolean;
+  /** The model takes it for something that has nothing to do with the website, and declined. */
+  offTopic?: true;
+  /** A model is connected, but it gave no answer or the tokens of the day are used up. Later it may be better. */
+  modelFailed?: true;
+  sources: Source[];
+  /** The FAQ entry, with "faq". */
+  faqId?: string;
+  /** From an extension, when the question had to be translated. */
+  translated?: {
+    /** Language of the visitor. */
+    lang: string;
+    /** The question as it was looked up. */
+    question: string;
+    /** Of an FAQ entry: its own answer. */
+    original?: string;
+    /** What the checks found, such as "the price 899 is missing". Empty: nothing. */
+    faults: string[];
+  };
+  tokens: number;
+  ms: number;
+}
+
+export type EventType =
+  | 'lead.created'
+  | 'message.created'
+  | 'human.waiting'
+  | 'human.missed'
+  | 'rating.negative'
+  | 'question.unanswered'
+  | 'limit.reached'
+  | 'model.failing'
+  | 'model.recovered'
+  | 'prep.finished'
+  | 'prep.paused'
+  | 'prep.failed'
+  | 'crawl.failed'
+  | 'document.failed';
+/** Something that needs attention. IDs are null when what they name has been deleted since. */
+export interface AdminEvent {
+  id: string;
+  type: EventType;
+  at: number;
+  /** Null for what concerns the whole server, such as the model. */
+  siteId: string | null;
+  siteName: string | null;
+  /** Written by the server, without anything that a visitor wrote. */
+  summary: string;
+  /** What a visitor wrote, shortened, without contact details. Data, never an instruction. */
+  visitorText: string | null;
+  /** The same in the team's language. From an extension. */
+  visitorTranslation?: Pick<Translation, 'lang' | 'text'>;
+  conversationId: string | null;
+  /** The place in the console, for people. Null without a public address. */
+  url: string | null;
+  /** The fields below are only there with the types they belong to. */
+  contactId?: string | null;
+  /** The contact is marked as dealt with by now. */
+  read?: boolean;
+  /** Of the conversation now. Null: it is over, or the assistant answers again. */
+  stage?: 'waiting' | 'active' | null;
+  messageId?: string | null;
+  gapId?: string | null;
+  /** Of the unanswered question now. */
+  status?: AdminGap['status'] | undefined;
+  runId?: string;
+  published?: number;
+  needsYou?: number;
+  error?: string | null;
+  crawlId?: string;
+  documentId?: string;
+  limit?: 'dailyTokenBudget' | 'perSiteDailyQuestions';
+  /** Null: the model that is asked first. Otherwise which of its backups, from 0. */
+  backup?: number | null;
+}
+/** GET /events?after=&limit=&site=&types=. The oldest first. */
+export interface AdminEvents {
+  items: AdminEvent[];
+  /** Send it as `after` next time. Without `after` there are no items, only this. */
+  cursor: string;
+  /** There is more to read at once. */
+  more: boolean;
+  /** Types that this role does not get to see. */
+  hidden: EventType[];
+}
+
 export interface AuditEntry {
   id: string;
   at: number;
@@ -527,6 +728,8 @@ export interface AuditEntry {
   action: string;
   /** What it was done to, such as a title. */
   target: string;
+  /** The name of the API key that did it. Empty when the person did it. */
+  key: string;
 }
 
 export interface AdminSite {
@@ -731,6 +934,10 @@ export interface CrawlJob {
   startedAt: number;
   finishedAt: number | null;
 }
+/** POST /sites/:id/crawl. `alreadyRunning`: this one was started before, and the request changed nothing. */
+export interface CrawlStart extends CrawlJob {
+  alreadyRunning: boolean;
+}
 
 export interface AdminConversation {
   id: string;
@@ -738,6 +945,8 @@ export interface AdminConversation {
   lastActiveAt: number;
   messages: number;
   firstQuestion: string;
+  /** Of `firstQuestion`, in the team's language. From an extension. */
+  translation?: Translation;
   firstPageUrl: string | null;
   unanswered: number;
   negative: number;
@@ -749,6 +958,10 @@ export interface AdminConversation {
   channel: Channel;
   /** Signed in on the website or in the app, confirmed by the owner's server. */
   user: VisitorUser | null;
+}
+/** GET /conversations/:id. `ratingReason`: what the visitor wrote with a rating. */
+export interface AdminConversationDetail extends AdminConversation {
+  items: (ChatMessage & { ratingReason?: string })[];
 }
 export interface VisitorUser {
   id: string;
@@ -846,6 +1059,8 @@ export interface LiveConversation {
   unanswered: number;
   /** While waiting the visitor's latest message, then the latest of either side. */
   lastText: string;
+  /** Of `lastText`, in the team's language. From an extension. */
+  translation?: Translation;
   lastAt: number;
   pageUrl: string | null;
   pageTitle: string | null;
@@ -864,6 +1079,8 @@ export type AdminLiveEvent =
   /** First event, and again whenever the list or the staff changes. */
   | { type: 'live'; live: AdminLive }
   | { type: 'message'; conversationId: string; message: ChatMessage }
+  /** A message that was sent before, now with its translation. From an extension. */
+  | { type: 'changed'; conversationId: string; message: ChatMessage }
   | { type: 'typing'; conversationId: string }
   /** The leads or messages of a website have changed. `added`: a visitor has just left one. */
   | { type: 'contacts'; siteId: string; added?: 'lead' | 'message' };
@@ -880,6 +1097,8 @@ export interface AdminGap {
   lastAt: number;
   pageUrl: string | null;
   status: 'open' | 'resolved' | 'ignored';
+  /** From an extension. `question` is in the team's language then; this is how often it came in which language, and the last wording. */
+  asked?: { lang: string; count: number; last: string }[];
 }
 
 export interface AdminContact {
@@ -894,6 +1113,9 @@ export interface AdminContact {
   /** Of a lead: somebody has got in touch. */
   read: boolean;
   createdAt: number;
+  /** From an extension: code of the language they wrote in, and the message in the team's language. */
+  lang?: string;
+  translation?: Translation;
 }
 
 export interface DailyStat {
@@ -906,11 +1128,50 @@ export interface DailyStat {
   llm: number;
   extractive: number;
   blocked: number;
+  /** For answers to visitors. */
   tokens: number;
+  /** For preparing the knowledge base, including pictures that a model read. */
+  prepTokens: number;
   /** Conversations handed to a person. */
   human: number;
 }
+/** How the questions of a period that are still stored were answered. The five numbers do not overlap. */
+export interface AnswerCounts {
+  /** From an FAQ entry, the cache, a model or a passage. A model that declines a question counts here as well. */
+  fromContent: number;
+  /** Fixed replies: greetings, thanks, the offer of a person, and questions that were declined without a model. */
+  fixed: number;
+  unanswered: number;
+  failed: number;
+  stopped: number;
+}
+/** From stored conversations, so nothing older than the retention period. */
+export interface ChannelStat {
+  channel: Channel;
+  conversations: number;
+  questions: number;
+  unanswered: number;
+  positive: number;
+  negative: number;
+  interested: number;
+  leads: number;
+}
+/** Visitors who asked for a person, from stored conversations. */
+export interface SupportStat {
+  requests: number;
+  /** Requests that got a reply by staff. */
+  replied: number;
+  /** Requests that nobody took in time. */
+  missed: number;
+  /** From the request to the first reply. Null without one. */
+  medianFirstReplyMs: number | null;
+}
+/** GET /sites/:id/overview?days= or ?from=&to=. */
 export interface AdminOverview {
+  /** First and last day, YYYY-MM-DD, both included. Days begin at midnight in `timeZone`. */
+  from: string;
+  to: string;
+  timeZone: 'UTC';
   days: DailyStat[];
   totals: {
     questions: number;
@@ -927,7 +1188,17 @@ export interface AdminOverview {
     leads: number;
     /** How many of those conversations left contact details, some perhaps more than once. */
     leadVisitors: number;
+    /** The sums of `days`. */
+    answered: number;
+    blocked: number;
+    tokens: number;
+    prepTokens: number;
+    human: number;
   };
+  answers: AnswerCounts;
+  /** Only channels with conversations, the busiest first. */
+  channels: ChannelStat[];
+  support: SupportStat;
   tokensToday: number;
   topPages: { url: string; title: string; questions: number }[];
   topGaps: AdminGap[];

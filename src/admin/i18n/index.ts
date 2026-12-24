@@ -28,6 +28,10 @@ export function describeError(error: unknown): string {
       return e.rateLimited(error.retryAfter);
     case 'unauthorized':
       return error.status === 403 ? t.value.team.forbidden : e.unauthorized;
+    case 'address_not_allowed':
+      return e.addressNotAllowed;
+    case 'person_only':
+      return e.personOnly;
     case 'not_found':
     case 'unknown_site':
       return e.notFound;

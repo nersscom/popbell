@@ -1,4 +1,4 @@
-import { h, textButton } from '../dom.ts';
+import { dots, h, textButton } from '../dom.ts';
 import { errorText, stateText, t } from '../i18n.ts';
 import type { App } from '../state.ts';
 
@@ -12,12 +12,14 @@ export function createStrip(app: App, done: () => void): Strip {
   const face = h('i', { class: 'av', 'aria-hidden': 'true' });
   const name = h('b');
   const text = h('span');
+  // Something is going on: waiting, or a reply that is being written.
+  const busy = dots();
   const leave = textButton('btn', () => {
     void app.human.leave();
     done();
   });
   const retry = textButton('btn', () => app.talk(), t.retry);
-  const el = h('div', { class: 'strip', hidden: true }, face, h('p', {}, name, text), retry, leave);
+  const el = h('div', { class: 'strip', hidden: true }, face, h('p', {}, name, text, busy), retry, leave);
   return {
     el,
     update() {
@@ -35,8 +37,7 @@ export function createStrip(app: App, done: () => void): Strip {
           : note === 'typing'
             ? t.typing
             : stateText(state);
-      // Something is going on: waiting, or a reply that is being written.
-      text.className = !failed && (!agent || note) ? 'busy' : '';
+      busy.hidden = failed || (!!agent && !note);
       retry.hidden = !failed;
       leave.textContent = agent ? t.end : t.cancel;
       // There is nothing to leave before the server has answered.

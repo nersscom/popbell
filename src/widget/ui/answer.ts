@@ -1,14 +1,17 @@
 import type { Source } from '../../shared/api.ts';
 import type { Turn } from '../conversation.ts';
-import { fade, h, icon, iconButton, reducedMotion, textButton } from '../dom.ts';
-import { duration, errorText, lang, t } from '../i18n.ts';
+import { dots, fade, h, icon, iconButton, reducedMotion, textButton } from '../dom.ts';
+import { duration, errorText, fill, isDense, langOf, t } from '../i18n.ts';
 import { parseMarkdown, plainText } from '../markdown.ts';
 import { copyFrom, renderMarkdown } from '../patch.ts';
 import { tidy, withPassage } from '../quote.ts';
 import { nextLength } from '../reveal.ts';
 import { citedSources, mergeSources } from '../sources.ts';
 import { type App, pageLabel } from '../state.ts';
+import { shownText } from '../translation.ts';
+import { createWait, type Phase } from '../wait.ts';
 import { createLead, type LeadView } from './lead.ts';
+import { createOriginal } from './original.ts';
 
 const VISIBLE_SOURCES = 3;
 
@@ -19,14 +22,25 @@ export interface AnswerView {
   update(): void;
   /** Advances the text animation. Returns true while there is more to show. */
   frame(elapsedMs: number): boolean;
+  /** Nobody sees it: no timers until the next update(). */
+  rest(): void;
 }
 
 export function createAnswer(app: App, turn: Turn, openContact: () => void): AnswerView {
-  const status = h('div', { class: 'status' }, h('span'));
+  const doing = h('span');
+  const status = h('div', { class: 'status', hidden: true }, dots(), h('div', {}, doing));
   const body = h('div', { class: 'md' });
+  const original = createOriginal(turn, () => {
+    view.update();
+    app.announce(plain());
+  });
+  const plain = () => answerText(turn, original.reading.text);
+  /** Wherever the answer ends up, it says who wrote it. The owner's own words are not the model's. */
+  const copyOf = () =>
+    turn.mode === 'faq' || turn.mode === 'extractive' ? plain() : `${plain()}\n${t.byAi}`;
   const extra = h('div');
   const offer = h('div');
-  const el = h('article', { class: 'a', 'aria-label': t.answer }, status, body, extra, offer);
+  const el = h('article', { class: 'a', 'aria-label': t.answer }, body, status, original.el, extra, offer);
   // Text that is already there when the view appears was read on an earlier page.
   let shown = turn.text.length;
   let painted = '';
@@ -37,17 +51,52 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
 
   const paint = (live: boolean) => {
     // Not the length of the text: what has arrived and is not shown yet would paint the same words again.
-    const key = `${shown} ${live} ${turn.sources?.length}`;
+    const { text, lang } = original.reading;
+    const key = `${shown} ${live} ${turn.sources?.length} ${lang}`;
     if (key === painted) return;
     painted = key;
     const sources = mergeSources(turn.sources ?? [], turn.text);
-    const nodes = parseMarkdown(turn.text.slice(0, shown), {
+    const nodes = parseMarkdown(live ? text.slice(0, shown) : text, {
       live,
       link: (url) => app.link(url, turn.sources ?? []),
       hasSource: (n) => sources.has(n),
     });
     renderMarkdown(body, nodes, sources);
+    body.lang = langOf(text, lang);
     body.classList.toggle('live', live);
+  };
+
+  const wait = createWait(
+    turn,
+    () => view.update(),
+    (phase) => app.announce(phaseText(app, turn, phase)),
+  );
+  const contact = textButton('btn', () => openContact(), icon('mail'), t.leaveMessage);
+
+  /** A sign of life until there is text, and wherever the text stops coming. */
+  const updateStatus = () => {
+    const phase = wait.look();
+    const isStalled = phase === 'stalled';
+    const last = body.lastElementChild;
+    body.classList.toggle('stalled', isStalled);
+    // Behind a table or a block of code there is no place in the line.
+    body.classList.toggle('under', isStalled && !last?.matches('p,h3,h4,ul,ol'));
+    if (!phase || isStalled) {
+      // The text takes the place of the sign, and what is below does not move up for it.
+      if (!status.hidden && turn.text) body.style.minHeight = `${status.offsetHeight}px`;
+      status.hidden = true;
+      return;
+    }
+    const text = phaseText(app, turn, phase);
+    if (doing.textContent !== text) {
+      const isFirst = !doing.textContent;
+      doing.textContent = text;
+      if (!isFirst) fade(doing);
+    }
+    if (phase === 'long' && mayLeave(app)) {
+      if (!contact.isConnected) doing.after(contact);
+    } else contact.remove();
+    status.hidden = false;
   };
 
   /** Everything below the text appears once the text is complete. */
@@ -57,6 +106,7 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
     const first = finished === '';
     finished = key;
     clearInterval(countdown);
+    body.style.minHeight = '';
     extra.replaceChildren();
     if (turn.status === 'error') extra.append(failure());
     else {
@@ -103,7 +153,7 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
     const tick = () => {
       const left = (retryAt ?? 0) - Date.now();
       retry.disabled = left > 0;
-      wait.textContent = left > 0 ? t.wait(duration(left)) : '';
+      wait.textContent = left > 0 ? fill(t.wait, duration(left)) : '';
       wait.hidden = left <= 0;
       if (left <= 0) clearInterval(countdown);
     };
@@ -134,7 +184,7 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
     const row = h('div', { class: 'acts' });
     if (turn.text) {
       row.append(
-        iconButton('copy', t.copy, (event) => copyFrom(event.currentTarget as HTMLElement, copyOf(turn))),
+        iconButton('copy', t.copy, (event) => copyFrom(event.currentTarget as HTMLElement, copyOf())),
       );
     }
     if (turn.id && turn.status === 'done') row.append(thumb(1), thumb(-1));
@@ -167,7 +217,10 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
       h(
         'div',
         { class: 'opts' },
-        ...t.reasons.map((reason) => textButton('btn', () => send(reason), reason)),
+        ...([1, 2, 3] as const).map((n) => {
+          const reason = t[`reason.${n}`];
+          return textButton('btn', () => send(reason), reason);
+        }),
       ),
       h('div', { class: 'say' }, input, h('button', { class: 'btn', type: 'submit' }, t.send)),
     );
@@ -185,10 +238,10 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
       const isLast = app.chat.turns[app.chat.turns.length - 1] === turn;
       if (!isLast || reducedMotion() || document.hidden || turn.status === 'stopped')
         shown = turn.text.length;
-      status.hidden = !streaming || turn.text !== '';
-      if (!status.hidden) status.firstElementChild!.textContent = stageText(turn);
       const live = streaming || shown < turn.text.length;
       paint(live);
+      original.update();
+      updateStatus();
       body.hidden = !turn.text;
       if (live) {
         if (finished) extra.replaceChildren();
@@ -203,26 +256,34 @@ export function createAnswer(app: App, turn: Turn, openContact: () => void): Ans
       }
       return shown < turn.text.length;
     },
+    rest: wait.rest,
   };
   view.update();
   return view;
 }
 
 /** The answer as plain text, without citation numbers. */
-export function answerText(turn: Turn): string {
+export function answerText(turn: Turn, text = shownText(turn)): string {
   const hasSource = (n: number) => !!turn.sources?.some((s) => s.n === n);
-  return plainText(parseMarkdown(turn.text, { link: () => null, hasSource })).trim();
+  return plainText(parseMarkdown(text, { link: () => null, hasSource })).trim();
 }
 
-/** Wherever the answer ends up, it says who wrote it. The owner's own words are not the model's. */
-const copyOf = (turn: Turn) =>
-  turn.mode === 'faq' || turn.mode === 'extractive' ? answerText(turn) : `${answerText(turn)}\n${t.byAi}`;
+/** Whoever is talking to a person needs no form. */
+const mayLeave = ({ config, human }: App) => config.handoff.enabled && !human.state;
 
-function stageText(turn: Turn): string {
-  if (turn.stage === 'verifying') return t.verifying;
-  // The sources arrive before the first word: naming them shows what the answer will be based on.
-  const titles = Array.from(new Set(turn.sources?.map((s) => pageLabel(s.title, '')))).slice(0, 2);
-  return titles.length ? `${t.onPage} ${titles.join(lang === 'zh' ? '、' : ', ')}` : t.searching;
+function phaseText(app: App, turn: Turn, phase: Phase): string {
+  if (phase === 'reconnecting') return t.reconnecting;
+  if (phase === 'reading') {
+    // Naming the sources shows what the answer will be based on.
+    const titles = Array.from(new Set(turn.sources?.map((s) => pageLabel(s.title, '')))).slice(0, 2);
+    return `${t.onPage} ${titles.join(isDense() ? '、' : ', ')}`;
+  }
+  if (phase !== 'long') return t[`phase.${phase}`];
+  // Without an id nothing has come from the server yet, so nobody can say that it is at work.
+  const text = turn.id ? t['phase.long'] : t['phase.slow'];
+  // With a person in the conversation, the button that stops an answer sends messages.
+  if (app.human.state) return text;
+  return [text, mayLeave(app) ? t.mayLeave : t.mayStop].join(isDense() ? '' : ' ');
 }
 
 function listedSources(turn: Turn): Source[] {
@@ -246,7 +307,11 @@ function sourceList(app: App, sources: Source[]): HTMLElement {
     let name = nameOf(source);
     // Two sections of the same name are told apart by how their passages begin.
     if (names.indexOf(name) !== names.lastIndexOf(name)) name += ` · ${tidy(source.snippet).slice(0, 60)}`;
-    const content = [h('i', {}, String(source.n)), h('span', {}, name), here && h('em', {}, t.thisPage)];
+    const content = [
+      h('i', {}, String(source.n)),
+      h('span', { dir: 'auto' }, name),
+      here && h('em', {}, t.thisPage),
+    ];
     if (!unfolds(app, source)) {
       return h('li', {}, h('a', { 'data-n': source.n, href: source.url! }, ...content));
     }
@@ -270,7 +335,7 @@ function sourceList(app: App, sources: Source[]): HTMLElement {
       more.replaceWith(...others);
       others[0]!.querySelector<HTMLElement>('a,button')!.focus();
     };
-    const more = h('li', {}, textButton('more', showAll, t.moreSources(sources.length - visible)));
+    const more = h('li', {}, textButton('more', showAll, fill(t.moreSources, sources.length - visible)));
     list.append(more);
   }
   return list;

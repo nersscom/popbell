@@ -51,7 +51,7 @@ describe('settle', () => {
       expect.objectContaining({
         answer: item.options[1]!.answer,
         origin: 'person',
-        evidence: [],
+        evidence: item.options[1]!.evidence,
         variants: ['退货期限多久'],
       }),
     ]);
@@ -256,4 +256,12 @@ describe('status', () => {
     expect(t.status().blocked).toBe('no_tokens');
     expect(httpError(() => t.prep.start(t.site, { trigger: 'owner' })).status).toBe(409);
   });
+});
+
+it('does not publish an option whose code was lost', async () => {
+  const t = prepSetup();
+  t.prep.learn(t.site.id, learned('网站上怎么安装？', '把这段代码放进页面：``。'));
+  const [item] = t.items('open');
+  await expect(t.prep.settle(item!.id, { option: 0 })).rejects.toMatchObject({ status: 400 });
+  expect(t.faqs()).toEqual([]);
 });

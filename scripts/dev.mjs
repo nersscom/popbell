@@ -1,10 +1,12 @@
 import { spawn } from 'node:child_process';
 import * as esbuild from 'esbuild';
-import { copyStatic, targets } from './build.mjs';
+import { addOnTargets, copyStatic, targets } from './build.mjs';
 
 copyStatic();
 const contexts = await Promise.all(
-  Object.values(targets).map((t) => esbuild.context({ ...t, sourcemap: true, logLevel: 'info' })),
+  Object.values({ ...targets, ...(await addOnTargets()) }).map((t) =>
+    esbuild.context({ ...t, sourcemap: true, logLevel: 'info' }),
+  ),
 );
 await Promise.all(contexts.map((c) => c.rebuild()));
 await Promise.all(contexts.map((c) => c.watch()));

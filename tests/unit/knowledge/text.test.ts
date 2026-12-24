@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeQuestion, stem, tokenize } from '../../../src/server/knowledge/tokenize.ts';
+import { normalizeQuestion, splitRuns, stem, tokenize } from '../../../src/server/knowledge/tokenize.ts';
 import { normalizeUrl } from '../../../src/server/knowledge/url.ts';
 import { matchPath } from '../../../src/shared/glob.ts';
 import { cpuTime } from '../cpu.ts';
@@ -50,11 +50,44 @@ describe('tokenize', () => {
     expect(stem('address')).toBe(stem('addresses'));
   });
 
+  it.each([
+    ['की', 'का'],
+    ['ใกล้', 'ไกล'],
+    ['bạn', 'bàn'],
+    ['mưa', 'mua'],
+  ])('keeps the marks that make another word: %j is not %j', (one, other) => {
+    const strongest = (text: string) => splitRuns(text).flat()[0]!.tokens[0];
+    expect(strongest(one)).not.toBe(strongest(other));
+  });
+
+  it('finds words with marks in texts that were indexed before the marks counted', () => {
+    // What the index has for them, and what people type who leave the marks out.
+    for (const [word, before] of [
+      ['कीमत', 'कमत'],
+      ['bảo hành', 'bao hanh'],
+      ['ราคา', 'ราคา'],
+    ] as const) {
+      expect(tokenize(word)).toEqual(expect.arrayContaining(before.split(' ')));
+    }
+  });
+
+  it('gives only letters and digits, because the index takes nothing else for a part of a word', () => {
+    for (const token of tokenize('G1 की कीमत, ราคาเท่าไหร่, Đổi trả thế nào, நன்றி')) {
+      expect(token).toMatch(/^[\p{L}\p{N}]+$/u);
+    }
+  });
+
+  it('separates the words of a script without spaces', () => {
+    expect(tokenize('G1ราคาเท่าไหร่')).toEqual(expect.arrayContaining(['g1', 'ราคา']));
+  });
+
   it('is fast on long unbroken input', () => {
     const started = cpuTime();
     tokenize('长'.repeat(50_000));
     tokenize('a-'.repeat(50_000));
     tokenize("x'".repeat(50_000));
+    tokenize('ก'.repeat(50_000));
+    tokenize(`a${'\u0301'.repeat(50_000)}`);
     expect(cpuTime() - started).toBeLessThan(2000);
   });
 });

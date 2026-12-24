@@ -1,5 +1,4 @@
 import type {
-  Lang,
   PageContext,
   PowChallenge,
   PowSolution,
@@ -23,7 +22,7 @@ export interface SessionOptions {
   /** Storage key prefix, unique per site. */
   prefix: string;
   site(): string;
-  describe(): { page: PageContext; lang: Lang };
+  describe(): { page: PageContext; lang: string };
   /** A new token exists, created here (`mine`) or found in storage. */
   onToken(token: string, mine: boolean): void;
 }

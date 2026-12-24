@@ -82,7 +82,7 @@ docker compose exec popbell node -e "fetch('http://host.docker.internal:11434/ap
 
 ## 别让第一个访客等太久
 
-只要 [5 分钟没有人提问](https://docs.ollama.com/faq)，Ollama 就会把模型从内存里卸掉，下一个访客就得等它重新装回来。在上面的服务设置里再加一行 `Environment="OLLAMA_KEEP_ALIVE=-1"`，模型就会一直留在内存里。
+只要 [5 分钟没有人提问](https://docs.ollama.com/faq)，Ollama 就会把模型从内存里卸掉，下一个访客就得等它重新装回来。等的时候，对话窗口会写着正在做什么，时间久了也会说明。在上面的服务设置里再加一行 `Environment="OLLAMA_KEEP_ALIVE=-1"`，模型就会一直留在内存里。
 
 另外，Linux 上的 Ollama 默认一次只处理一个问题，几个访客同时发问就得排队。可以用 `OLLAMA_NUM_PARALLEL` 调大这个数，不过内存也会跟着多占一些。
 

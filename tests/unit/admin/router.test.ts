@@ -22,9 +22,15 @@ describe('parseRoute', () => {
     expect(parseRoute('#/setup')).toEqual({ page: 'home' });
   });
 
+  it('knows the pages of an add-on by their name only', () => {
+    expect(parseRoute('#/extension/a%20b/c')).toEqual({ page: 'extension', name: 'a b' });
+    expect(parseRoute('#/extension')).toEqual({ page: 'home' });
+  });
+
   it('survives addresses that nobody meant to type', () => {
     expect(parseRoute('')).toEqual({ page: 'home' });
     expect(parseRoute('#/sites')).toEqual({ page: 'home' });
+    expect(parseRoute('#/keys/x')).toEqual({ page: 'keys' });
     expect(parseRoute('#/constructor')).toEqual({ page: 'home' });
     expect(parseRoute('#/sites/%E0%A4%A/settings')).toMatchObject({ siteId: '%E0%A4%A', page: 'settings' });
     expect(parseRoute('#/sites/s1/__proto__/x')).toEqual({ page: 'overview', siteId: 's1', rest: [] });

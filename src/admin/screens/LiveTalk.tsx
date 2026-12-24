@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { AdminSite, ChatMessage, LiveConversation, NoticeCode } from '../../shared/api.ts';
 import { pageName, t } from '../i18n/index.ts';
+import { extension } from '../lib/extension.ts';
 import { formatDateTime, formatMoment } from '../lib/format.ts';
 import { useFocused, useLoad } from '../lib/hooks.ts';
 import {
@@ -17,7 +18,7 @@ import {
 } from '../lib/live.ts';
 import { lang, me, sites } from '../lib/store.ts';
 import { dropOutgoing, loadTalk, type Outgoing, outbox, resend, talks, typing } from '../lib/talk.ts';
-import { AnswerText, SourceList } from '../ui/Answer.tsx';
+import { AnswerText, MessageText, SourceList } from '../ui/Answer.tsx';
 import { Button, ErrorNotice, OutLink, Skeleton } from '../ui/basics.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { ClaimBar, Composer, EndedBar, OtherBar } from './LiveComposer.tsx';
@@ -77,7 +78,7 @@ export function LiveTalk({ site, id }: { site: AdminSite; id: string }) {
           <p class="muted">
             {[
               sites.value.length > 1 && home.name,
-              c && w.langs[c.lang],
+              c && languageOf(c.lang, talk?.items),
               talk?.startedAt && w.startedAt(formatMoment(talk.startedAt, lang.value)),
             ]
               .filter(Boolean)
@@ -106,7 +107,7 @@ export function LiveTalk({ site, id }: { site: AdminSite; id: string }) {
       {talk?.startedAt &&
         live.value &&
         (mine ? (
-          <Composer id={id} />
+          <Composer id={id} site={home} />
         ) : now?.stage === 'waiting' ? (
           <ClaimBar id={id} since={now.since} />
         ) : now ? (
@@ -161,6 +162,16 @@ export function talkRows(items: ChatMessage[]): Row[] {
   return rows;
 }
 
+/** What the visitor writes in, where an add-on has found that out, and otherwise what their window is in. */
+function languageOf(session: 'zh' | 'en', items: ChatMessage[] = []): string {
+  const { langs } = t.value.live;
+  const written = items.findLast((message) => message.role === 'user' && message.lang)?.lang;
+  if (!written) return langs[session];
+  const [code] = written.split('-');
+  if (code === 'zh' || code === 'en') return langs[code];
+  return new Intl.DisplayNames([lang.value], { type: 'language' }).of(written) ?? written;
+}
+
 function Log({
   id,
   items,
@@ -174,9 +185,11 @@ function Log({
 }) {
   const w = t.value.live;
   const box = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
   const [below, setBelow] = useState(false);
   const sending = outbox.value.get(id) ?? [];
+  const current = sending.find((entry) => !entry.failed);
   const newest = items.at(-1);
 
   const toEnd = () => box.current?.scrollTo({ top: box.current.scrollHeight });
@@ -192,11 +205,13 @@ function Log({
       atEnd.current = true;
       toEnd();
     }
-  }, [sending.length]);
-  // The composer grows and the keyboard of a phone opens
+    // A question before sending takes more room than the text.
+  }, [sending.length, sending.some((entry) => entry.held)]);
+  // The composer grows, the keyboard of a phone opens, and a question before sending gets its full height only after it is there.
   useEffect(() => {
     const observer = new ResizeObserver(() => atEnd.current && toEnd());
     observer.observe(box.current!);
+    observer.observe(content.current!);
     return () => observer.disconnect();
   }, []);
 
@@ -212,40 +227,49 @@ function Log({
           if (atEnd.current) setBelow(false);
         }}
       >
-        {talkRows(items).map((row) => {
-          switch (row.kind) {
-            case 'time':
-              return (
-                <p key={row.key} class="live-line">
-                  {formatMoment(row.at, lang.value)}
-                </p>
-              );
-            case 'page':
-              return (
-                <p key={row.key} class="live-line">
-                  {t.value.conversations.onPage}{' '}
-                  <OutLink url={row.url}>{row.title || pageName(row.url)}</OutLink>
-                </p>
-              );
-            case 'notice':
-              return <NoticeLine key={row.key} message={row.message} />;
-            default:
-              return <Said key={row.key} message={row.message} first={row.first} site={site} />;
-          }
-        })}
-        {sending.map((entry) => (
-          <Unsent key={entry.clientId} id={id} entry={entry} />
-        ))}
-        {isTyping && (
-          <p class="live-typing">
-            <span aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span class="sr">{w.typing}</span>
-          </p>
-        )}
+        <div ref={content}>
+          {talkRows(items).map((row) => {
+            switch (row.kind) {
+              case 'time':
+                return (
+                  <p key={row.key} class="live-line">
+                    {formatMoment(row.at, lang.value)}
+                  </p>
+                );
+              case 'page':
+                return (
+                  <p key={row.key} class="live-line">
+                    {t.value.conversations.onPage}{' '}
+                    <OutLink url={row.url}>{row.title || pageName(row.url)}</OutLink>
+                  </p>
+                );
+              case 'notice':
+                return <NoticeLine key={row.key} message={row.message} />;
+              default:
+                return <Said key={row.key} message={row.message} first={row.first} site={site} />;
+            }
+          })}
+          {sending.map((entry) => (
+            <Unsent
+              key={entry.clientId}
+              id={id}
+              entry={entry}
+              site={site}
+              // The others wait for this one.
+              items={entry === current ? items : null}
+            />
+          ))}
+          {isTyping && (
+            <p class="live-typing">
+              <span aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span class="sr">{w.typing}</span>
+            </p>
+          )}
+        </div>
       </div>
       {below && (
         <button type="button" class="live-below" onClick={toEnd}>
@@ -274,7 +298,7 @@ function Said({ message, first, site }: { message: ChatMessage; first: boolean; 
       <div class={`${lead} said-visitor`}>
         <p class="said-text" title={time}>
           <span class="sr">{c.visitor}: </span>
-          {message.text}
+          <MessageText site={site} message={message} />
         </p>
       </div>
     );
@@ -285,7 +309,7 @@ function Said({ message, first, site }: { message: ChatMessage; first: boolean; 
       <div class={`${lead} said-staff`}>
         {first && <span class={own ? 'sr' : 'said-who'}>{message.author}</span>}
         <p class="said-text" title={time}>
-          {message.text}
+          <MessageText site={site} message={message} />
         </p>
       </div>
     );
@@ -295,7 +319,11 @@ function Said({ message, first, site }: { message: ChatMessage; first: boolean; 
       {first && <span class="said-who">{c.assistant}</span>}
       <div class="said-text" title={time}>
         {message.status === 'streaming' && !message.text && <p class="muted">{c.streaming}</p>}
-        <AnswerText text={message.text} sources={message.sources} site={site} />
+        <MessageText
+          site={site}
+          message={message}
+          show={(text) => <AnswerText text={text} sources={message.sources} site={site} />}
+        />
         <SourceList sources={message.sources ?? []} />
       </div>
       {message.answered === false && <span class="tag tag-warn">{t.value.overview.sourceNone}</span>}
@@ -303,8 +331,31 @@ function Said({ message, first, site }: { message: ChatMessage; first: boolean; 
   );
 }
 
-function Unsent({ id, entry }: { id: string; entry: Outgoing }) {
+function Unsent({
+  id,
+  entry,
+  site,
+  items,
+}: {
+  id: string;
+  entry: Outgoing;
+  site: AdminSite;
+  /** Null while the message waits for one before it. */
+  items: ChatMessage[] | null;
+}) {
   const w = t.value.live;
+  const { reply: Check, sending: Sending } = extension.value;
+  if (entry.held && Check) {
+    const { check, decide } = entry.held;
+    return (
+      <Check
+        text={entry.text}
+        check={check}
+        send={(confirmed) => decide(confirmed === undefined ? {} : { confirmed })}
+        takeBack={() => decide(null)}
+      />
+    );
+  }
   return (
     <div class="said said-staff is-first">
       <p class={entry.failed ? 'said-text is-failed' : 'said-text is-sending'}>{entry.text}</p>
@@ -320,7 +371,15 @@ function Unsent({ id, entry }: { id: string; entry: Outgoing }) {
           </button>
         </span>
       ) : (
-        <span class="said-state is-late">{w.sending}</span>
+        <span class="said-state is-late">
+          {Sending && items && !entry.confirmed ? (
+            <Sending site={site} items={items}>
+              {w.sending}
+            </Sending>
+          ) : (
+            w.sending
+          )}
+        </span>
       )}
     </div>
   );

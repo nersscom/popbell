@@ -7,9 +7,19 @@ import type {
   NoticeCode,
 } from '../../shared/api.ts';
 import { PHRASES } from '../chat/phrases.ts';
-import { createWebhook } from '../chat/webhook.ts';
+import { ownMessage } from '../chat/store.ts';
+import { createWebhook, TRANSLATION_MS } from '../chat/webhook.ts';
 import { HttpError, type Live, type Services, type Site, type StaffUser } from '../contracts.ts';
 import { tx } from '../db/index.ts';
+import {
+  awaitPeople,
+  messagesFor,
+  type PeopleHost,
+  peopleOf,
+  type StaffText,
+  translationsOf,
+  within,
+} from '../extension/people.ts';
 import { SlidingWindow } from '../security/limiter.ts';
 import { lessonsOf } from './learn.ts';
 import {
@@ -70,7 +80,7 @@ const WAITING: Places = { total: 50, perAddress: 3, perNetwork: 15 };
  * a large office or a mobile network can be behind one address.
  */
 const WATCHING: Places = { total: 1000, perAddress: 100, perNetwork: 300 };
-const STREAMS_PER_KEY = 5;
+const STREAMS_EACH = 5;
 const MAX_LISTED = 200;
 const MAX_CHECKED = 1000;
 const MAX_REPLAYED = 100;
@@ -78,25 +88,39 @@ const REPLAY_WITHIN_MS = 60 * MINUTE;
 
 const AVAILABLE_KEY = 'live.available';
 
-type LiveDeps = Pick<Services, 'db' | 'log' | 'config' | 'sites' | 'usage' | 'chat' | 'prep'>;
+type LiveDeps = Pick<Services, 'db' | 'log' | 'config' | 'sites' | 'usage' | 'chat' | 'prep'> & {
+  /** Asked at the moment of use: an add-on is loaded after this part. */
+  addOn?: () => Services['extension'];
+};
 
 const conflict = (message: string) => new HttpError(409, 'conflict', message);
 const ended = () => conflict('This conversation is not with a person');
+/** What an add-on adds to a message. */
+type Translated = Pick<ChatMessage, 'lang' | 'translation'>;
 
 /** Conversations between visitors and staff. What must survive a restart is in the database: see sessions.human. */
-export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDeps): Live {
-  const webhook = createWebhook({ config, log });
+export function createLive(deps: LiveDeps): Live {
+  const { db, log, config, sites, usage, chat, prep, addOn } = deps;
+  const services: PeopleHost & Pick<Services, 'config' | 'db' | 'sites'> = {
+    ...{ config, db, log, sites },
+    get extension() {
+      return addOn?.() ?? null;
+    },
+  };
+  const webhook = createWebhook(services);
   const startedAt = Date.now();
   /** Since when a person has no open console. Everyone gets the time to come back after a restart. */
   const lastSeen = new Map<string, number>();
   const available = loadAvailable();
   /** The address of each visitor whose stream stays open while the assistant answers. */
   const watching = new Map<string, string>();
-  const visitors = new Streams<LiveEvent>(STREAMS_PER_KEY, 'replace', (id) => watching.delete(id));
-  const consoles = new Streams<AdminLiveEvent>(STREAMS_PER_KEY, 'refuse', (userId) =>
+  const visitors = new Streams<LiveEvent>(STREAMS_EACH, 'replace', (id) => watching.delete(id));
+  const consoles = new Streams<AdminLiveEvent>(STREAMS_EACH, 'refuse', (userId) =>
     lastSeen.set(userId, Date.now()),
   );
   const typed = new SlidingWindow(TYPING_EVERY_MS, 5_000);
+  /** The reply that is being translated or waits for its turn, for each conversation. */
+  const writing = new Map<string, Promise<unknown>>();
   /** The place in the queue that each waiting visitor was told. */
   let positions = new Map<string, number>();
   let staffTold = '[]';
@@ -167,7 +191,18 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
       : { stage, since, agent: nameOf(talk) };
   }
 
-  const everyoneSees = () => ({ staff: staffList(), conversations: listLive(db, MAX_LISTED) });
+  function conversations(): AdminLive['conversations'] {
+    const rows = listLive(db, MAX_LISTED);
+    const translated = translationsOf(
+      services,
+      rows.map(({ lastId }) => lastId),
+    );
+    return rows.map(({ lastId, ...conversation }) => {
+      const translation = lastId === null ? undefined : translated.get(lastId)?.translation;
+      return { ...conversation, ...(translation && { translation }) };
+    });
+  }
+  const everyoneSees = () => ({ staff: staffList(), conversations: conversations() });
   const overviewFor = (userId: string, shared = everyoneSees()): AdminLive => ({
     available: available.has(userId),
     ...shared,
@@ -207,17 +242,50 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
     }
   }
 
+  /** Stored messages as this reader gets them. */
+  function read(siteId: string, messages: ChatMessage[], reader: 'team' | 'visitor'): ChatMessage[] {
+    const site = sites.get(siteId);
+    return site ? messagesFor(services, site, messages, reader) : messages;
+  }
+
   /** Shows a stored message to everyone who follows the conversation. */
-  function show(message: ChatMessage, conversationId: string): void {
-    visitors.send(conversationId, { type: 'message', message });
-    consoles.sendAll({ type: 'message', conversationId, message });
+  function show(message: ChatMessage, { id, siteId }: Talk): void {
+    for (const seen of read(siteId, [message], 'visitor'))
+      visitors.send(id, { type: 'message', message: seen });
+    for (const seen of read(siteId, [message], 'team')) {
+      consoles.sendAll({ type: 'message', conversationId: id, message: seen });
+    }
     changed();
   }
 
-  function post(talk: Talk, input: NewMessage): ChatMessage {
-    const message = tx(db, () => addMessage(db, talk, input));
-    show(message, talk.id);
+  function post(talk: Talk, input: NewMessage, translated: Translated | null = null): ChatMessage {
+    const message = tx(db, () => {
+      const stored = addMessage(db, talk, input);
+      const site = translated && sites.get(talk.siteId);
+      if (site && !peopleOf(services)?.staffWrote?.(site, talk.id, { ...stored, ...translated })) {
+        throw new Error('The translation was not stored');
+      }
+      return stored;
+    });
+    show(message, talk);
     return message;
+  }
+
+  /** The message is on the screens of staff already. Its translation follows when there is one. */
+  function translateLater(site: Site, talk: Talk, message: ChatMessage): void {
+    const translating = awaitPeople(services, (people) => people.visitorWrote?.(site, talk.id, message));
+    void translating?.then((translated) => {
+      if (!translated || closing) return;
+      guarded('Showing a translation failed', () => {
+        // As it is now: the conversation may be over and masked, or deleted.
+        const now = ownMessage(db, talk.id, message.id);
+        if (!now) return;
+        for (const seen of read(site.id, [now], 'team')) {
+          consoles.sendAll({ type: 'changed', conversationId: talk.id, message: seen });
+        }
+        changed();
+      });
+    });
   }
 
   /** Moves a conversation on, and says so in it. Both or neither: the disk may be full. */
@@ -231,7 +299,7 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
       change();
       return addMessage(db, talk, { role: 'assistant', mode: 'notice', text: code, ...more });
     });
-    show(notice, talk.id);
+    show(notice, talk);
   }
 
   // ------------------------------------------------------------- beginning and end
@@ -320,6 +388,78 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
     return talk;
   }
 
+  /** Visitors choose their clientIds themselves and cannot use a colon. */
+  const staffKey = (clientId: string) => `staff:${clientId}`;
+
+  function reply(
+    user: StaffUser,
+    conversationId: string,
+    { text, clientId }: { text: string; clientId: string },
+    translated: Translated | null = null,
+  ): ChatMessage {
+    const earlier = sentBefore(db, conversationId, staffKey(clientId));
+    if (earlier) return earlier;
+    const talk = ownTalk(user, conversationId);
+    const author = nameOf(talk);
+    return post(
+      talk,
+      { role: 'assistant', mode: 'human', text, author, clientId: staffKey(clientId) },
+      translated,
+    );
+  }
+
+  /**
+   * Without an add-on. When staff has agreed to a translation before it went away, sending the original instead has to be their
+   * decision.
+   */
+  function replyAsWritten(user: StaffUser, id: string, input: Parameters<Live['write']>[2]): ChatMessage {
+    const { text, confirmed, clientId } = input;
+    if (confirmed !== null && confirmed !== text && !sentBefore(db, id, staffKey(clientId))) {
+      throw new HttpError(409, 'conflict', 'This message can only be sent as it was written', {
+        reply: { state: 'failed', faults: ['unavailable'] },
+      });
+    }
+    return reply(user, id, input);
+  }
+
+  /** Sends a reply with its translation, or throws when a person has to decide first. */
+  async function replyTranslated(
+    user: StaffUser,
+    id: string,
+    input: Parameters<Live['write']>[2],
+  ): Promise<ChatMessage> {
+    const { text, confirmed, mayStill = () => true } = input;
+    // Nothing is translated for a message that is sent already or cannot be sent.
+    if (sentBefore(db, id, staffKey(input.clientId))) return reply(user, id, input);
+    const site = sites.get(ownTalk(user, id).siteId);
+    const people = peopleOf(services);
+    if (!site || !people?.staffWrites) return replyAsWritten(user, id, input);
+    const isAsItIs = confirmed === text;
+    const failed = (err: unknown): StaffText | null => {
+      log.error('Translating a reply failed', { error: String(err) });
+      return isAsItIs ? null : { state: 'failed', faults: [] };
+    };
+    const check = (found: Exclude<StaffText, { state: 'send' }>) =>
+      new HttpError(409, 'conflict', 'Look at the translation of this message first', { reply: found });
+    let found: StaffText | null;
+    try {
+      found = await people.staffWrites(site, id, text, { confirmed });
+    } catch (err) {
+      found = failed(err);
+    }
+    if (!mayStill()) throw new HttpError(401, 'unauthorized', 'Sign in first');
+    if (found && found.state !== 'send' && !isAsItIs) throw check(found);
+    const translated = found?.state === 'send' ? found.message : null;
+    try {
+      return reply(user, id, input, translated);
+    } catch (err) {
+      if (err instanceof HttpError || !translated) throw err;
+      const unsent = failed(err);
+      if (unsent && unsent.state !== 'send') throw check(unsent);
+      return reply(user, id, input);
+    }
+  }
+
   function isTooSoon(key: string): boolean {
     if (typed.retryAfter(key, 1) > 0) return true;
     typed.hit(key);
@@ -342,12 +482,19 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
       };
       move(talk, wait, 'human.waiting', { page });
       if (isFirst(db, session.id, 'human.waiting')) {
-        webhook.humanWaiting(site, {
-          conversationId: session.id,
-          question: firstQuestion(db, session.id),
-          pageUrl: page.url || null,
-          lang: talk.lang,
-        });
+        const first = firstQuestion(db, session.id);
+        const tell = (translated: ChatMessage | null) =>
+          webhook.humanWaiting(site, {
+            conversationId: session.id,
+            question: first?.text ?? '',
+            translation: translated?.translation,
+            pageUrl: page.url || null,
+            lang: talk.lang,
+          });
+        const translating =
+          first && awaitPeople(services, (people) => people.visitorWrote?.(site, session.id, first));
+        if (translating) void within(TRANSLATION_MS, translating).then(tell);
+        else tell(null);
       }
       return stateOf(findTalk(db, session.id));
     },
@@ -362,12 +509,14 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
       }
     },
 
-    say({ session, text, clientId, page }) {
+    say({ site, session, text, clientId, page }) {
       const earlier = sentBefore(db, session.id, clientId);
       if (earlier) return earlier;
       const talk = findTalk(db, session.id);
       if (!talk?.stage) throw ended();
-      return post(talk, { role: 'user', mode: 'human', text, clientId, page });
+      const message = post(talk, { role: 'user', mode: 'human', text, clientId, page });
+      translateLater(site, talk, message);
+      return message;
     },
 
     typing(sessionId) {
@@ -383,7 +532,7 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
       const human = stateOf(findTalk(db, session.id));
       const opening = (): LiveEvent[] => [
         { type: 'state', human },
-        ...messagesAfter(db, session.id, after, MAX_REPLAYED).map(
+        ...read(session.siteId, messagesAfter(db, session.id, after, MAX_REPLAYED), 'visitor').map(
           (message): LiveEvent => ({ type: 'message', message }),
         ),
       ];
@@ -399,19 +548,30 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
 
     overview: (user) => overviewFor(user.id),
 
-    watch(user, signal, after) {
+    watch(user, signal, after, keyId) {
       const events = consoles.subscribe(
         user.id,
         () => [
           { type: 'live', live: overviewFor(user.id) },
           ...(after ? missedByStaff(db, after, Date.now() - REPLAY_WITHIN_MS, MAX_REPLAYED) : []).map(
-            (missed): AdminLiveEvent => ({ type: 'message', ...missed }),
+            ({ conversationId, siteId, message }): AdminLiveEvent => ({
+              type: 'message',
+              conversationId,
+              message: read(siteId, [message], 'team')[0]!,
+            }),
           ),
         ],
         signal,
+        keyId,
       );
       changed();
       return events;
+    },
+
+    seen(user) {
+      const wasThere = isThere(user.id, RELOAD_MS);
+      lastSeen.set(user.id, Date.now());
+      if (!wasThere) changed();
     },
 
     setAvailable(user, on) {
@@ -451,13 +611,23 @@ export function createLive({ db, log, config, sites, usage, chat, prep }: LiveDe
       visitors.send(talk.id, { type: 'state', human: stateOf(talkFor(talk.id)) });
     },
 
-    reply(user, conversationId, { text, clientId }) {
-      // Visitors choose their clientIds themselves and cannot use a colon.
-      const key = `staff:${clientId}`;
-      const earlier = sentBefore(db, conversationId, key);
-      if (earlier) return earlier;
-      const talk = ownTalk(user, conversationId);
-      return post(talk, { role: 'assistant', mode: 'human', text, author: nameOf(talk), clientId: key });
+    reply: (user, conversationId, input) => reply(user, conversationId, input),
+
+    async write(user, id, input) {
+      const forTeam = (message: ChatMessage) => read(talkFor(id).siteId, [message], 'team')[0]!;
+      if (!peopleOf(services)?.staffWrites) return forTeam(replyAsWritten(user, id, input));
+      const before = writing.get(id);
+      // A reply that takes long to translate must not be overtaken by the next one.
+      const work = (before ?? Promise.resolve()).then(
+        () => replyTranslated(user, id, input),
+        () => replyTranslated(user, id, input),
+      );
+      writing.set(id, work);
+      try {
+        return forTeam(await work);
+      } finally {
+        if (writing.get(id) === work) writing.delete(id);
+      }
     },
 
     staffTyping(user, conversationId) {

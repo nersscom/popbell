@@ -111,10 +111,7 @@ describe('guides of the website', () => {
       ]);
       expect(one(text, /<meta property="og:title" content="([^"]*)">/g)).toBeTruthy();
       expect(one(text, /<meta property="og:description" content="([^"]*)">/g)).toBeTruthy();
-      const picture = one(
-        text,
-        /<meta property="og:image" content="https:\/\/popbell\.nerss\.dev\/([^"]*)">/g,
-      )!;
+      const picture = one(text, /<meta property="og:image" content="https:\/\/popbell\.dev\/([^"]*)">/g)!;
       expect(existsSync(join(out, picture))).toBe(true);
       expect(picture).toContain(/lang="zh/.test(text.slice(0, 40)) ? '/zh/' : '/en/');
       if (file.startsWith('guides/')) {
@@ -176,6 +173,16 @@ describe('guides of the website', () => {
     const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
     for (const file of globSync('guides/*.html', { cwd: out }))
       expect(sitemap).toContain(`/${file.replace(/\/index\.html$/, '/')}</loc>`);
+  });
+
+  it('are in llms.txt, which leads only to pages that exist', () => {
+    const text = readFileSync(join(out, 'llms.txt'), 'utf8');
+    const links = [...text.matchAll(/\]\(https:\/\/popbell\.dev\/([^)]*)\)/g)].map(([, path]) => path!);
+    for (const { slug, lang } of readGuides('website/guides'))
+      expect(links).toContain(`guides/${slug}${lang === 'zh' ? '.zh' : ''}.html`);
+    // The server has the guide for AI agents, whether or not it shows this website.
+    const pages = links.filter((path) => !/^agent(\.zh)?\.md$/.test(path));
+    expect(pages.filter((path) => !existsSync(join(out, path || 'index.html')))).toEqual([]);
   });
 
   it('say which file is wrong', () => {

@@ -50,7 +50,7 @@ const MB = 1024 * 1024;
 const LEVELS = ['problem', 'warn', 'ok'];
 
 /** Who can reach a host: this computer, its network, or everyone. */
-function reachOf(hostname: string): 'self' | 'network' | 'public' {
+export function reachOf(hostname: string): 'self' | 'network' | 'public' {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (host === 'localhost' || host.endsWith('.localhost') || host === '::1' || /^127\./.test(host))
     return 'self';

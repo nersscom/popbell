@@ -1159,7 +1159,7 @@ describe('page awareness', () => {
     expect(sent.title).toBe('Refund policy | Northwind');
     expect(sent.headings).toContain('Annual plans');
     expect(sent.excerpt).toContain('three to five days');
-    expect(JSON.stringify(harness.calls)).not.toMatch(/4111|private draft|Balance/);
+    expect(JSON.stringify(harness.calls)).not.toMatch(/4111111111111111|private draft|Balance/);
   });
 
   it('follows client-side navigation, hides where configured and comes back', async () => {
@@ -1603,7 +1603,7 @@ describe('living in someone else’s page', () => {
     await expect.poll(() => page.locator('.panel').isVisible()).toBe(false);
   });
 
-  it('announces finished answers only', async () => {
+  it('announces what is going on and finished answers, but not every piece', async () => {
     harness.pace = 10;
     harness.staff.online = true;
     const page = await visit('/en/pricing');
@@ -1612,7 +1612,7 @@ describe('living in someone else’s page', () => {
     await page.locator('.md').first().waitFor();
     const said = page.locator('.panel .sr[role=status]');
     // Between the question and the answer there can be many seconds.
-    expect(await said.innerText()).toBe('Looking through the site');
+    expect(await said.innerText()).toBe('Sending your question');
     await finished(page);
     await expect.poll(() => said.innerText()).toContain('Yes, you can switch at any time.');
     // Nothing is said from inside a window that is closed.

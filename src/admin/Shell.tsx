@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AdminSite } from '../shared/api.ts';
 import { t } from './i18n/index.ts';
+import { extension, extensionFailed } from './lib/extension.ts';
 import { hostOf } from './lib/format.ts';
 import { navigate, route, type SitePage, sitePath } from './lib/router.ts';
 import { signOut } from './lib/session.ts';
@@ -120,7 +121,26 @@ export function Shell({ children }: { children: ComponentChildren }) {
               <NavLink href="#/team" active={r.page === 'team'} icon="team">
                 {n.team}
               </NavLink>
+              <NavLink href="#/keys" active={r.page === 'keys'} icon="key">
+                {n.keys}
+              </NavLink>
             </>
+          )}
+          {extension.value.pages
+            ?.filter(({ duty }) => can(duty))
+            .map(({ name, title, icon }) => (
+              <NavLink
+                key={name}
+                href={`#/extension/${name}`}
+                active={r.page === 'extension' && r.name === name}
+                icon={icon}
+              >
+                {title[lang.value]}
+              </NavLink>
+            ))}
+          {extensionFailed.value && <p class="nav-note">{t.value.shell.extensionFailed}</p>}
+          {me.value?.extensionProblem && (
+            <p class="nav-note">{t.value.shell.extensionProblem[me.value.extensionProblem]}</p>
           )}
         </nav>
         <Who />

@@ -1,6 +1,7 @@
 import type { Lang, PageContext, Suggestion } from '../../shared/api.ts';
 import { matchPath } from '../../shared/glob.ts';
 import type { Knowledge, KnownPage, Site } from '../contracts.ts';
+import type { OwnersTexts } from '../extension/texts.ts';
 import { splitRuns } from '../knowledge/tokenize.ts';
 import { PHRASES } from './phrases.ts';
 import { withoutSiteName } from './question.ts';
@@ -25,17 +26,20 @@ export function suggest(
   page: PageContext,
   lang: Lang,
   known: KnownPage | null,
+  owners?: Pick<OwnersTexts, 'questions' | 'isForeign'>,
 ): Suggestion[] {
   const { pinned, starters } = site.settings.behavior;
   const words = PHRASES[lang];
+  const own = (questions: string[]) => owners?.questions(questions) ?? questions;
   const path = URL.canParse(page.url) ? new URL(page.url).pathname : null;
 
   const list = new SuggestionList();
   if (path !== null) {
-    for (const pin of pinned) if (matchPath(pin.pattern, path)) list.add('pinned', pin.questions);
+    for (const pin of pinned) if (matchPath(pin.pattern, path)) list.add('pinned', own(pin.questions));
   }
-  if (known) list.add('page', known.suggestions);
-  else {
+  if (known) list.add('page', own(known.suggestions));
+  // Our own words around a heading are only in English and Chinese.
+  else if (!owners?.isForeign) {
     const topics = (page.headings ?? [])
       .map((heading) => topicOf(heading, page.title))
       .filter((t) => t !== null);
@@ -45,9 +49,11 @@ export function suggest(
     );
     if (topics.length > 1) list.add('page', [words.summarise]);
   }
-  list.add('starter', starters);
-  if (list.items.length < 2) list.add('starter', knowledge.getPage(site.id, site.baseUrl)?.suggestions ?? []);
-  if (list.items.length === 0) list.add('starter', words.starters);
+  list.add('starter', own(starters));
+  if (list.items.length < 2) {
+    list.add('starter', own(knowledge.getPage(site.id, site.baseUrl)?.suggestions ?? []));
+  }
+  if (list.items.length === 0 && !owners?.isForeign) list.add('starter', words.starters);
   return list.items;
 }
 

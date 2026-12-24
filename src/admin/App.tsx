@@ -2,6 +2,7 @@ import { useEffect } from 'preact/hooks';
 import type { AdminSite } from '../shared/api.ts';
 import { t } from './i18n/index.ts';
 import { api } from './lib/api.ts';
+import { extension, extensionFailed, loadExtension } from './lib/extension.ts';
 import { useLoad } from './lib/hooks.ts';
 import { connectLive } from './lib/live.ts';
 import { navigate, route, type SitePage, sitePath } from './lib/router.ts';
@@ -12,6 +13,7 @@ import { Appearance } from './screens/Appearance.tsx';
 import { Channels } from './screens/Channels.tsx';
 import { Conversations } from './screens/Conversations.tsx';
 import { Gaps } from './screens/Gaps.tsx';
+import { Keys } from './screens/Keys.tsx';
 import { Knowledge } from './screens/Knowledge.tsx';
 import { Live } from './screens/Live.tsx';
 import { Leads, Messages } from './screens/Messages.tsx';
@@ -60,6 +62,9 @@ function Ready() {
   const r = route.value;
   const siteId = site?.id;
   useEffect(connectLive, []);
+  useEffect(() => {
+    loadExtension();
+  }, [me.value?.extension?.name]);
   const allowed = mayOpen(r.page);
 
   useEffect(() => {
@@ -93,12 +98,24 @@ function Page() {
   const r = route.value;
   if (r.page === 'model') return <Model />;
   if (r.page === 'team') return <Team />;
+  if (r.page === 'keys') return <Keys />;
   if (r.page === 'account') return <Account />;
+  if (r.page === 'extension') return <ExtensionPage key={r.name} name={r.name} />;
   if (!('siteId' in r)) return <Skeleton />;
   const site = sites.value.find((s) => s.id === r.siteId);
   if (!site) return <p>{t.value.errors.notFound}</p>;
   // Keyed by website: switching must not carry a half-edited form over to another one.
   return <PageOfSite key={site.id} page={r.page} site={site} rest={r.rest} />;
+}
+
+function ExtensionPage({ name }: { name: string }) {
+  const place = extension.value.pages?.find((page) => page.name === name && can(page.duty));
+  const missing =
+    !place && (!me.value?.extension || extensionFailed.value || Object.keys(extension.value).length > 0);
+  useEffect(() => {
+    if (missing) navigate('#/', 'replace');
+  }, [missing]);
+  return place ? <place.view /> : <Skeleton />;
 }
 
 /** A key inside spread properties would be ignored, so it is given above. */

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popbell（泡贝）：开源的网站 AI 客服，自己部署</title>
 <meta name="description" content="开源免费的网站 AI 客服，装在自己的服务器上，按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。支持 DeepSeek、千问和本地模型，也能转人工。">
-<link rel="canonical" href="https://popbell.nerss.dev/zh.html">
-<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/">
-<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/zh.html">
-<link rel="alternate" hreflang="x-default" href="https://popbell.nerss.dev/">
+<link rel="canonical" href="https://popbell.dev/zh.html">
+<link rel="alternate" hreflang="en" href="https://popbell.dev/">
+<link rel="alternate" hreflang="zh" href="https://popbell.dev/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://popbell.dev/">
 <meta property="og:title" content="Popbell（泡贝）：开源的网站 AI 客服，自己部署">
 <meta property="og:description" content="按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。开源免费，装在自己的服务器上。">
-<meta property="og:image" content="https://popbell.nerss.dev/images/zh/share.png">
-<meta property="og:url" content="https://popbell.nerss.dev/zh.html">
+<meta property="og:image" content="https://popbell.dev/images/zh/share.png">
+<meta property="og:url" content="https://popbell.dev/zh.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -110,7 +110,7 @@
 <section class="wrap facts" aria-label="几句话说完">
 <p><b>MIT</b> 开源免费，允许商用</p>
 <p><b>1 GB</b> 内存的服务器就够用</p>
-<p><b>45 KB</b> 脚本，网页不用等它</p>
+<p><b>47 KB</b> 脚本，网页不用等它</p>
 <p><b>SQLite</b> 数据就一个文件，不用装数据库</p>
 </section>
 
@@ -224,6 +224,56 @@
 </div>
 </section>
 
+<section id="agent" class="wrap sec">
+<div class="say pair">
+<div>
+<h2>每周要打理的事，<wbr>开一个 API&nbsp;密钥，<wbr>就能交给<wbr>你的 AI&nbsp;智能体</h2>
+</div>
+<div>
+<p>访客问了什么要有人看，缺的要补，错的要改。你可以自己在后台做，也可以交给 AI 智能体（Agent）。智能体不是 Popbell 自带的，用你自己的就行，只要它能发 HTTP 请求。</p>
+<p class="more"><a href="guides/let-an-ai-agent-run-it.zh.html">怎么交给它，附任务说明</a><a href="details.zh.html#agent">密钥能做什么，不能做什么</a></p>
+</div>
+</div>
+<div class="arch arch-key">
+<div class="arch-box arch-page">
+<p class="arch-tab">不是 Popbell 的一部分</p>
+<p class="arch-h">你的 AI 智能体</p>
+<p>先读你服务器上写给它的说明 <code>/agent.zh.md</code>，再做你交代的事。</p>
+<p>它读到的内容会发给它背后的大模型服务商，token 费用也付给那一家。</p>
+</div>
+<div class="arch-link one">
+<p class="to"><b>1</b>带密钥的请求</p>
+<p class="from">结果</p>
+</div>
+<div class="arch-box arch-server">
+<p class="arch-tab">你的服务器</p>
+<p class="arch-h">Popbell 先查密钥</p>
+<ol>
+<li><b>2</b>还有效吗？到了你定的日期，或者被你撤销，就不能用了。</li>
+<li><b>3</b>是从你允许的 IP 地址来的吗？没有填地址，就不限制。</li>
+<li><b>4</b>它的角色能做这件事吗？角色和后台一样：管理员、编辑、客服。</li>
+</ol>
+</div>
+<div class="arch-link two">
+<p class="to">三项都对才放行</p>
+</div>
+<div class="arch-box arch-out">
+<p class="arch-tab">后台的功能</p>
+<p class="arch-h">由智能体来做</p>
+<ul>
+<li>上传备课用的资料，开始备课</li>
+<li>给没答上的问题补答案</li>
+<li>汇报问了多少，答上多少，有几条线索</li>
+</ul>
+<p class="last"><b>5</b>加了什么、改了什么、删了什么，记在“操作记录”里，写着<mark>密钥的名称</mark>。</p>
+</div>
+<div class="arch-box small arch-staff">
+<p class="arch-tab">只能由人来做</p>
+<p>新建和修改 API 密钥，改密码，以及和管理员账户有关的一切。</p>
+</div>
+</div>
+</section>
+
 <section id="cost" class="board">
 <div class="wrap sec split flip">
 <div class="say">
@@ -276,7 +326,7 @@ cd popbell
 <h2>对话存在<wbr>你自己的服务器上，<wbr>手机号和邮箱<wbr>先遮住，<wbr>再发给大模型</h2>
 </div>
 <div>
-<p>知识库、对话和线索都在你服务器上的一个 SQLite 文件里。接了服务商的大模型以后，常见问答里没有的问题会连同相关的几段原文、最近几句对话一起发给它。接自己机器上的模型，或者不接，提问就不会发给大模型服务商。</p>
+<p>知识库、对话和线索都在你服务器上的一个 SQLite 文件里。接了服务商的大模型以后，常见问答里没有的问题会连同相关的几段原文、最近几句对话一起发给它。接自己机器上的模型，或者不接，Popbell 就不会把提问发给大模型服务商。</p>
 <p class="more"><a href="details.zh.html#data">会发送什么、遮住什么，哪些页面可以不读</a></p>
 </div>
 </div>
@@ -284,7 +334,7 @@ cd popbell
 <div class="arch-box arch-page">
 <p class="arch-tab">访客浏览器</p>
 <p class="arch-h">你的网页</p>
-<p><code>&lt;script src="…/popbell.js" async&gt;</code><br>压缩后 45 KB，网页不用等它。</p>
+<p><code>&lt;script src="…/popbell.js" async&gt;</code><br>压缩后 47 KB，网页不用等它。</p>
 <p class="last"><b>6</b>点一下出处，网页滚到<mark>原文那句话</mark>，标成黄色。</p>
 </div>
 <div class="arch-link one">

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popbell in detail: installation, costs, data and limits</title>
 <meta name="description" content="How Popbell answers, how Prep builds the knowledge base, how to install it, what it costs, where data goes and what it cannot do.">
-<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/details.html">
-<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/details.zh.html">
-<link rel="canonical" href="https://popbell.nerss.dev/details.html">
+<link rel="alternate" hreflang="en" href="https://popbell.dev/details.html">
+<link rel="alternate" hreflang="zh" href="https://popbell.dev/details.zh.html">
+<link rel="canonical" href="https://popbell.dev/details.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Popbell in detail: installation, costs, data and limits">
 <meta property="og:description" content="How Popbell answers, how Prep builds the knowledge base, how to install it, what it costs, where data goes and what it cannot do.">
-<meta property="og:image" content="https://popbell.nerss.dev/images/en/share.png">
-<meta property="og:url" content="https://popbell.nerss.dev/details.html">
+<meta property="og:image" content="https://popbell.dev/images/en/share.png">
+<meta property="og:url" content="https://popbell.dev/details.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,7 +32,7 @@
 <h1>Popbell in detail: installation, costs, data and limits</h1>
 <p>The <a href="./">front page</a> shows the highlights. This page has what you may want to check before you install it.</p>
 </div>
-<nav class="page-nav" aria-label="On this page"><a href="#answers">How it answers</a><a href="#prep">Prep and the knowledge base</a><a href="#leads">Leads</a><a href="#live">Live support</a><a href="#install">Installation</a><a href="#cost">Costs</a><a href="#limits">Data, limits and languages</a><a href="#setup">Setup service</a></nav>
+<nav class="page-nav" aria-label="On this page"><a href="#answers">How it answers</a><a href="#prep">Prep and the knowledge base</a><a href="#leads">Leads</a><a href="#live">Live support</a><a href="#agent">AI agents and API keys</a><a href="#install">Installation</a><a href="#cost">Costs</a><a href="#limits">Data, limits and languages</a><a href="#setup">Setup service</a></nav>
 <div class="text">
 
 <section id="answers">
@@ -57,6 +57,21 @@
 <h2>Your team can take over a conversation</h2>
 <p>When a visitor clicks “Talk to a person”, whoever is set to “Available” in the console hears a sound, takes over with one click and sees what was said before. They write the reply themselves, or let Popbell draft one from the knowledge base and edit it. If nobody is available, or nobody picks up within 3 minutes, the visitor is asked to leave a message.</p>
 <p>When a colleague answers a new question, Popbell suggests it for the knowledge base. It is used once you confirm it.</p>
+</section>
+
+<section id="agent">
+<h2>With an API key, an AI agent can do almost everything a person does in the console</h2>
+<p>An owner makes the key under “API keys” and hands it to the agent. The agent isn’t part of Popbell. You bring your own, and any that can send HTTP requests will do. Every Popbell server has the instructions for it at <code>/agent.md</code>. With a key, it can upload material and start Prep, write FAQ entries, read conversations and leads, and fetch the numbers of the overview. What to write in the task, and why the answers depend on the material you give it, is in <a href="guides/let-an-ai-agent-run-it.html">this guide</a>.</p>
+<dl class="costs">
+<div><dt>Role</dt><dd>“Owner”, “Editor” or “Agent”, as for people in the console. “Agent” is enough to report the numbers, “Editor” adds Prep and the FAQ, and “Owner” the settings and the team. A key never allows more than the account that made it. There is no role that only reads.</dd></div>
+<div><dt>Addresses</dt><dd>You can enter up to 20 IP addresses or networks from which the key works. Requests from anywhere else are refused, and the activity list shows them. Without an entry, the key works from every address.</dd></div>
+<div><dt>End date</dt><dd>After 30, 90 or 365 days, or none. 90 days is preset.</dd></div>
+<div><dt>Shown once</dt><dd>You see the key only when you make it. The server keeps a hash and the last four characters. If you lose it, you make a new one.</dd></div>
+<div><dt>Not with a key</dt><dd>Making and changing API keys, changing passwords, and everything about owner accounts. That takes a person who is signed in.</dd></div>
+<div><dt>Activity</dt><dd>Changed settings, entries that were added, changed or deleted, and exports are listed for 180 days, with the name of the key. The list says which entry was changed, not what its text was before. Reading isn’t listed.</dd></div>
+<div><dt>Revoking</dt><dd>From that moment every request with the key is refused. The same happens when the account that made it is disabled or removed. What the agent has already changed stays.</dd></div>
+</dl>
+<p>What the agent reads goes to the provider of its model, and with conversations and leads that includes contact details. You pay that provider for the tokens; the daily limits in Popbell don’t cover them.</p>
 </section>
 
 <section id="install">
@@ -88,11 +103,11 @@ cd popbell
 <h3 id="wrong">What if an answer is wrong?</h3>
 <p>It happens. Visitors can check the source below an answer, and the chat window says that answers are written by AI and can be wrong. You can read every conversation in the console. If you find a wrong answer, write the right one as an FAQ, and Popbell uses yours when the same question comes up again.</p>
 <h3 id="data">Where does my visitors’ data go?</h3>
-<p>Conversations, leads and the knowledge base stay on your own server. If you connect an AI model, each question goes to the provider you chose, together with matching passages of your content and the last few messages. If the visitor is on a page Popbell hasn’t read (such as an order page), part of its text can go along unless you mark that area with <code>data-popbell-ignore</code>. Email addresses, card numbers and the usual phone number formats are masked first, but names and postal addresses aren’t. If no question may leave your server, use a model that runs on it.</p>
+<p>Conversations, leads and the knowledge base stay on your own server. If you connect an AI model, each question goes to the provider you chose, together with matching passages of your content and the last few messages. If the visitor is on a page Popbell hasn’t read (such as an order page), part of its text can go along unless you mark that area with <code>data-popbell-ignore</code>. Email addresses, card numbers and the usual phone number formats are masked first, but names and postal addresses aren’t. If no question may leave your server, use a model that runs on it. An AI agent with an <a href="#agent">API key</a> passes on what it reads to its own model.</p>
 <h3 id="abuse">What if somebody floods it with questions?</h3>
 <p>Scripts are hard to keep out completely, but there are limits for each conversation, each IP address and the whole website, and the AI model has a limit per day. In the worst case, a script uses up that day’s limit. The model costs nothing more for answers that day, but real visitors get only FAQ answers and quotes from your pages until the next UTC day.</p>
 <h3 id="speed">Does it slow down my website?</h3>
-<p>Your page appears without waiting for the script, which is 45 KB compressed. How much it adds until everything has loaded, and how to measure that yourself, is in the <a href="guides/chat-widget-and-page-speed.html">guide on page speed</a>.</p>
+<p>Your page appears without waiting for the script, which is 47 KB compressed. How much it adds until everything has loaded, and how to measure that yourself, is in the <a href="guides/chat-widget-and-page-speed.html">guide on page speed</a>.</p>
 <h3 id="fit">When is it not the right choice?</h3>
 <p>Popbell only answers questions. It can’t place or change an order, or track a parcel. It also runs on a single server, so it isn’t meant for websites with so many visitors that several machines have to share the work.</p>
 <h3 id="languages">Which languages does it speak?</h3>

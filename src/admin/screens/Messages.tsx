@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { AdminContact, AdminSite } from '../../shared/api.ts';
 import { describeError, pageName, t } from '../i18n/index.ts';
 import { api } from '../lib/api.ts';
+import { extension } from '../lib/extension.ts';
 import { formatDateTime, formatNumber, formatRelative } from '../lib/format.ts';
 import { useLoad } from '../lib/hooks.ts';
 import { inboxChanges } from '../lib/live.ts';
@@ -228,12 +229,15 @@ function Row({
   const l = t.value.leads;
   const { lead, read } = contact;
   const address = contact.contact.trim();
+  const { contact: Text } = extension.value;
+  const written = (brief: boolean) =>
+    Text ? <Text site={site} contact={contact} brief={brief} show={(text) => text} /> : contact.message;
   return (
     <li class={contact.read ? 'letter' : 'letter is-unread'}>
       <button type="button" class="letter-head" aria-expanded={open} onClick={onToggle}>
         <span class="letter-dot">{!contact.read && <span class="sr">{lead ? l.open : m.unread}</span>}</span>
         <strong>{lead && contact.name ? `${contact.name} · ${address}` : contact.name || address}</strong>
-        <span class="letter-text">{contact.message}</span>
+        <span class="letter-text">{written(true)}</span>
         <time dateTime={new Date(contact.createdAt).toISOString()}>
           {formatRelative(contact.createdAt, lang.value)}
         </time>
@@ -242,7 +246,7 @@ function Row({
         <div class="letter-body">
           <p class="letter-message">
             {lead && <span class="muted">{l.asked} </span>}
-            {contact.message}
+            {written(false)}
           </p>
           <p class="muted">
             {!lead && `${contact.name || m.anonymous} · ${address} · `}

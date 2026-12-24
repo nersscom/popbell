@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LlmError } from '../../../src/server/llm/http.ts';
+import { createMeanings } from '../../../src/server/prep/meaning.ts';
 import { prepSetup, questionsIn, type Reply, SHIPPING, script } from './helpers.ts';
 
 const RETURNS = {
@@ -298,9 +299,14 @@ it('stays within its bounds on a large website, and says what is left', async ()
     await t.add(`商品 ${i}`, `# 第 ${i} 类\n\n${quote}${'这里是很长的介绍。'.repeat(130)}`);
   }
   const { coverage, unread } = await t.run();
-  // Thirty for each part of a text.
   expect(coverage).toEqual({ answered: 60, total: 60 });
-  expect(unread).toBeGreaterThanOrEqual(5);
+  // Every page has got its share, instead of the first two taking all.
+  expect(unread).toBe(0);
+  const pages = new Set(t.items('answered').map(({ question }) => /K(\d)/.exec(question)![1]));
+  expect(pages.size).toBe(9);
+  // With a full list a new page waits, and the status says so.
+  await t.add('商品 9', `# 第 9 类\n\n${quote}`);
+  expect(await t.run()).toMatchObject({ coverage: { total: 60 }, unread: 1 });
 });
 
 describe('answers that do not hold', () => {
@@ -586,6 +592,10 @@ describe('interruptions', () => {
     limit(1_000_000);
     const { run } = await t.settled();
     expect(run!.published).toBe(1);
+    expect(t.db.prepare('SELECT type, ref, data FROM events ORDER BY seq').all()).toEqual([
+      { type: 'prep.paused', ref: run!.id, data: '{}' },
+      { type: 'prep.finished', ref: run!.id, data: '{"published":1,"needsYou":0}' },
+    ]);
   });
 
   it('can be started again after the start could not be saved', async () => {
@@ -708,4 +718,34 @@ describe('by itself', () => {
     await new Promise((resolve) => setTimeout(resolve, 80));
     expect(t.status()).toMatchObject({ unread: 1, run: { trigger: 'owner' } });
   });
+});
+
+it('asks for the questions of a changed document in the words it has', async () => {
+  const quote = '满 299 元包邮';
+  const t = prepSetup({ reply: script([{ ask: '满多少包邮？', say: `${quote}。`, quote }]) });
+  const id = await t.add('运费', SHIPPING);
+  await t.run();
+  await t.knowledge.upsert(
+    t.site.id,
+    { kind: 'text', title: '运费', content: `${SHIPPING}\n\n偏远地区另计。` },
+    { id },
+  );
+  await t.run();
+  const read = t.requests.filter(({ asked, prompt }) => asked === 'questions' && prompt.includes('<page'));
+  expect(read[0]!.prompt).not.toContain('- 满多少包邮？');
+  expect(read.at(-1)!.prompt).toContain('- 满多少包邮？');
+});
+
+it('shows the model the question that may be the same, not those that only name the product', async () => {
+  const others = ['pairing', 'languages', 'accounts', 'privacy', 'pictures', 'modes'];
+  const fresh = 'What happens when I use up my FlowMic plan minutes?';
+  const twin = 'What happens when I run out of FlowMic Free plan minutes?';
+  const meanings = createMeanings();
+  const listed = [...others.map((word) => `What are FlowMic ${word}?`), twin];
+  const common = meanings.commonWords([...listed, fresh]);
+  const ranked = listed.toSorted(
+    (a, b) => meanings.likeness(b, fresh, common) - meanings.likeness(a, fresh, common),
+  );
+  expect(ranked[0]).toBe(twin);
+  expect(meanings.likeness(listed[0]!, fresh, common)).toBe(0);
 });

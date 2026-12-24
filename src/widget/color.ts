@@ -37,8 +37,7 @@ export function mix(a: Rgb, b: Rgb, amount: number): Rgb {
 /** Distance between the strongest and weakest channel: 0 for greys. */
 export const chroma = (c: Rgb) => Math.max(...c) - Math.min(...c);
 
-export const css = (c: Rgb, alpha = 1) =>
-  alpha === 1 ? `rgb(${c.join(',')})` : `rgba(${c.join(',')},${alpha})`;
+export const css = (c: Rgb, alpha = 1) => (alpha === 1 ? `rgb(${c})` : `rgba(${c},${alpha})`);
 
 /** Any accent stays readable: the fill keeps the brand colour, everything set in text is moved until it passes AA. */
 export function palette(accent: Rgb, dark: boolean, surface: Rgb): Palette {

@@ -8,6 +8,9 @@ const INK: Rgb = [32, 33, 36];
 const PAPER: Rgb = [236, 236, 233];
 const DEFAULT_LINKS = ['rgb(0, 0, 238)', 'rgb(85, 26, 139)'];
 
+/** What the style sheet calls the colours, in the order in which palette() has them. */
+const VARS = ['a', 'ah', 'on', 'ai', 'as', 'al', 'hl'];
+
 let canvas: CanvasRenderingContext2D | null | undefined;
 
 /** Any CSS colour as [r, g, b, a]. The canvas understands oklch(), color() and whatever comes next. */
@@ -114,16 +117,9 @@ export function createTheme(memory: { accent?: string; dark?: boolean }): Theme 
     const accent = brand ?? (dark ? PAPER : INK);
     const p = palette(accent, dark, surface);
     root.dataset.theme = dark ? 'dark' : 'light';
-    const vars: Record<string, string> = {
-      a: p.accent,
-      ah: p.accentHover,
-      on: p.onAccent,
-      ai: p.accentInk,
-      as: p.accentSoft,
-      al: p.accentLine,
-      hl: p.highlight,
-    };
-    for (const [name, value] of Object.entries(vars)) root.style.setProperty(`--pb-${name}`, value);
+    Object.values(p).forEach((value, i) => {
+      root.style.setProperty(`--pb-${VARS[i]}`, value);
+    });
   };
 
   const update = (early = false) => {

@@ -82,6 +82,9 @@ export function createApp(
   app.route('/v1', widgetRoutes(services));
   app.route('/admin/api', adminRoutes(services, auth));
   if (trial) app.all('/try/api/*', (c) => trial.fetch(c));
-  app.route('/', staticFiles(config));
+  app.route(
+    '/',
+    staticFiles(config, () => services.extension),
+  );
   return app;
 }

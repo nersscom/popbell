@@ -1,7 +1,18 @@
 import type { Source } from '../../shared/api.ts';
 import type { Turn } from '../conversation.ts';
-import { canHover, fade, h, icon, iconButton, listen, reducedMotion, safe, textButton } from '../dom.ts';
-import { t } from '../i18n.ts';
+import {
+  canHover,
+  dots,
+  fade,
+  h,
+  icon,
+  iconButton,
+  listen,
+  reducedMotion,
+  safe,
+  textButton,
+} from '../dom.ts';
+import { langOf, t, uiLang } from '../i18n.ts';
 import { copyFrom } from '../patch.ts';
 import { mergeSources } from '../sources.ts';
 import { type App, pageLabel, samePage } from '../state.ts';
@@ -9,11 +20,16 @@ import { type AnswerView, createAnswer, unfolds } from './answer.ts';
 import { createPreview } from './preview.ts';
 import { createNotice, createStaffMessage } from './staff.ts';
 
+/** A message to staff that is on its way for longer than this gets a sign that says so. */
+const SENDING_MS = 1000;
+
 interface Row {
   el: HTMLElement;
   where?: HTMLElement;
   answer?: AnswerView;
   update?(): void;
+  /** Nobody sees it: no timers until the next update(). */
+  rest?(): void;
 }
 
 export interface Messages {
@@ -24,6 +40,8 @@ export interface Messages {
   /** Scrolls so that the newest question is at the top, or the end is visible. */
   follow(): void;
   restoreScroll(): void;
+  /** Nobody sees the list: no timers until the next update(). */
+  rest(): void;
 }
 
 /** `layer` hosts the citation preview and the jump button, `foot` is what the button sits on. */
@@ -234,34 +252,50 @@ export function createMessages(
     updateJump();
   }
 
-  const where = (label: string) => h('div', { class: 'where' }, h('span', {}, label));
+  const where = (label: string) => h('div', { class: 'where' }, h('span', { dir: 'auto' }, label));
 
   const createRow = (turn: Turn): Row => {
-    if (turn.mode === 'human') return { el: createStaffMessage(app, turn) };
+    if (turn.mode === 'human') return createStaffMessage(app, turn);
     if (turn.mode === 'notice') return { el: createNotice(app, turn, openContact) };
     if (turn.role === 'assistant') {
       const answer = createAnswer(app, turn, openContact);
-      return { el: answer.el, answer, update: answer.update };
+      return { el: answer.el, answer, update: answer.update, rest: answer.rest };
     }
     const quote = turn.quote ?? app.ui.quotes?.[turn.id];
     const el = h(
       'div',
-      { class: 'q', dir: 'auto' },
-      h('span', { class: 'sr', dir: 'ltr' }, `${t.you}: `),
+      { class: 'q', dir: 'auto', lang: langOf(turn.text, turn.lang) },
+      h('span', { class: 'sr', dir: 'ltr', lang: uiLang }, `${t.you}: `),
       quote && h('div', { class: 'q-quote', dir: 'auto' }, quote),
       turn.text,
     );
     const again = textButton('', () => app.resend(turn), t.retry);
     const problem = h('p', { class: 'note' }, t.notSent, again);
-    el.append(problem);
+    // Beside the message, where it moves nothing when it comes and goes.
+    const sending = dots('beside');
+    sending.hidden = true;
+    el.append(problem, sending);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const rest = () => {
+      clearTimeout(timer);
+      timer = undefined;
+    };
     const update = () => {
       const { delivery } = turn;
-      // A message that is just being sent looks as if it had arrived: it nearly always does.
+      if (delivery !== 'sending') {
+        rest();
+        sending.hidden = true;
+      } else if (sending.hidden && !document.hidden)
+        timer ??= setTimeout(() => {
+          sending.hidden = false;
+          app.announce(t.sendingMessage);
+        }, SENDING_MS);
+      // A message that is just being sent looks at first as if it had arrived: it nearly always does.
       problem.hidden = !delivery || delivery === 'sending';
       again.hidden = delivery !== 'failed';
     };
     update();
-    return { el, update };
+    return { el, update, rest };
   };
 
   return {
@@ -275,6 +309,7 @@ export function createMessages(
       const present = new Set(items.map((turn) => turn.key));
       for (const [key, row] of rows) {
         if (present.has(key)) continue;
+        row.rest?.();
         row.el.remove();
         row.where?.remove();
         rows.delete(key);
@@ -322,6 +357,9 @@ export function createMessages(
       following = app.chat.busy || person;
       setScroll(person ? goal() : (saved ?? goal()));
       updateJump();
+    },
+    rest() {
+      for (const row of rows.values()) row.rest?.();
     },
   };
 }

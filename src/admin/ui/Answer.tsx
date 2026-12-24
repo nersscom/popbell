@@ -3,6 +3,7 @@ import type { AdminSite, AnswerMode, ChatMessage, Source } from '../../shared/ap
 import { linkHosts } from '../../shared/hosts.ts';
 import { type MdNode, parseMarkdown, safeLink, type Tag } from '../../widget/markdown.ts';
 import { t } from '../i18n/index.ts';
+import { extension, type Show } from '../lib/extension.ts';
 import { formatDuration } from '../lib/format.ts';
 import { OutLink } from './basics.tsx';
 import { Icon } from './Icon.tsx';
@@ -92,6 +93,20 @@ export function AnswerText({
   return <div class="md">{nodes.map(toView)}</div>;
 }
 
+/** What somebody said: as it is, or as an add-on shows it. */
+export function MessageText({
+  site,
+  message,
+  show = (text) => text,
+}: {
+  site: AdminSite;
+  message: ChatMessage;
+  show?: Show;
+}) {
+  const { message: View } = extension.value;
+  return View ? <View site={site} message={message} show={show} /> : show(message.text);
+}
+
 /** An answer in one line of a list, without the marks for bold text, lists and links. */
 export function plainAnswer(text: string): string {
   const words = (node: MdNode): string =>
@@ -177,7 +192,13 @@ export function Passages({ sources }: { sources: Source[] }) {
 }
 
 /** How the answer was made: useful to the owner, invisible to visitors. */
-export function AnswerMeta({ message, children }: { message: ChatMessage; children?: ComponentChildren }) {
+export function AnswerMeta({
+  message,
+  children,
+}: {
+  message: ChatMessage & { ratingReason?: string };
+  children?: ComponentChildren;
+}) {
   const c = t.value.conversations;
   const status = message.status === 'stopped' ? c.stopped : message.status === 'error' ? c.failed : null;
   const missing = message.answered === false;
@@ -200,6 +221,7 @@ export function AnswerMeta({ message, children }: { message: ChatMessage; childr
         <span class="rating rating-down">
           <Icon name="thumbDown" size={14} />
           {c.unhelpful}
+          {message.ratingReason && <q>{message.ratingReason}</q>}
         </span>
       )}
       {children}

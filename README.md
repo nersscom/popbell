@@ -10,7 +10,7 @@ It is open source and runs on your own server, as one Node process with one SQLi
 
 ![The guide of the demo shop, in the corner the small window that answers a visitor. The sentence behind the answer is marked in yellow on the page.](website/images/en/clip.webp)
 
-You can try it without installing anything. Ask questions as a visitor of the [demo shop](https://popbell.nerss.dev/demo/), or see the owner's side in the [trial console](https://popbell.nerss.dev/try/?lang=en) with the name `guest` and the password `popbell-guest`.
+You can try it without installing anything. Ask questions as a visitor of the [demo shop](https://popbell.dev/demo/), or see the owner's side in the [trial console](https://popbell.dev/try/?lang=en) with the name `guest` and the password `popbell-guest`.
 
 ## Run it on your own computer, without a model key
 
@@ -55,12 +55,14 @@ When someone asks about prices, custom orders, stock or a trial, a field for an 
 
 ![A visitor asks what a machine costs. Below the answer there is a field for contact details.](website/images/en/lead.webp)
 
+Somebody has to look after all this every week. You can do it in the console, or make an API key and let an AI agent of your own do it: prepare material for Prep, add missing answers, or report how many questions and leads there were. You choose what the key may do, from which addresses it works and when it ends. The [guide for AI agents](docs/AGENT.md) tells the agent how, and your server also has it at `/agent.md`.
+
 The [user guide](docs/GUIDE.md) describes each part with its options and limits.
 
 ## Cost, data, and what it can't do
 
 - **The software is free.** It's under the MIT license, including for commercial use, with no fee per visitor or team member. You pay the provider of the AI model directly. You can set a limit per day in the console, and once it's used up, Popbell answers from the FAQ and by quoting your pages.
-- **The data stays on your server.** If you connect an AI model, each question goes to the provider you chose, together with matching passages of your content and the last few messages. If the visitor is on a page Popbell hasn't read, such as an order page, part of its text can go along; keep parts out of it with [`data-popbell-ignore`](docs/GUIDE.md#privacy-limits-and-protection). Email addresses, card numbers and the usual phone number formats are masked first, but names and postal addresses aren't. With a model on your own machine, no question goes to a provider.
+- **The data stays on your server.** If you connect an AI model, each question goes to the provider you chose, together with matching passages of your content and the last few messages. If the visitor is on a page Popbell hasn't read, such as an order page, part of its text can go along; keep parts out of it with [`data-popbell-ignore`](docs/GUIDE.md#privacy-limits-and-protection). Email addresses, card numbers and the usual phone number formats are masked first, but names and postal addresses aren't. With a model on your own machine, Popbell sends no question to a provider. An AI agent with an API key passes on what it reads to its own model.
 - **AI models make mistakes.** That's why answers come with their sources. You can also write the right answer as an FAQ, and Popbell uses yours from then on.
 - **It only answers questions.** It can't place or change an order, or track a parcel.
 - **It runs on a single server.** It isn't meant for websites with so many visitors that several machines have to share the work.
@@ -80,9 +82,10 @@ If you add a second model as a backup, it answers whenever the first one is down
 
 ## Documentation
 
-- [User guide](docs/GUIDE.md): Prep, leads, handing over to a person, roles, limits, the JavaScript API, environment variables
+- [User guide](docs/GUIDE.md): Prep, leads, handing over to a person, roles, API keys, limits, the JavaScript API, environment variables
 - [Deployment guide](docs/DEPLOY.md): reverse proxies, upgrades, backup and restore, troubleshooting
 - [Integration guide](docs/INTEGRATE.md): websites, the chat page, apps, WeChat mini programs, signed-in visitors
+- [Guide for AI agents](docs/AGENT.md): how an AI agent works in the console with an API key, and how it prepares good material
 - For developers: [architecture](docs/ARCHITECTURE.md), [HTTP API](docs/API.md), [writing and visual style](docs/STYLE.md), [contributing](CONTRIBUTING.md)
 
 If you find a security problem, please report it as described in [SECURITY.md](SECURITY.md) and don't open a public issue.
@@ -96,4 +99,4 @@ npm run build && npm run test:e2e   # needs Google Chrome
 node scripts/mock-llm.mjs --port 8790   # a fake model that costs nothing, see the top of the file
 ```
 
-Maintained by Nerss Digital Intelligence · [Website](https://popbell.nerss.dev) · [MIT license](LICENSE)
+Maintained by Nerss Digital Intelligence · [Website](https://popbell.dev) · [MIT license](LICENSE)

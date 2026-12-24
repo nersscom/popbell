@@ -123,3 +123,47 @@ it.each([
 ])('keeps the complete part of %s', (text, value) => {
   expect(readCutJson(text)).toEqual(value);
 });
+
+describe('making room for visitors', () => {
+  async function mostAtOnce(crowded: boolean): Promise<number> {
+    const { sites, guard } = testServices();
+    const site = sites.create({ name: 'A', baseUrl: 'https://a.example' });
+    let running = 0;
+    let most = 0;
+    const llm = fakeLlm({
+      crowded: () => crowded,
+      async *stream() {
+        most = Math.max(most, ++running);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        running--;
+        yield* answer('{"said":"hi"}');
+      },
+    });
+    const run = createAsk({ llm, guard, log: silent });
+    const context = { site, signal: new AbortController().signal, spent() {} };
+    await Promise.all([1, 2, 3].map(() => run(prompt(), context)));
+    return most;
+  }
+
+  it('makes one call at a time while visitors need the model', async () => {
+    expect(await mostAtOnce(true)).toBe(1);
+    expect(await mostAtOnce(false)).toBe(3);
+  });
+
+  it('makes one call at a time after a failed one', async () => {
+    let running = 0;
+    let most = 0;
+    let calls = 0;
+    const t = setup(async function* () {
+      if (++calls === 1) throw new LlmError('Overloaded', '', { status: 503, retryable: true });
+      most = Math.max(most, ++running);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      running--;
+      yield* answer('{"said":"hi"}');
+    });
+    await t.ask();
+    most = 0;
+    await Promise.all([t.ask(), t.ask(), t.ask()]);
+    expect(most).toBe(1);
+  });
+});

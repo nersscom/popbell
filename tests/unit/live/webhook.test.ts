@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createWebhook } from '../../../src/server/chat/webhook.ts';
 import type { Site } from '../../../src/server/contracts.ts';
+import { openDb } from '../../../src/server/db/index.ts';
 import type { SafeFetchOptions } from '../../../src/server/security/ssrf.ts';
+import { noteConsoleLanguage } from '../../../src/server/team-language.ts';
 import { DEFAULT_SETTINGS } from '../../../src/shared/api.ts';
 
 const calls: { url: string; options: SafeFetchOptions }[] = [];
@@ -51,10 +53,11 @@ function setup(url: string, publicUrl = 'https://popbell.example.com') {
   const settings = structuredClone(DEFAULT_SETTINGS);
   settings.behavior.webhookUrl = url;
   const site = { id: 'site_1', name: '示例商店', settings } as Site;
-  const webhook = createWebhook({ config: { publicUrl, allowPrivateNetwork: false } as never, log });
+  const db = openDb(':memory:');
+  const webhook = createWebhook({ config: { publicUrl, allowPrivateNetwork: false } as never, log, db });
   // biome-ignore lint/suspicious/noExplicitAny: bodies differ by tool
   const bodies = () => calls.map(({ options }) => JSON.parse(options.body as string) as any);
-  return { webhook, site, warnings, bodies };
+  return { webhook, site, warnings, bodies, db };
 }
 
 const WAITING = [
@@ -133,6 +136,21 @@ describe('the webhook', () => {
         site: { id: 'site_1', name: '示例商店' },
         contact: CONTACT,
       },
+    ]);
+  });
+
+  it('speaks the language of the team and not that of the visitor', () => {
+    const { webhook, site, bodies, db } = setup(URLS.other);
+    db.exec("INSERT INTO users (id, login, role, created_at) VALUES ('usr_1', 'boss', 'owner', 1)");
+    noteConsoleLanguage(db, { id: 'usr_1' }, 'zh');
+    webhook.humanWaiting(site, { ...VISITOR, question: 'Do you ship to Oslo?', lang: 'en' });
+    webhook.contactCreated(site, CONTACT, 'en');
+    noteConsoleLanguage(db, { id: 'usr_1' }, 'en');
+    webhook.humanWaiting(site, VISITOR);
+    expect(bodies().map(({ text }) => text.split('\n')[0])).toEqual([
+      '示例商店：有访客在等人工客服',
+      '示例商店：“wang@example.cn”',
+      '示例商店: A visitor is waiting for a person',
     ]);
   });
 

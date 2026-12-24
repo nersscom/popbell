@@ -34,6 +34,8 @@ import { DEFAULT_SETTINGS } from '../../../src/shared/api.ts';
 import { PAGES, replyTo, SITE_NAME } from './content.ts';
 import { renderHost } from './hosts.ts';
 
+const ours = (tag: string): Lang => (tag.startsWith('zh') ? 'zh' : 'en');
+
 const POW_BITS = 14;
 
 /** Union of all /v1 request bodies, as far as the fake server and the tests look at them. */
@@ -60,7 +62,9 @@ export interface Staff {
   ahead: number;
   advance(ahead: number): void;
   join(name: string): void;
-  say(text: string): void;
+  say(text: string): ChatMessage;
+  /** The translation of a message that is there already. */
+  translate(message: ChatMessage, translation: { lang: string; text: string }): void;
   type(): void;
   leave(): void;
   /** Nobody took the conversation in time. */
@@ -85,14 +89,25 @@ export interface Harness {
   calls: { path: string; body: RequestBody }[];
   /** Milliseconds between two pieces of an answer. */
   pace: number;
+  /**
+   * What an answer waits for: before the server says anything, before the sources, before the first word and in the
+   * middle of the text. `say` holds back messages to staff.
+   */
+  hold: Partial<Record<'ask' | 'sources' | 'text' | 'middle' | 'say', Promise<void>>>;
   appearance: Partial<SiteSettings['appearance']>;
   handoff: Partial<SiteSettings['behavior']['handoff']>;
   /** Messages to staff need a solved challenge, as they do when they come at an automated pace. */
   wary: boolean;
   down: boolean;
+  /** Words and languages that an add-on brings, for a tag. */
+  words: (tag: string) => Pick<BootResponse, 'words' | 'languages'>;
+  /** What the next answers have in place of their own. */
+  reply: Partial<ChatMessage>;
   /** Origin of the cited pages. Empty for the website itself. */
   elsewhere: string;
   staff: Staff;
+  /** Breaks the connections of answers in the making. */
+  cut(): void;
   /** Deletes all conversations, as staff can do in the console. */
   forget(): void;
   close(): Promise<void>;
@@ -118,6 +133,7 @@ export async function startHarness(): Promise<Harness> {
   const sessions = new Map<string, Conversation>();
   const answers = new Map<string, Answer>();
   const byClientId = new Map<string, string>();
+  const streams = new Set<ServerResponse>();
   let limitedUntil = 0;
 
   const harness: Harness = {
@@ -125,10 +141,13 @@ export async function startHarness(): Promise<Harness> {
     site: '',
     calls: [],
     pace: 24,
+    hold: {},
     appearance: {},
     handoff: {},
     wary: false,
     down: false,
+    words: () => ({}),
+    reply: {},
     elsewhere: '',
     staff: {
       online: false,
@@ -145,7 +164,13 @@ export async function startHarness(): Promise<Harness> {
       say(text) {
         const { human } = newest();
         const author = human?.stage === 'active' ? human.agent : 'Staff';
-        write(newest(), { role: 'assistant', text, mode: 'human', author });
+        return write(newest(), { role: 'assistant', text, mode: 'human', author });
+      },
+      translate(message, { lang, text }) {
+        // As the real server does it: what the visitor reads comes first.
+        message.translation = { lang: message.lang ?? 'zh', text: message.text, state: 'ok' };
+        Object.assign(message, { lang, text });
+        tell(newest(), { type: 'message', message });
       },
       type: () => tell(newest(), { type: 'typing' }),
       leave: () => finish(newest(), 'human.left'),
@@ -154,6 +179,9 @@ export async function startHarness(): Promise<Harness> {
       cut() {
         for (const { live } of sessions.values()) for (const res of live) res.destroy();
       },
+    },
+    cut() {
+      for (const res of streams) res.destroy();
     },
     forget() {
       harness.staff.cut();
@@ -213,9 +241,11 @@ export async function startHarness(): Promise<Harness> {
     const emit = (event: StreamEvent) => {
       for (const fn of answer.listeners) fn(structuredClone(event));
     };
-    const reply = replyTo(question, lang, base);
+    const reply = { ...replyTo(question, lang, base), ...harness.reply };
+    const { hold } = harness;
     emit({ type: 'status', stage: 'searching' });
     await wait(harness.pace * 10);
+    await hold.sources;
     if (/upstream/.test(question)) {
       message.status = 'error';
       emit({ type: 'error', code: 'upstream_error', message: 'provider failed' });
@@ -225,6 +255,7 @@ export async function startHarness(): Promise<Harness> {
     emit({ type: 'sources', sources: reply.sources });
     emit({ type: 'status', stage: 'writing' });
     await wait(harness.pace * 14);
+    await hold.text;
     // Uneven pieces, as providers send them.
     for (let i = 0; i < reply.text.length && !answer.stopped; ) {
       const size = 1 + ((i * 7) % (lang === 'zh' ? 5 : 11));
@@ -232,6 +263,7 @@ export async function startHarness(): Promise<Harness> {
       message.text += text;
       emit({ type: 'delta', text });
       i += size;
+      if (i > reply.text.length / 2) await hold.middle;
       await wait(harness.pace * (i % 5 === 0 ? 3 : 1));
     }
     message.status = answer.stopped ? 'stopped' : 'done';
@@ -241,6 +273,7 @@ export async function startHarness(): Promise<Harness> {
     if (/price|多少钱|\d{11}/.test(question)) message.offerContact = true;
     message.followups = reply.followups ?? [];
     message.rating = null;
+    Object.assign(message, harness.reply);
     const contact = question.match(/\d{11}/)?.[0];
     emit({ type: 'done', message, ...(contact && { contact }) });
   };
@@ -260,7 +293,11 @@ export async function startHarness(): Promise<Harness> {
       return;
     }
     answer.listeners.add(send);
-    res.on('close', () => answer.listeners.delete(send));
+    streams.add(res);
+    res.on('close', () => {
+      answer.listeners.delete(send);
+      streams.delete(res);
+    });
   };
 
   const handle = (path: string, body: RequestBody, res: ServerResponse) => {
@@ -283,7 +320,7 @@ export async function startHarness(): Promise<Harness> {
       const response: BootResponse = {
         config: {
           siteId: 'demo',
-          siteName: SITE_NAME[lang],
+          siteName: SITE_NAME[ours(lang)],
           appearance: { ...DEFAULT_SETTINGS.appearance, ...harness.appearance },
           selectionAsk: true,
           proactive: true,
@@ -294,7 +331,8 @@ export async function startHarness(): Promise<Harness> {
           linkHosts: [new URL(harness.site).host],
           staffOnline: harness.staff.online,
         },
-        suggestions: suggestionsFor(page, lang),
+        suggestions: suggestionsFor(page, ours(lang)),
+        ...harness.words(lang),
       };
       if (known) {
         const { messages, human } = known;
@@ -305,7 +343,7 @@ export async function startHarness(): Promise<Harness> {
     }
     if (path === 'suggest') {
       return json({
-        suggestions: suggestionsFor(body.page, body.lang),
+        suggestions: suggestionsFor(body.page, ours(body.lang)),
         hidden: body.page.url.includes('/checkout'),
         staffOnline: harness.staff.online,
       });
@@ -394,7 +432,12 @@ export async function startHarness(): Promise<Harness> {
         /drop/.test(ask.text) ? 8 : 0,
       );
       const { origin, pathname } = new URL(ask.page.url);
-      void generate(answer, ask.text, ask.lang, `${harness.elsewhere || origin}/${pathname.split('/')[1]}`);
+      void generate(
+        answer,
+        ask.text,
+        ours(ask.lang),
+        `${harness.elsewhere || origin}/${pathname.split('/')[1]}`,
+      );
       return;
     }
     const answer = answers.get(body.messageId);
@@ -423,11 +466,13 @@ export async function startHarness(): Promise<Harness> {
     req.on('data', (chunk) => {
       raw += chunk;
     });
-    req.on('end', () => {
+    req.on('end', async () => {
       if (req.method !== 'POST' || !path.startsWith('/v1/')) return void res.writeHead(404).end();
+      const name = path.slice(4);
       const body = JSON.parse(raw);
-      harness.calls.push({ path: path.slice(4), body });
-      handle(path.slice(4), body, res);
+      harness.calls.push({ path: name, body });
+      if (name === 'ask' || name === 'say') await harness.hold[name];
+      handle(name, body, res);
     });
   });
   harness.api = await listen(apiServer);

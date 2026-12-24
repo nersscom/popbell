@@ -3,6 +3,7 @@ import type { AdminFaq, AdminSite } from '../../shared/api.ts';
 import { describeError, t } from '../i18n/index.ts';
 import { api } from '../lib/api.ts';
 import { csvText } from '../lib/csv.ts';
+import { extension } from '../lib/extension.ts';
 import { formatNumber } from '../lib/format.ts';
 import { useAction, useDirty, useForm, useLoad } from '../lib/hooks.ts';
 import { confirmDiscard } from '../lib/leave.ts';
@@ -84,6 +85,7 @@ export function Faqs({ site, rest }: { site: AdminSite; rest: string[] }) {
     }
   };
 
+  const { faq: Below, faqs: Above } = extension.value;
   const actions = (
     <>
       <Button icon="upload" onClick={() => setImporting(true)}>
@@ -109,6 +111,7 @@ export function Faqs({ site, rest }: { site: AdminSite; rest: string[] }) {
           </div>
         </div>
       )}
+      {Above && items.length > 0 && <Above site={site} faqs={items} />}
       {adding && (
         <div class="faq is-open">
           <FaqForm
@@ -156,6 +159,7 @@ export function Faqs({ site, rest }: { site: AdminSite; rest: string[] }) {
                     toggle(faq.id, false);
                   }}
                 />
+                {Below && <Below site={site} faq={faq} />}
               </li>
             ) : (
               <li key={faq.id} class={faq.enabled ? 'faq' : 'faq is-off'}>

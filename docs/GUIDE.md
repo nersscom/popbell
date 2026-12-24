@@ -51,6 +51,8 @@ Visitors choose how the assistant is shown: as a small window in the corner, as 
 
 ![The sidebar next to the page](../website/images/en/sidebar.webp)
 
+While the assistant is working on an answer, the window says what is going on, and says so when it takes longer than usual.
+
 Answers carry numbered sources. Clicking one opens the page and highlights the sentences the answer rests on, or the one row of a table. When there is no basis for an answer, the assistant says so instead of making one up. A line below the question field says that answers are written by AI, and can name the model as well. Next to it, the name Popbell links to the website of this project; you can switch it off under “Appearance”. The interface is available in Chinese and English, works on phones and has a dark mode.
 
 ## Leads: asking people who ask about prices for contact details
@@ -95,20 +97,45 @@ You do not have to open the console to know how it is going. Every Monday the gr
 
 You invite people with a link and they choose their own password. Sign-ins, changes, deletions and exports are recorded for 180 days. Conversations, leads, messages and the FAQ can be exported as CSV that opens in Excel, or as JSON, and the whole server can be backed up with one download. One server can look after several websites.
 
+## API keys: letting an AI agent work in the console
+
+An API key lets a program use the console in place of a person, for example an AI agent that prepares material for Prep, answers open questions or reports the numbers every week. The agent isn't part of Popbell: you bring your own, and any that can send HTTP requests will do. These keys have nothing to do with the key of your AI provider, which belongs under “AI model”.
+
+Owners make them on the “API keys” page:
+
+| Field | What to enter |
+|---|---|
+| Name | What the key is for. The activity list shows this name |
+| Role | Owner, editor or agent, as in the table above. The key never allows more than the account that made it. No role only reads: “Agent” can also reply to visitors and delete leads |
+| Allowed IP addresses | Up to 20 IPv4 or IPv6 addresses or networks, such as `203.0.113.0/24`. Empty: from anywhere. Behind a proxy, [`POPBELL_TRUST_PROXY`](#environment-variables) has to be right |
+| Valid for | 30, 90 or 365 days, or no end. 90 days is preset |
+| Your password | To confirm that it is you |
+
+The key is then shown once, together with instructions to hand to the agent. The server keeps only a hash and the last four characters, so a lost key can't be looked up; make a new one. You can change the name and the addresses later. For another role or another end, make a new key. There can be up to 50.
+
+The instructions point the agent to `/agent.md` on your server, the [guide for AI agents](AGENT.md). It describes every request and how to prepare good material.
+
+A key can't make or change keys, change passwords or your name, or touch owner accounts. That takes somebody who is signed in. Each key can send 600 requests a minute.
+
+“Activity” on the Team page lists the settings that were changed with a key, the content that was added, changed or deleted, and exports, with the name of the key. It also shows when somebody tried a key from an address that isn't allowed. It says which entry was changed, not what its text was before. Reading isn't recorded. When you revoke a key, the next request with it is refused. The same happens at its end, and when the account that made it is disabled or removed.
+
+What the agent reads goes to the provider of its model, including visitors' contact details if it reads leads. Its tokens are paid to that provider and don't count toward the limits in Popbell. The website has [a guide with tasks to copy](https://popbell.dev/guides/let-an-ai-agent-run-it.html).
+
 ## Why answers come quickly
 
 - A question that is almost the same as an FAQ entry, or was asked a moment ago, is answered without waiting for a model.
 - Search runs on your machine with SQLite full-text search. An embedding model can be added to find what is worded differently. There is no external database.
 - Answers appear as they are written. The calculation that keeps bots away starts in the background as soon as a visitor is about to ask.
-- The widget is one script without a framework, 45 KB compressed. It loads asynchronously, so the page appears without waiting for it.
+- The widget is one script without a framework, 47 KB compressed. It loads asynchronously, so the page appears without waiting for it.
 
 ## Privacy, limits and protection
 
-Conversations, leads, messages and the knowledge base are in your SQLite file. Three things leave your server, and only if you set them up:
+Conversations, leads, messages and the knowledge base are in your SQLite file. Four things leave your server, and only if you set them up:
 
 - **An AI model** receives each question with the passages that match it, the last few messages, what your website passes on with `setContext`, and the text the visitor has selected. If the visitor is on a page that isn't in the knowledge base and nothing better is found, up to 2,600 characters of what the browser shows there go along as well. On account and order pages that can include names and addresses. Mark such parts with `data-popbell-ignore`, or leave the assistant out of those pages under “Appearance”. With a model on your own machine, for example with Ollama, none of this goes to a provider.
 - **An embedding model**, if you use one, receives the questions and all of your content.
 - **The notification address** receives leads, messages and the page they came from.
+- **An AI agent with an [API key](#api-keys-letting-an-ai-agent-work-in-the-console)** can read what its role allows, with every role also conversations, leads and messages. What it reads goes to the provider of its model.
 
 Before a question is stored or sent, email addresses, card numbers, Chinese ID numbers and phone numbers in the usual Chinese, North American and international (+…) formats are masked. Other formats, names and postal addresses aren't. Staff see everything while they talk to a visitor, and it is masked when that conversation ends. Leads and messages are kept as they were written, so that you can reply.
 

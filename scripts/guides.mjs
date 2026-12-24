@@ -5,12 +5,12 @@
  * A guide begins with lines between two "---": title, description, group (one of GROUPS), order (within the group),
  * updated (YYYY-MM-DD), and `heading` if the page should be headed by something other than its title.
  */
-import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { escapeHtml, frontMatter, inline, render } from './markdown.mjs';
 import { sizeOf } from './webp.mjs';
 
-const HOME = 'https://popbell.nerss.dev';
+const HOME = 'https://popbell.dev';
 
 const TEXTS = {
   en: {
@@ -54,7 +54,7 @@ const TEXTS = {
       start: '安装',
       connect: '网站和 App 接入',
       knowledge: '知识库',
-      daily: '线索和日常接待',
+      daily: '线索和日常工作',
       safety: '数据、费用和防滥用',
     },
   },
@@ -186,7 +186,7 @@ function onward(website, texts, template) {
 </aside>`;
 }
 
-/** Writes the pages to `out`/guides and adds them to the sitemap there. */
+/** Writes the pages to `out`/guides and adds them to the sitemap and to llms.txt there. */
 export function buildGuides(website, out) {
   const guides = readGuides(join(website, 'guides'));
   if (!guides.length) return;
@@ -299,4 +299,13 @@ ${end}
   const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
   const entries = addresses.map((address) => `<url><loc>${address}</loc></url>\n`).join('');
   writeFileSync(join(out, 'sitemap.xml'), sitemap.replace('</urlset>', `${entries}</urlset>`));
+
+  // For AI agents that look for a summary of the website, see https://llmstxt.org.
+  const lists = Object.entries(TEXTS).map(([lang, texts]) => {
+    const lines = guides
+      .filter((guide) => guide.lang === lang)
+      .map((it) => `- [${it.title}](${addressOf(fileOf(it.slug, lang))}): ${it.description}\n`);
+    return `\n## ${texts.heading}\n\n${lines.join('')}`;
+  });
+  appendFileSync(join(out, 'llms.txt'), lists.join(''));
 }

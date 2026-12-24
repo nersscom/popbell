@@ -1,6 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
+import { matchPath } from '../../shared/glob.ts';
 import type { Config, Site, SiteStore } from '../contracts.ts';
 import type { safeFetch } from '../security/ssrf.ts';
 import { pause, workApart } from './apart.ts';
@@ -176,8 +177,27 @@ export function createFetcher(deps: {
     if (slot > now) await sleep(slot - now, undefined, { signal });
   }
 
+  /** Whether the owner's choice of pages, `behavior.reading`, takes in this address. */
+  function isChosen(site: Site, address: string): boolean {
+    const { include, exclude, urls } = site.settings.behavior.reading;
+    if (include.length + exclude.length + urls.length === 0) return true;
+    const url = parseWebUrl(address);
+    if (!url) return false;
+    // The choice is about the website itself. An accepted source on another host is read whole.
+    if (!originsOf(url).some((origin) => sites.isOriginAllowed(site, origin))) return true;
+    if (urls.length > 0) {
+      const key = normalizeUrl(url.href);
+      return urls.some((chosen) => normalizeUrl(chosen) === key);
+    }
+    // A path without a wildcard stands for that page and everything below it.
+    const isAt = (pattern: string) =>
+      matchPath(pattern.includes('*') ? pattern : `${pattern.replace(/\/+$/, '')}/**`, url.pathname);
+    return (include.length === 0 || include.some(isAt)) && !exclude.some(isAt);
+  }
+
   return {
     isReadable,
+    isChosen,
 
     /** Null for addresses outside the site and for files that are not pages. */
     pageUrl(site: Site, input: string): URL | null {

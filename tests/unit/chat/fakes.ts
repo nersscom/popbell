@@ -13,6 +13,7 @@ import type {
   Site,
 } from '../../../src/server/contracts.ts';
 import { openDb } from '../../../src/server/db/index.ts';
+import type { Extension } from '../../../src/server/extension/index.ts';
 import { tokenize } from '../../../src/server/knowledge/tokenize.ts';
 import { normalizeUrl } from '../../../src/server/knowledge/url.ts';
 import {
@@ -148,6 +149,7 @@ export function createWorld() {
     budget: Number.POSITIVE_INFINITY,
     reserved: 0,
     staffOnline: false,
+    extension: null as Extension | null,
     chat: {} as Chat,
     newSession(id: string) {
       db.prepare(
@@ -207,6 +209,7 @@ export function createWorld() {
     } as never,
     sites: {} as never,
     live: { online: () => world.staffOnline },
+    addOn: () => world.extension,
     retryMs: 10,
   });
   world.newSession('ses_1');

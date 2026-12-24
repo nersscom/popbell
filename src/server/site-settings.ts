@@ -134,6 +134,7 @@ const FIELDS: Fields<SiteSettings> = {
     weekly: flag,
     autoPrep: flag,
     sources: list(20, webOrigin),
+    reading: { include: list(50, pathGlob), exclude: list(50, pathGlob), urls: list(200, httpUrl) },
   },
   limits: {
     maxQuestionChars: integer(20, 4000),

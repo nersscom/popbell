@@ -10,9 +10,10 @@ import { describeError, pageName, t } from '../i18n/index.ts';
 import { askPermission, chime, notify, withdraw } from './alerts.ts';
 import { api, RequestError } from './api.ts';
 import { API } from './base.ts';
+import { inBrief } from './extension.ts';
 import { navigate, route, sitePath } from './router.ts';
-import { callout, currentSite, me, refreshSites, sites, toast, toasts } from './store.ts';
-import { forgetTalks, receive, showTyping } from './talk.ts';
+import { callout, currentSite, lang, me, refreshSites, sites, toast, toasts } from './store.ts';
+import { amend, forgetTalks, receive, showTyping } from './talk.ts';
 
 /** What the server said last. Null until it has said something. */
 export const live = signal<AdminLive | null>(null);
@@ -75,6 +76,8 @@ export function withMessage(state: AdminLive, id: string, message: ChatMessage):
       return {
         ...c,
         lastText: message.text,
+        // The one of the text before. That of this one comes with the next list.
+        translation: undefined,
         lastAt: message.createdAt,
         unanswered: visitor ? c.unanswered + 1 : message.mode === 'human' ? 0 : c.unanswered,
         pageUrl: (visitor && message.pageUrl) || c.pageUrl,
@@ -96,7 +99,7 @@ function show(next: AdminLive): void {
   if (!next.available) return;
   const fresh = newlyWaiting(before, next);
   if (fresh.length) chime('waiting');
-  for (const c of fresh) announce(c, 'waiting', c.lastText);
+  for (const c of fresh) announce(c, 'waiting', inBrief(c.lastText, c.translation));
 }
 
 function hear(id: string, message: ChatMessage): void {
@@ -107,7 +110,7 @@ function hear(id: string, message: ChatMessage): void {
   if (message.role !== 'user' || !c || !isMine(c)) return;
   if (viewing.value === id && document.hasFocus()) return;
   chime('message');
-  announce(c, 'message', message.text);
+  announce(c, 'message', inBrief(message.text, message.translation));
 }
 
 /** A browser notification for a person who is elsewhere, a line at the bottom for one on another page. */
@@ -161,7 +164,7 @@ export function openStream(on: {
   const connect = () => {
     clearTimeout(timer);
     source?.close();
-    source = new EventSource(`${API}live/stream`);
+    source = new EventSource(`${API}live/stream?lang=${lang.value}`);
     source.onmessage = ({ data }) => {
       failures = 0;
       on.state('open');
@@ -197,9 +200,11 @@ export function openStream(on: {
   addEventListener('online', connect);
   addEventListener('offline', offline);
   document.addEventListener('visibilitychange', look);
-  connect();
+  // Now, and again in another language: the server writes to people in the one they read here.
+  const stopLang = effect(connect);
   return () => {
     closed = true;
+    stopLang();
     clearTimeout(timer);
     clearInterval(clock);
     source.close();
@@ -222,10 +227,12 @@ function lookOnce(): () => void {
 }
 
 function follow(): () => void {
+  let reads = lang.peek();
   return openStream({
     event: (event) => {
       if (event.type === 'live') show(event.live);
       else if (event.type === 'message') hear(event.conversationId, event.message);
+      else if (event.type === 'changed') amend(event.conversationId, event.message);
       else if (event.type === 'typing') showTyping(event.conversationId);
       else {
         updateInbox();
@@ -233,7 +240,9 @@ function follow(): () => void {
       }
     },
     state: (state) => {
-      if (state === 'open' && link.value === 'lost') {
+      // What was said while the page connected again in another language is missing as well.
+      if (state === 'open' && (link.value === 'lost' || reads !== lang.value)) {
+        reads = lang.value;
         resumed.value += 1;
         updateInbox();
       }

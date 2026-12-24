@@ -15,6 +15,8 @@ for (let n = 2, i = 0; i < 64; n++) {
 
 const W = new Int32Array(64);
 
+const turn = (x: number, by: number) => (x >>> by) | (x << (32 - by));
+
 /** Mixes the 64-byte block at `offset` into `state`. */
 export function compress(state: Int32Array, bytes: Uint8Array, offset: number): void {
   for (let i = 0; i < 16; i++) {
@@ -24,8 +26,8 @@ export function compress(state: Int32Array, bytes: Uint8Array, offset: number): 
   for (let i = 16; i < 64; i++) {
     const x = W[i - 15]!;
     const y = W[i - 2]!;
-    const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
-    const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+    const s0 = turn(x, 7) ^ turn(x, 18) ^ (x >>> 3);
+    const s1 = turn(y, 17) ^ turn(y, 19) ^ (y >>> 10);
     W[i] = (W[i - 16]! + s0 + W[i - 7]! + s1) | 0;
   }
   let a = state[0]!;
@@ -37,9 +39,9 @@ export function compress(state: Int32Array, bytes: Uint8Array, offset: number): 
   let g = state[6]!;
   let h = state[7]!;
   for (let i = 0; i < 64; i++) {
-    const s1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+    const s1 = turn(e, 6) ^ turn(e, 11) ^ turn(e, 25);
     const t1 = (h + s1 + ((e & f) ^ (~e & g)) + K[i]! + W[i]!) | 0;
-    const s0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+    const s0 = turn(a, 2) ^ turn(a, 13) ^ turn(a, 22);
     const t2 = (s0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
     h = g;
     g = f;
@@ -77,10 +79,9 @@ export function prefixHasher(prefix: Uint8Array): (suffix: string) => Int32Array
     let len = rest.length;
     for (let i = 0; i < suffix.length; i++) buf[len++] = suffix.charCodeAt(i);
     buf[len] = 0x80;
-    const end = len + 9 <= 64 ? 64 : len + 9 <= 128 ? 128 : 192;
+    const end = Math.ceil((len + 9) / 64) * 64;
+    // The length in bits. Two bytes have room for more than 8000 characters.
     const bits = (whole + len) * 8;
-    buf[end - 4] = bits >>> 24;
-    buf[end - 3] = bits >>> 16;
     buf[end - 2] = bits >>> 8;
     buf[end - 1] = bits;
     state.set(base);

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popbell 的细节：安装、费用、数据和限制</title>
 <meta name="description" content="Popbell 怎么回答、备课怎么建知识库、怎么安装接入、要花多少钱、数据传到哪里，以及它做不了什么。">
-<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/details.html">
-<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/details.zh.html">
-<link rel="canonical" href="https://popbell.nerss.dev/details.zh.html">
+<link rel="alternate" hreflang="en" href="https://popbell.dev/details.html">
+<link rel="alternate" hreflang="zh" href="https://popbell.dev/details.zh.html">
+<link rel="canonical" href="https://popbell.dev/details.zh.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Popbell 的细节：安装、费用、数据和限制">
 <meta property="og:description" content="Popbell 怎么回答、备课怎么建知识库、怎么安装接入、要花多少钱、数据传到哪里，以及它做不了什么。">
-<meta property="og:image" content="https://popbell.nerss.dev/images/zh/share.png">
-<meta property="og:url" content="https://popbell.nerss.dev/details.zh.html">
+<meta property="og:image" content="https://popbell.dev/images/zh/share.png">
+<meta property="og:url" content="https://popbell.dev/details.zh.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,7 +32,7 @@
 <h1>Popbell&nbsp;的细节：<wbr>安装、费用、<wbr>数据和限制</h1>
 <p><a href="zh.html">首页</a>只讲了大概。安装之前想弄清楚的，可以在这一页查。</p>
 </div>
-<nav class="page-nav" aria-label="本页目录"><a href="#answers">它怎么回答</a><a href="#prep">备课和知识库</a><a href="#leads">线索</a><a href="#live">接待</a><a href="#install">安装和接入</a><a href="#cost">费用</a><a href="#limits">数据、限制和语言</a><a href="#setup">代装</a></nav>
+<nav class="page-nav" aria-label="本页目录"><a href="#answers">它怎么回答</a><a href="#prep">备课和知识库</a><a href="#leads">线索</a><a href="#live">接待</a><a href="#agent">AI 智能体和密钥</a><a href="#install">安装和接入</a><a href="#cost">费用</a><a href="#limits">数据、限制和语言</a><a href="#setup">代装</a></nav>
 <div class="text">
 
 <section id="answers">
@@ -57,6 +57,21 @@
 <h2>访客想找人，<wbr>同事可以接过来聊</h2>
 <p>访客点“转人工”以后，后台里设成“接待中”的同事会听到提示音，点一下就能接过对话，前面聊过的都看得到。回复可以自己写，也可以让 Popbell 先按知识库拟一份，改好再发。没有人在线，或者超过 3 分钟没人接手，就请访客留言。</p>
 <p>同事答过的新问题，Popbell 会整理成问答给你看，你确认以后才收进知识库。</p>
+</section>
+
+<section id="agent">
+<h2>有了 API&nbsp;密钥，<wbr>AI&nbsp;智能体能做<wbr>后台里的大部分事</h2>
+<p>管理员在后台的“API 密钥”里开一个，交给 AI 智能体（Agent）。智能体不是 Popbell 自带的，用你自己的就行，只要它能发 HTTP 请求。每台 Popbell 服务器上都有一份写给它的说明，地址是 <code>/agent.zh.md</code>。拿着密钥，它可以上传资料、开始备课、写常见问答，看对话和线索，也能取到概览里的数据。任务怎么写，为什么资料备得好不好最要紧，见<a href="guides/let-an-ai-agent-run-it.zh.html">这篇指南</a>。</p>
+<dl class="costs">
+<div><dt>角色</dt><dd>和后台里的一样，分管理员、编辑和客服。客服能汇总数据，编辑还能备课、维护常见问答，管理员可以改设置、管团队。密钥的权限不会超过开它的账户。没有只能看、不能改的角色。</dd></div>
+<div><dt>IP 地址</dt><dd>最多填 20 个地址或网段，密钥只在这些地方能用。从别处来的请求会被拒绝，操作记录里看得到。不填就不限制。</dd></div>
+<div><dt>有效期</dt><dd>30 天、90 天、365 天或长期有效，默认 90 天。</dd></div>
+<div><dt>只显示一次</dt><dd>密钥只在新建时看得到，服务器上只存哈希值和最后四位。弄丢了就重新开一个。</dd></div>
+<div><dt>密钥做不了的</dt><dd>新建和修改 API 密钥，改密码，以及和管理员账户有关的一切。这些要人登录后台来做。</dd></div>
+<div><dt>操作记录</dt><dd>改过的设置、加了、改了和删了的内容、导出过什么，都带着密钥的名称，保留 180 天。记的是改了哪一条，不记原来的文字。只是看过的不记。</dd></div>
+<div><dt>撤销</dt><dd>撤销以后，用它发的请求都会被拒绝。开密钥的账户停用或删除了，也是一样。智能体已经改过的内容不会还原。</dd></div>
+</dl>
+<p>智能体读到的内容会发给它背后的大模型服务商，看对话和线索时，访客的联系方式也在里面。它用的 token 由你付给那一家，不算在 Popbell 每天的上限里。</p>
 </section>
 
 <section id="install">
@@ -88,11 +103,11 @@ cd popbell
 <h3 id="wrong">答错了怎么办？</h3>
 <p>大模型会有答错的时候，所以答案都附出处，输入框下面也写着“内容由 AI 生成，可能有误”。你在后台能看到每一段对话，发现答错了，就把正确的答案写成一条常见问答，以后同样的问题都按你写的回答。</p>
 <h3 id="data">访客的数据会传到哪里？</h3>
-<p>对话、线索和知识库都存在你自己的服务器上。接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商。如果访客正在看的页面 Popbell 没有读过（比如订单页），页面上的一部分文字也可能一起发过去；给那块区域加上 <code>data-popbell-ignore</code> 属性就不会读取和发送。手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。不想把提问发给外部服务商，可以接自己机器上的模型。</p>
+<p>对话、线索和知识库都存在你自己的服务器上。接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商。如果访客正在看的页面 Popbell 没有读过（比如订单页），页面上的一部分文字也可能一起发过去；给那块区域加上 <code>data-popbell-ignore</code> 属性就不会读取和发送。手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。不想把提问发给外部服务商，可以接自己机器上的模型。如果给 AI 智能体开了 <a href="#agent">API 密钥</a>，它读到的内容会发给它自己用的模型。</p>
 <h3 id="abuse">有人恶意刷怎么办？</h3>
 <p>用脚本来提问很难完全挡住，不过每段对话、每个 IP 和整个网站都有次数限制，大模型每天的用量也有上限。最坏的情况是当天的额度被刷完，当天不会再为回答花钱，但真正的访客在第二天（按 UTC 日期重置）之前也只能看到写好的问答和网页原文。</p>
 <h3 id="speed">会拖慢我的网站吗？</h3>
-<p>网页照常显示，不用等这段脚本，它压缩后有 45 KB。整页加载完会晚多少、自己怎么测，见<a href="guides/chat-widget-and-page-speed.zh.html">讲网页速度的指南</a>。</p>
+<p>网页照常显示，不用等这段脚本，它压缩后有 47 KB。整页加载完会晚多少、自己怎么测，见<a href="guides/chat-widget-and-page-speed.zh.html">讲网页速度的指南</a>。</p>
 <h3 id="fit">什么情况不适合用？</h3>
 <p>它只回答问题，不能替访客下单、改订单或者查物流。它目前只能在一台服务器上运行，访问量大到要几台机器分担的网站不适合。</p>
 <h3 id="languages">支持哪些语言？</h3>

@@ -11,7 +11,7 @@ import {
   setLabel,
   textButton,
 } from '../dom.ts';
-import { t } from '../i18n.ts';
+import { fill, t, uiLang } from '../i18n.ts';
 import { type App, isPhone } from '../state.ts';
 import { createComposer } from './composer.ts';
 import { createContact } from './contact.ts';
@@ -42,6 +42,8 @@ export interface Panel {
   draft(text: string): void;
   /** Keeps a question that was just asked, and its answer, in view. */
   follow(): void;
+  /** Puts the keyboard into the window. */
+  focus(): void;
   /** Puts scroll position back after the element was moved in the DOM. */
   restore(): void;
 }
@@ -71,23 +73,39 @@ export function createPanel(app: App, dock: Dock): Panel {
   const { host } = app;
   const closable = !host || host.closable;
   const title = app.config.appearance.title || app.config.siteName;
-  const pageName = h('span');
+  const pageName = h('span', { dir: 'auto' });
   const now = h('div', { class: 'now' }, icon('page'), t.onPage, pageName);
   /** On the chat page anybody can sign the visitor in with a link, so they have to see who they are. */
   const who = h('div', { class: 'who' });
-  const item = (name: IconName, label: string, action: () => void) => {
+  const item = (name: IconName, label: string, action: () => void, role = 'menuitem') => {
     const select = () => {
       openMenu(false);
       action();
     };
     const button = textButton('', select, icon(name), label);
-    button.setAttribute('role', 'menuitem');
+    button.setAttribute('role', role);
     return button;
   };
   const restart = item('plus', t.newChat, () => confirmRestart());
   const talk = item('person', t.talk, () => app.talk());
-  const menu = h('div', { class: 'menu', role: 'menu', hidden: true }, restart, talk);
-  if (app.config.handoff.enabled) menu.append(item('mail', t.leaveMessage, () => openContact()));
+  const items = h('div', {}, restart, talk);
+  if (app.config.handoff.enabled) items.append(item('mail', t.leaveMessage, () => openContact()));
+  const { languages } = app;
+  if (languages.length) items.append(item('globe', t.language, () => openMenu(true, true)));
+  /** Takes the place of the others in the same menu. */
+  const choices = h(
+    'div',
+    { role: 'group', 'aria-label': t.language },
+    ...languages.map(({ code, name }) => {
+      const button = item('check', name, () => app.choose(code), 'menuitemradio');
+      button.lang = code;
+      button.setAttribute('aria-checked', String(code === uiLang));
+      return button;
+    }),
+  );
+  const menu = h('div', { class: 'menu', role: 'menu', hidden: true }, items, choices);
+  /** Those that can be seen. */
+  const menuItems = () => Array.from(menu.querySelectorAll('button')).filter((x) => x.offsetWidth > 0);
   const more = iconButton('more', t.menu, () => openMenu(!!menu.hidden));
   more.setAttribute('aria-haspopup', 'menu');
   more.setAttribute('aria-expanded', 'false');
@@ -131,14 +149,16 @@ export function createPanel(app: App, dock: Dock): Panel {
     else if (focus) focusPanel();
   };
 
-  function openMenu(isOpen: boolean): void {
+  function openMenu(isOpen: boolean, choose = false): void {
     menu.hidden = !isOpen;
+    items.hidden = choose;
+    choices.hidden = !choose;
     more.setAttribute('aria-expanded', String(isOpen));
     if (!isOpen) return;
     restart.hidden = app.chat.turns.length === 0;
     talk.hidden = !app.canTalk;
     fade(menu, 'translateY(-4px)', 150);
-    menu.querySelector<HTMLElement>('button:not([hidden])')?.focus();
+    (menuItems().find((x) => x.matches('[aria-checked=true]')) ?? menuItems()[0])?.focus();
   }
 
   function openContact(intro = t.contactIntro): void {
@@ -291,9 +311,9 @@ export function createPanel(app: App, dock: Dock): Panel {
       stepBack();
     } else if (!menu.hidden && /^Arrow(Up|Down)$/.test(event.key)) {
       event.preventDefault();
-      const items = Array.from(menu.querySelectorAll<HTMLElement>('button:not([hidden])'));
-      const at = items.findIndex((x) => x.matches(':focus'));
-      items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+      const all = menuItems();
+      const at = all.findIndex((x) => x.matches(':focus'));
+      all[(at + (event.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
     } else if (event.key === 'Tab' && !host && isPhone()) trapFocus(event);
   });
 
@@ -343,6 +363,10 @@ export function createPanel(app: App, dock: Dock): Panel {
     if (isUp) el.querySelector(':focus')?.scrollIntoView({ block: 'nearest' });
   };
   listen(window.visualViewport, 'resize scroll', keyboard);
+  listen(document, 'visibilitychange', () => {
+    if (document.hidden) messages.rest();
+    else if (!el.hidden) messages.update();
+  });
 
   return {
     el,
@@ -357,8 +381,8 @@ export function createPanel(app: App, dock: Dock): Panel {
       }
       now.hidden = !app.page.label;
       who.hidden = app.user === null;
-      who.textContent = app.user ? t.signedInAs(app.user) : t.signedIn;
-      more.hidden = !app.config.handoff.enabled && app.chat.turns.length === 0;
+      who.textContent = app.user ? fill(t.signedInAs, app.user) : t.signedIn;
+      more.hidden = !app.config.handoff.enabled && !languages.length && app.chat.turns.length === 0;
       strip.update();
       if (!el.hidden) messages.update();
       composer.update();
@@ -388,6 +412,7 @@ export function createPanel(app: App, dock: Dock): Panel {
       el.classList.remove('sized');
       const end = () => {
         el.hidden = true;
+        messages.rest();
       };
       closing = fade(el, current === 'side' ? away() : OPEN_FROM, 130, true);
       if (closing) closing.onfinish = end;
@@ -420,6 +445,7 @@ export function createPanel(app: App, dock: Dock): Panel {
       if (over) setOver(null, false);
       composer.write(text);
     },
+    focus: focusPanel,
     restore: messages.restoreScroll,
   };
 }

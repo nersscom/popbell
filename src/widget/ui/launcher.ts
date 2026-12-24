@@ -2,6 +2,7 @@ import type { ChatMessage } from '../../shared/api.ts';
 import { fade, h, icon, iconButton, mark, textButton } from '../dom.ts';
 import { noticeText, t } from '../i18n.ts';
 import type { App } from '../state.ts';
+import { shownText } from '../translation.ts';
 
 const TIP_DELAY_MS = 2500;
 
@@ -87,14 +88,18 @@ export function createLauncher(app: App): Launcher {
     notify(message) {
       button.classList.add('new');
       button.setAttribute('aria-label', `${label} (${t.unread})`);
-      if (!message || message.id === shown) return;
+      if (!message) return;
+      const said = message.mode === 'human';
+      const text = said ? shownText(message) : noticeText(message);
+      // The same message again, unless its translation has come.
+      const key = message.id + text;
+      if (key === shown) return;
       propose(undefined);
-      shown = message.id;
+      shown = key;
       const dismiss = () => {
         app.ui.seen = message.id;
       };
-      const said = message.mode === 'human';
-      const line = h('p', { class: 'line' }, said ? message.text : noticeText(message));
+      const line = h('p', { class: 'line', dir: 'auto' }, text);
       showTip(() => app.open(), (said && message.author) || t.unread, line, dismiss);
     },
     hide() {

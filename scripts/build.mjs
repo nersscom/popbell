@@ -75,6 +75,22 @@ export const targets = {
   },
 };
 
+/**
+ * The add-on, where its sources are: a server bundle of its own and a script for the console, both in dist/enterprise. It says itself
+ * how it is built, and gets the version from here, because the server loads it only when the two versions are the same.
+ */
+export async function addOnTargets() {
+  const sources = 'src/enterprise';
+  if (!existsSync(`${sources}/build.mjs`)) return {};
+  const { serverTarget, consoleTarget } = await import(
+    new URL(`../${sources}/build.mjs`, import.meta.url).href
+  );
+  return {
+    ...(existsSync(`${sources}/server/index.ts`) && { addOnServer: serverTarget(define) }),
+    ...(existsSync(`${sources}/admin/index.tsx`) && { addOnConsole: consoleTarget(define) }),
+  };
+}
+
 export function copyStatic() {
   mkdirSync('dist/public/admin', { recursive: true });
   if (existsSync('src/admin/index.html')) cpSync('src/admin/index.html', 'dist/public/admin/index.html');
@@ -87,6 +103,18 @@ export function copyStatic() {
   }
   packMiniProgram();
   copyAppSamples();
+  copyAgentGuide();
+}
+
+/** Served as /agent.md and /agent.zh.md. The links between the two follow the names. */
+function copyAgentGuide() {
+  for (const name of ['AGENT.md', 'AGENT.zh.md']) {
+    const text = readFileSync(`docs/${name}`, 'utf8');
+    writeFileSync(
+      `dist/public/${name.replace('AGENT', 'agent')}`,
+      text.replace(/\]\(AGENT(\.zh)?\.md\)/g, '](agent$1.md)'),
+    );
+  }
 }
 
 /** The mini program component as one download in the console. */
@@ -117,11 +145,13 @@ function copyAppSamples() {
   }
 }
 
-/** Everything from other people that esbuild has put into the output, with the notices that must travel with it. */
-function thirdPartyNotices(inputs) {
+/** Everything from other people that esbuild has put into the output, with the notices that must travel with it. "" for none. */
+function thirdPartyNotices(built) {
+  const inputs = built.flatMap(({ metafile }) => Object.keys(metafile.inputs));
   const names = new Set(
     inputs.map((path) => path.match(/.*node_modules\/((?:@[^/]+\/)?[^/]+)\//)?.[1]).filter(Boolean),
   );
+  if (!names.size) return '';
   const parts = [...names].sort().map((name) => {
     const dir = `node_modules/${name}`;
     const { version, license } = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
@@ -143,14 +173,15 @@ export async function build() {
   }
   try {
     copyStatic();
-    const built = await Promise.all(
-      Object.values(targets).map((t) => esbuild.build({ ...t, metafile: true, logLevel: 'warning' })),
-    );
+    const run = (group) =>
+      Promise.all(
+        Object.values(group).map((t) => esbuild.build({ ...t, metafile: true, logLevel: 'warning' })),
+      );
+    const [built, added] = await Promise.all([run(targets), run(await addOnTargets())]);
     cpSync('LICENSE', 'dist/LICENSE');
-    writeFileSync(
-      'dist/THIRD_PARTY_LICENSES.txt',
-      thirdPartyNotices(built.flatMap(({ metafile }) => Object.keys(metafile.inputs))),
-    );
+    writeFileSync('dist/THIRD_PARTY_LICENSES.txt', thirdPartyNotices(built));
+    const notices = thirdPartyNotices(added);
+    if (notices) writeFileSync('dist/enterprise/THIRD_PARTY_LICENSES.txt', notices);
   } catch (error) {
     if (existsSync(before)) {
       rmSync('dist', { recursive: true, force: true });
@@ -161,7 +192,8 @@ export async function build() {
   rmSync(before, { recursive: true, force: true });
   const kb = (f) =>
     `${(statSync(f).size / 1024).toFixed(1)} KB (${(gzipSync(readFileSync(f)).length / 1024).toFixed(1)} KB gzip)`;
-  for (const f of ['dist/server.js', 'dist/public/popbell.js', 'dist/public/admin/app.js'])
+  const added = globSync('dist/enterprise/*.js').sort();
+  for (const f of ['dist/server.js', 'dist/public/popbell.js', 'dist/public/admin/app.js', ...added])
     console.log(f.padEnd(28), kb(f));
 }
 

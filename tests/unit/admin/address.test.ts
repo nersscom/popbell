@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isLocalhost, isOrigin, readAddress } from '../../../src/admin/lib/address.ts';
+import {
+  isLocalhost,
+  isNetwork,
+  isOrigin,
+  readAddress,
+  readNetworks,
+} from '../../../src/admin/lib/address.ts';
 import { PREP_PRESETS, PRESETS, presetOf } from '../../../src/admin/lib/providers.ts';
 
 describe('readAddress', () => {
@@ -48,6 +54,45 @@ describe('isOrigin', () => {
       'https://a.com/path',
     ])
       expect(isOrigin(text), text).toBe(false);
+  });
+});
+
+describe('allowed addresses of an API key', () => {
+  it('reads them one per line or with commas, each once', () => {
+    expect(readNetworks(' 203.0.113.7, 2001:db8::/32\n\n198.51.100.0/24，203.0.113.7、 ')).toEqual([
+      '203.0.113.7',
+      '2001:db8::/32',
+      '198.51.100.0/24',
+    ]);
+    expect(readNetworks(' \n')).toEqual([]);
+  });
+
+  it('accepts IPv4 and IPv6, alone or as a network', () => {
+    const right = [
+      '203.0.113.7',
+      '203.0.113.0/24',
+      '0.0.0.0/0',
+      '2001:db8::1',
+      '2001:DB8::/32',
+      '::ffff:203.0.113.7',
+    ];
+    expect(right.filter((text) => !isNetwork(text))).toEqual([]);
+  });
+
+  it('notices what is no address', () => {
+    const wrong = [
+      ...['203.0.113', '203.0.113.256', '203.0.113.*', '203.0.113.0/33', '203.0.113.1-9', '203.0.113.0/'],
+      ...[
+        'shop.example.com',
+        'https://203.0.113.7',
+        '2001:db8::/129',
+        '2001:db8:::1',
+        '[2001:db8::1]',
+        '/24',
+        '',
+      ],
+    ];
+    expect(wrong.filter(isNetwork)).toEqual([]);
   });
 });
 

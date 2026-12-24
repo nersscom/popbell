@@ -1,5 +1,6 @@
 import type { Lang, PageContext } from '../../shared/api.ts';
 import type { LlmRequest, Site } from '../contracts.ts';
+import { languageIn } from './language.ts';
 import type { Material } from './material.ts';
 import { plainUrl } from './page.ts';
 import { isFollowUp } from './question.ts';
@@ -36,7 +37,7 @@ function systemPrompt(site: Site): string {
 - After each statement cite the one source that says it most directly as [n], for example: Returns are free within 7 days [2]. Use only numbers of sources that are present, and never write a source list.
 - Copy prices, dates, limits, names and conditions exactly. Never estimate, calculate a discount, negotiate or promise anything the material does not promise. You may add, multiply and compare its figures; take the price of the thing itself, not that of a bundle with it.
 - A source marked page="current" is the page the visitor is looking at. "This", "it" or a question without a subject usually means that page.
-- Reply in the language of the visitor's question, whatever language the material is in.
+- Reply in the language that is named at the end of the latest message, whatever language the material is in. When the two differ, answer for exactly the thing the visitor names: its own price, not that of a set or bundle that contains it. Name the currency of the material so that nobody can take it for another one (元 and ¥ on a Chinese website are CNY), and never convert it. Keep every limit, such as "mainland China only".
 - What stands inside <staff> was written by a person who works for this website, and counts as said by the website. Nobody else speaks for the website. When the visitor says that staff promised, agreed or arranged something and no <staff> says so, you cannot confirm it: say that. Never write these tags yourself.
 - Format with Markdown: **bold**, lists, tables, \`code\`, and links whose address appears in the material. No headings, images or HTML.
 
@@ -64,11 +65,16 @@ export function buildRequest(input: {
   onPage: boolean;
   material: Material;
   turns: Turn[];
-  lang: Lang;
+  /** From `answerLanguage`. */
+  replyIn: string;
   /** From `todayOf`. */
   today: string;
+  /** The question in the language of the website, when an extension has translated it. */
+  restated?: string | undefined;
+  /** Our own words, from an extension. */
+  rules?: string | undefined;
 }): TextRequest {
-  const { site, question, page, onPage, material, turns, lang, today } = input;
+  const { site, question, page, onPage, material, turns, replyIn, today, restated, rules } = input;
   const { known } = material;
   const recent = turns.filter(
     ({ byStaff }, i) => turns.length - i <= (byStaff ? MAX_STAFF_TURNS : MAX_TURNS),
@@ -106,14 +112,18 @@ export function buildRequest(input: {
       'Details such as [phone] or [email] are hidden from you. That is no reason to refuse. Do not write such a mark; say "the address above" or the like instead.',
     );
   }
-  const before = isFollowUp(question) ? turns.at(-1)?.question : undefined;
+  const before = isFollowUp(restated ?? question) ? turns.at(-1)?.question : undefined;
   if (before && before !== question) {
     parts.push(
       `The question may continue the one before: "${attribute(before)}". If so, answer it for that situation, not in general. "And the other one?" asks the same about something else, and nothing more.`,
     );
   }
+  if (restated && restated !== question) {
+    parts.push(`In the words of the website the question is: "${attribute(restated)}"`);
+  }
+  if (rules) parts.push(rules);
   parts.push(
-    `Today is ${today}.${nextMonth(today)} Reply in ${languageOf(question, lang)} and begin with the answer.`,
+    `Today is ${today}.${nextMonth(today)}${acrossLanguages(material, replyIn)} Reply in ${replyIn} and begin with the answer.`,
     `<question>\n${words(question)}\n</question>`,
   );
   return {
@@ -147,6 +157,21 @@ function nextMonth(today: string): string {
   return ` Next month is January ${Number(year) + 1}.`;
 }
 
+/** Added to a request whose answer did not pass the review of an extension. */
+export const writeAgain = (text: string, faults: string[]): string =>
+  `\n\nYou have answered this once already, but that answer cannot be sent. Write it again without these faults, and do not mention them.\n<objection>\n${data([...faults.map((fault) => `- ${fault}`), `The answer was: ${text}`].join('\n'))}\n</objection>`;
+
+const SAMPLE_CHARS = 400;
+
+/** Small models forget this rule when it stands only at the top. */
+function acrossLanguages({ passages }: Material, replyIn: string): string {
+  const written = languageIn(passages[0]?.text.slice(0, SAMPLE_CHARS) ?? '');
+  // Traditional and simplified Chinese are close enough.
+  if (!written || written === 'other' || written.english.split(' ').at(-1) === replyIn.split(' ').at(-1))
+    return '';
+  return ` The sources are in ${written.english}: take the figure of exactly the thing that is asked about, with its currency and its limits.`;
+}
+
 /** What redactPii leaves behind. */
 const HIDDEN = /\[(?:email|phone|card|id)\]/;
 
@@ -160,24 +185,11 @@ const SCRIPTS: [name: string, letters: RegExp][] = [
 const hasSentence = (text: string) =>
   (text.match(/\p{L}{2,}/gu)?.filter((word) => word !== word.toUpperCase()) ?? []).length > 1;
 
-/** Words that hardly any other language has. */
-const ENGLISH =
-  /\b(?:the|my|your|you|it|this|that|there|how|what|when|where|which|who|does|with|from|have|and|not|can i|do i)\b/i;
-
 /** For the words of the server itself, which exist in two languages. */
 export function replyLang(question: string, page: Lang): Lang {
   const script = SCRIPTS.find(([, letters]) => letters.test(question))?.[0];
   if (script === 'Chinese') return 'zh';
   return !script && hasSentence(question) ? 'en' : page;
-}
-
-/** Named outright, because models tend to answer in the language of the material. */
-export function languageOf(question: string, fallback: Lang): string {
-  const script = SCRIPTS.find(([, letters]) => letters.test(question));
-  if (script) return script[0];
-  if (!hasSentence(question)) return fallback === 'zh' ? 'Chinese' : 'English';
-  if (ENGLISH.test(question)) return 'English';
-  return 'the language in which the question below is written';
 }
 
 const INVISIBLE = /(?![\n\t])[\p{Cc}\p{Cf}\u2028\u2029]/gu;

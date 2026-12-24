@@ -68,6 +68,8 @@ The more questions your FAQ covers, the less an empty budget hurts. [Preparing a
 
 Popbell estimates the length of a request before it starts and reserves that amount, so lots of questions arriving at once can't push past the budget. It's still an estimate. An embedding model isn't counted at all. If your provider offers prepaid credit or a monthly limit, use that too, and give Popbell its own key. If that key is ever stolen, only a limit at the provider will protect you.
 
+If you let an [AI agent](let-an-ai-agent-run-it.html) work in the console, it uses tokens at its own provider. None of the limits on this page cover them, so set one there too.
+
 ## What can't be prevented
 
 - Your website ID is public, and a script can pretend to come from your pages.

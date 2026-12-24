@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AdminGap, AdminSite } from '../../shared/api.ts';
 import { describeError, pageName, t } from '../i18n/index.ts';
 import { api } from '../lib/api.ts';
+import { extension } from '../lib/extension.ts';
 import { formatNumber, formatRelative } from '../lib/format.ts';
 import { useAction, useDirty, useLoad } from '../lib/hooks.ts';
 import { confirmDiscard } from '../lib/leave.ts';
@@ -77,6 +78,7 @@ export function Gaps({ site, rest }: { site: AdminSite; rest: string[] }) {
           {gaps.data.map((gap) => (
             <GapRow
               key={gap.id}
+              site={site}
               gap={gap}
               most={Math.max(...gaps.data!.map((item) => item.count))}
               wanted={rest[0] === gap.id ? rest : null}
@@ -95,12 +97,14 @@ export function Gaps({ site, rest }: { site: AdminSite; rest: string[] }) {
 }
 
 function GapRow({
+  site,
   gap,
   most,
   wanted,
   onMove,
   onAnswered,
 }: {
+  site: AdminSite;
   gap: AdminGap;
   /** How often the question asked most was asked: the length of the longest bar. */
   most: number;
@@ -114,6 +118,7 @@ function GapRow({
   const { busy, error, run } = useAction();
   const row = useRef<HTMLLIElement>(null);
   const g = t.value.gaps;
+  const { gap: More } = extension.value;
   useDirty(answer.trim() !== '');
   useEffect(() => {
     if (!wanted) return;
@@ -149,6 +154,7 @@ function GapRow({
               </>
             )}
           </p>
+          {More && <More site={site} gap={gap} />}
         </div>
         {!writing && (
           <div class="row">

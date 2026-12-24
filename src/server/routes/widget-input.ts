@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
-import type { ChatMessage, Lang, PageContext, PowSolution, Source } from '../../shared/api.ts';
+import type { ChatMessage, PageContext, PowSolution, Source } from '../../shared/api.ts';
+import { languageOfTag } from '../../shared/languages.ts';
 import { isPrivateParam } from '../../shared/private-params.ts';
 import { redactPii } from '../../shared/redact.ts';
 import type { Origin } from '../channels/seen.ts';
@@ -207,7 +208,8 @@ export function text(value: unknown, max: number): string {
 
 export const line = (value: unknown, max: number) => text(value, max).replace(/\s+/g, ' ');
 
-export const langOf = (body: Json): Lang => (body.lang === 'zh' ? 'zh' : 'en');
+/** The language of the window as a code from LANGUAGES, or empty. Nothing else that a request says here gets any further. */
+export const tagOf = (body: Json): string => languageOfTag(body.lang)?.code ?? '';
 
 export function powOf(body: Json): PowSolution | undefined {
   const pow = body.pow;
@@ -215,7 +217,7 @@ export function powOf(body: Json): PowSolution | undefined {
   return { c: pow.c, n: pow.n as number };
 }
 
-function cleanUrl(value: string): URL | null {
+export function cleanUrl(value: string): URL | null {
   if (!URL.canParse(value)) return null;
   const url = new URL(value);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;

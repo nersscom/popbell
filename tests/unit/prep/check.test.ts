@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { findFault, isPartOf, keepsWords, needsPerson, tidyAnswer } from '../../../src/server/prep/check.ts';
+import {
+  findFault,
+  isPartOf,
+  keepsWords,
+  lostContent,
+  needsPerson,
+  tidyAnswer,
+} from '../../../src/server/prep/check.ts';
 
 const evidence = (...quotes: string[]) =>
   quotes.map((quote) => ({ docId: 'd', title: '售后', url: null, heading: null, quote }));
@@ -157,4 +164,20 @@ it('tidies answers', () => {
   expect(tidyAnswer('# 退货\n\n<b>7 天</b>内可以 [1]。\n![图](http://x/y.png)\n\n\n\n完')).toBe(
     '**退货**\n\n7 天内可以。\n图\n\n完',
   );
+});
+
+it('leaves code as it is', () => {
+  const script = '要粘贴的代码是：`<script src="/widget.js"></script>`。';
+  expect(tidyAnswer(`<b>${script}</b>`)).toBe(script);
+  const block = '```html\n# not a heading\n<div id="a">list[1]</div>\n```';
+  expect(tidyAnswer(block)).toBe(block);
+});
+
+it('knows when code has been lost', () => {
+  expect(lostContent('要粘贴的代码是：``。')).toBe(true);
+  expect(lostContent('Paste ` ` there.')).toBe(true);
+  expect(lostContent('```\n```')).toBe(true);
+  expect(lostContent('Type `` ` `` or `x`, then:\n```\nnpm i\n```')).toBe(false);
+  const fault = findFault({ question: '代码是什么？', answer: '代码是：``。', evidence: evidence('代码') });
+  expect(fault?.reason).toBe('答案里的代码缺失了。');
 });

@@ -76,6 +76,31 @@ async function start() {
     };
   };
 
+  /** A program with an API key. */
+  const withKey = async (role: Role) => {
+    const { body } = await owner.admin('POST', 'keys', {
+      name: 'Bot',
+      role,
+      allowedIps: ['127.0.0.1'],
+      days: null,
+      password: PASSWORD,
+    });
+    const authorization = `Bearer ${body.secret}`;
+    return {
+      id: body.key.id as string,
+      authorization,
+      call: async (method: string, path: string, input?: unknown) =>
+        json(
+          await fetch(`${url}/admin/api/${path}`, {
+            method,
+            headers: { authorization, 'content-type': 'application/json' },
+            ...(input !== undefined && { body: JSON.stringify(input) }),
+          }),
+        ),
+      stream: async () => read(await fetch(`${url}/admin/api/live/stream`, { headers: { authorization } })),
+    };
+  };
+
   /** One person's browser in the console. */
   const signIn = async (path: 'login' | 'join', input: object) => {
     const res = await fetch(`${url}/admin/api/${path}`, {
@@ -115,6 +140,7 @@ async function start() {
     url,
     post,
     visit,
+    withKey,
     ...owner,
     /** Invites someone to the team, who then signs in. */
     async join(login: string, name: string, role: Role) {
@@ -523,6 +549,92 @@ describe('members of the team', () => {
   });
 });
 
+describe('a program with an API key', () => {
+  it('serves visitors like a member of the team, and its stream ends with the key', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const bot = await world.withKey('agent');
+    const stream = await bot.stream();
+    await stream.until((event) => event.type === 'live');
+    expect((await bot.call('PUT', 'live/available', { on: true })).body.staff).toHaveLength(1);
+    const visitor = await world.visit();
+    expect((await visitor.call('human', { action: 'request' })).body.human.stage).toBe('waiting');
+    expect((await bot.call('POST', `conversations/${visitor.id}/claim`)).status).toBe(200);
+    await visitor.say('几天到');
+    await stream.until(isText('几天到'));
+    vi.advanceTimersByTime(15_000);
+    await stream.until(() => stream.frames.includes(': ping'));
+    expect((await world.admin('DELETE', `keys/${bot.id}`)).status).toBe(200);
+    vi.advanceTimersByTime(15_000);
+    await stream.end();
+    expect((await bot.call('GET', 'live')).status).toBe(401);
+  });
+
+  it('takes neither streams nor drafts from the person who made it, or from another key', async () => {
+    const [bot, other] = [await world.withKey('agent'), await world.withKey('agent')];
+    const open = await Promise.all(Array.from({ length: 5 }, () => bot.stream()));
+    const sixth = await bot.stream();
+    expect([...open, sixth].map(({ res }) => res.status)).toEqual([200, 200, 200, 200, 200, 429]);
+    const more = [await world.console(), await other.stream()];
+    expect(more.map(({ res }) => res.status)).toEqual([200, 200]);
+    // All of them are this person's.
+    expect((await bot.call('PUT', 'live/available', { on: true })).body.staff).toHaveLength(1);
+    await more[0]!.until((event) => event.type === 'live' && event.live.available);
+    for (const stream of [...open, ...more]) await stream.leave();
+
+    const visitor = await world.visit();
+    await read(await visitor.ask('可以退货吗')).end();
+    world.llm.script = says('可以 [1]。');
+    const path = `conversations/${visitor.id}/draft`;
+    for (let i = 0; i < 10; i++) expect((await bot.call('POST', path)).status).toBe(200);
+    expect((await bot.call('POST', path)).status).toBe(429);
+    expect((await world.admin('POST', path)).status).toBe(200);
+    expect((await other.call('POST', path)).status).toBe(200);
+  });
+
+  it('is refused when the header comes twice', async () => {
+    const bot = await world.withKey('agent');
+    const { hostname, port } = new URL(world.url);
+    const [name, value] = ['Authorization', bot.authorization];
+    for (const pair of [
+      [value, value],
+      ['Bearer of.a.proxy', value],
+    ]) {
+      const socket = connect(Number(port), hostname);
+      const head = pair.map((one) => `${name}: ${one}\r\n`).join('');
+      socket.write(`GET /admin/api/me HTTP/1.1\r\nHost: x\r\nConnection: close\r\n${head}\r\n`);
+      const [answer] = (await once(socket, 'data')) as [Buffer];
+      socket.destroy();
+      expect(answer.toString()).toMatch(/^HTTP\/1\.1 401 /);
+    }
+  });
+
+  it('is there for two minutes after each step without a stream, but not for reading', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: Date.now() + 3_600_000 });
+    const bot = await world.withKey('agent');
+    // The person behind the key was available once and has closed the console since.
+    await world.admin('PUT', 'live/available', { on: true });
+    expect((await bot.call('GET', 'live')).body).toMatchObject({ available: true, staff: [] });
+    expect(world.live.online(world.site)).toBe(false);
+
+    expect((await bot.call('PUT', 'live/available', { on: true })).body.staff).toHaveLength(1);
+    const visitor = await world.visit();
+    const path = `conversations/${visitor.id}`;
+    expect((await visitor.call('human', { action: 'request' })).body.human.stage).toBe('waiting');
+    expect((await bot.call('POST', `${path}/claim`)).status).toBe(200);
+    vi.advanceTimersByTime(110_000);
+    expect(world.live.online(world.site)).toBe(false);
+    expect(world.live.state(visitor.id)).toMatchObject({ stage: 'active' });
+    const reply = { text: '后天到', clientId: crypto.randomUUID() };
+    expect((await bot.call('POST', `${path}/messages`, reply)).body.message.text).toBe('后天到');
+    vi.advanceTimersByTime(110_000);
+    expect((await bot.call('POST', `${path}/typing`)).status).toBe(200);
+    vi.advanceTimersByTime(110_000);
+    expect(world.live.state(visitor.id)).toMatchObject({ stage: 'active' });
+    vi.advanceTimersByTime(15_000);
+    expect(world.live.state(visitor.id)).toBeNull();
+  });
+});
+
 describe('a conversation that is deleted', () => {
   it('by the visitor or by staff disappears everywhere', async () => {
     const console_ = await onDuty();
@@ -553,4 +665,34 @@ it('does not take ratings for what a person wrote', async () => {
   const { message } = (await world.admin('POST', `conversations/${visitor.id}/messages`, reply)).body;
   expect((await visitor.call('feedback', { messageId: message.id, rating: -1 })).status).toBe(404);
   await console_.leave();
+});
+
+it('tells a program that looks in later who asked for a person, who left details and what was not helpful', async () => {
+  const bot = await world.withKey('agent');
+  const { cursor } = (await bot.call('GET', 'events')).body;
+  const events = async (after = cursor) => (await bot.call('GET', `events?after=${after}`)).body as Any;
+  const console_ = await onDuty();
+  const [impatient, patient] = [await world.visit(), await world.visit()];
+  await read(await impatient.ask('可以退货吗')).end();
+  await impatient.call('human', { action: 'request' });
+  await impatient.call('human', { action: 'leave' });
+  await patient.call('human', { action: 'request' });
+  expect((await events()).items).toMatchObject([
+    { type: 'human.waiting', conversationId: impatient.id, stage: null, visitorText: '可以退货吗' },
+    { type: 'human.waiting', conversationId: patient.id, stage: 'waiting', visitorText: null },
+  ]);
+  // Nobody is available any more.
+  await world.admin('PUT', 'live/available', { on: false });
+  const { message } = await read(await impatient.ask('可以退货吗')).until((event) => event.type === 'done');
+  await impatient.call('feedback', { messageId: message.id, rating: -1 });
+  await impatient.call('feedback', { messageId: message.id, rating: -1, reason: '不对，打 13812345678' });
+  await patient.call('contact', { contact: 'mei@b.example', message: '请联系我' });
+  const { items } = await events();
+  expect(items.slice(2)).toMatchObject([
+    { type: 'human.missed', conversationId: patient.id },
+    { type: 'rating.negative', messageId: message.id, visitorText: '不对，打 [phone]' },
+    { type: 'message.created', conversationId: patient.id, visitorText: '请联系我', read: false },
+  ]);
+  expect(items[4].contactId).toMatch(/^ct_/);
+  await console_.leave?.();
 });

@@ -1,12 +1,19 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { HttpError, type Services, type Site, type StaffUser } from '../contracts.ts';
+import type { KeyHolder } from '../security/api-keys.ts';
 
 export interface AdminEnv {
   Variables: {
+    /** Empty with an API key, so whatever asks for the session of a person finds none. */
     cookie: string;
+    /** With an API key: who made it, with the role that counts. */
     user: StaffUser;
+    /** The API key that this request came with, or null. */
+    key: KeyHolder['key'] | null;
+    /** Only with an API key: who it stands for now. Throws HttpError once it does not work any more. */
+    holder?: () => KeyHolder;
     /**
-     * Whether this session may still make this request. The checks before a route run once, so a response that stays
+     * Whether this session or key may still make this request. The checks before a route run once, so a response that stays
      * open, such as an event stream, asks again every few seconds and ends when the answer is no. One indexed read.
      */
     stillAllowed: () => boolean;
@@ -108,6 +115,38 @@ export function choice<T extends string>(value: unknown, name: string, allowed: 
 export function numberQuery(c: Context, name: string, fallback: number, min: number, max: number): number {
   const value = Number.parseInt(c.req.query(name) ?? '', 10);
   return Number.isNaN(value) ? fallback : Math.min(max, Math.max(min, value));
+}
+
+/**
+ * For lists that came whole before they could be read in pages: only a request with `limit` or `offset` gets a page
+ * with the total. Null without them.
+ */
+export function pageQuery(c: Context): { limit: number; offset: number } | null {
+  if (c.req.query('limit') === undefined && c.req.query('offset') === undefined) return null;
+  return { limit: numberQuery(c, 'limit', 50, 1, 200), offset: numberQuery(c, 'offset', 0, 0, 1e9) };
+}
+
+/** Midnight UTC of a YYYY-MM-DD parameter, null without one. */
+export function dayQuery(c: Context, name: string): number | null {
+  const day = c.req.query(name);
+  if (!day) return null;
+  const at = Date.parse(`${day}T00:00:00Z`);
+  // Date.parse turns 30 February into March.
+  if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day) {
+    throw badRequest(`${name} must be a day, like 2026-01-31`);
+  }
+  return at;
+}
+
+/**
+ * The parameters `from` and `to`, two UTC days that are both included. `until` is the first moment after them. Without
+ * one of them, that side is open.
+ */
+export function daysQuery(c: Context): { since: number; until: number } {
+  const from = dayQuery(c, 'from');
+  const to = dayQuery(c, 'to');
+  if (from !== null && to !== null && from > to) throw badRequest('from must not be later than to');
+  return { since: from ?? 0, until: to === null ? Number.MAX_SAFE_INTEGER : to + 86_400_000 };
 }
 
 /** The `q` parameter as a LIKE pattern, to be used with ESCAPE '\'. Null without a search. */

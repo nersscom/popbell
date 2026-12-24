@@ -37,6 +37,20 @@
   -webkit-text-size-adjust: 100%;
   text-align: start;
 }
+[lang] {
+  word-break: normal;
+  line-break: strict;
+}
+/* Without a Chinese font by name, the browser takes the one it has for the language. */
+:lang(ja),
+:lang(ko),
+:lang(zh-Hant) {
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+}
+/* Korean breaks between words. */
+:lang(ko) {
+  word-break: keep-all;
+}
 [data-theme="dark"] {
   --bg: #1c1c1d;
   --bg2: #29292b;
@@ -121,7 +135,6 @@ svg {
 .who,
 .bar span,
 .where span,
-.status span,
 .src span,
 .tip .line,
 .pop b,
@@ -493,6 +506,7 @@ textarea,
   background: var(--line);
 }
 .q {
+  position: relative;
   width: fit-content;
   max-width: 88%;
   margin: 0 0 18px auto;
@@ -509,8 +523,8 @@ textarea,
 }
 .q-quote,
 .clip p {
-  padding-left: 9px;
-  border-left: 2px solid var(--pb-al);
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--pb-al);
   color: var(--ink2);
 }
 .a {
@@ -518,19 +532,74 @@ textarea,
 }
 .status {
   display: flex;
+  gap: 10px;
 }
-.status span,
-.busy {
-  background: linear-gradient(90deg, var(--ink3) 35%, var(--ink) 50%, var(--ink3) 65%) 100% 0 / 280% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sweep 1.9s linear infinite;
+.status > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-@keyframes sweep {
-  to {
-    background-position: 0 0;
+.status .btn {
+  display: flex;
+  width: fit-content;
+  margin: 8px 0 2px;
+}
+.md:not([hidden]) + .status {
+  margin-top: 10px;
+}
+
+/* Something is going on. As high as the line it stands in, so that it is level with the first line of its text. */
+.dots {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 1.72em;
+  color: var(--pb-ai);
+  vertical-align: top;
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: hop 1.2s ease-in-out infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
   }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+.go .dots {
+  height: auto;
+  color: inherit;
+}
+.strip .dots {
+  height: 1.45em;
+  margin-left: 7px;
+}
+/* A message to a person that is still on its way. */
+.beside {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: 9px;
 }
 
 /* A person in the conversation */
@@ -611,10 +680,16 @@ textarea,
 }
 .q .note button {
   margin-left: 8px;
+}
+.note button {
   color: var(--pb-ai);
 }
+.orig {
+  margin-top: 6px;
+}
 
-.md {
+.md,
+.status {
   font-size: 14.5px;
   line-height: 1.72;
   overflow-wrap: break-word;
@@ -659,6 +734,10 @@ textarea,
   color: var(--pb-ai);
   text-decoration: underline var(--pb-al) 1px;
   text-underline-offset: 3px;
+}
+.md a,
+.md code {
+  unicode-bidi: isolate;
 }
 .md code {
   padding: 1.5px 5px;
@@ -745,6 +824,37 @@ tr:last-child td {
   border-radius: 50%;
   background: var(--pb-ai);
 }
+/* No text for a while: the dot at its end becomes three, which appear one after the other. They take no more room. */
+.stalled > :last-child:is(p, h3, h4)::after,
+.stalled > :last-child:is(ul, ol) > :last-child::after,
+.under::after {
+  content: "";
+  width: 27px;
+  height: 7px;
+  margin-right: -20px;
+  border-radius: 0;
+  background: radial-gradient(circle closest-side, var(--pb-ai) 86%, transparent) -1.5px 0 / 10px 7px;
+  animation: count 1.5s step-end infinite;
+}
+.under {
+  position: relative;
+}
+.under::after {
+  position: absolute;
+  bottom: -17px;
+  left: 0;
+}
+@keyframes count {
+  0% {
+    clip-path: inset(0 20px 0 0);
+  }
+  33% {
+    clip-path: inset(0 10px 0 0);
+  }
+  66% {
+    clip-path: inset(0);
+  }
+}
 .cite,
 .src i {
   min-width: 17px;
@@ -763,7 +873,7 @@ tr:last-child td {
 .cite {
   position: relative;
   display: inline-block;
-  margin: 0 1px 0 3px;
+  margin-inline: 3px 1px;
   background: var(--pb-as);
   color: var(--pb-ai);
   vertical-align: 1px;
@@ -1034,10 +1144,6 @@ mark {
 .fine span + span {
   flex: none;
 }
-.fine a {
-  color: inherit;
-  text-decoration: none;
-}
 .fine a:hover {
   text-decoration: underline;
 }
@@ -1083,11 +1189,16 @@ mark {
   width: 14px;
 }
 .menu {
+  max-height: 80vh;
+  overflow: auto;
   position: absolute;
   z-index: 4;
   top: calc(100% - 8px);
   right: 12px;
   padding: 5px;
+}
+.menu [aria-checked="false"] svg {
+  visibility: hidden;
 }
 .menu button {
   display: flex;
@@ -1286,6 +1397,7 @@ label .field {
     font-size: 16px;
   }
   .md,
+  .status,
   .q,
   .p-t,
   .row {
@@ -1328,6 +1440,7 @@ label .field {
   .page .row,
   .page .q,
   .page .p-t,
+  .page .status,
   .page .md {
     font-size: 15.5px;
   }
@@ -1355,10 +1468,12 @@ label .field {
     transition: none !important;
     animation: none !important;
   }
-  .status span,
-  .busy {
-    background: none;
-    color: var(--ink2);
+  /* Still a sign of life, only without movement. */
+  .dots i,
+  .stalled > :last-child:is(p, h3, h4)::after,
+  .stalled > :last-child:is(ul, ol) > :last-child::after,
+  .under::after {
+    animation: breathe 2.8s ease-in-out infinite !important;
   }
 }
 @media (forced-colors: active) {
@@ -1372,6 +1487,20 @@ label .field {
   .p-t,
   [aria-pressed="true"] {
     border: 1px solid;
+  }
+  /* The browser would paint them in the colour of the page. */
+  .dots i,
+  .live > :last-child::after,
+  .live > :last-child > :last-child::after,
+  .under::after {
+    forced-color-adjust: none;
+    --pb-ai: CanvasText;
+  }
+  .dots {
+    color: CanvasText;
+  }
+  .go .dots {
+    color: ButtonText;
   }
 }
 @media print {

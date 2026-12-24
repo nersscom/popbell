@@ -173,7 +173,7 @@ describe('roles', () => {
       expect(await status(editor.send('HEAD', path))).toBe(403);
     }
     expect(await status(owner.send('GET', 'nothing'))).toBe(404);
-    expect(await status(editor.send('GET', 'nothing'))).toBe(403);
+    expect(await status(editor.send('GET', 'nothing'))).toBe(404);
     // Written differently, it is still the same route.
     expect(await status(editor.send('GET', '%75sers'))).toBe(403);
     expect(await status(editor.send('GET', 'sites/../users'))).toBe(403);
@@ -791,8 +791,8 @@ describe('the activity record', () => {
       ['eve', 'faq.delete', '几天发货？'],
       ['eve', 'faq.import', '店铺: 2'],
       ['eve', 'crawl.start', 'https://a.com'],
-      ['eve', 'conversation.delete', '店铺'],
-      ['eve', 'contact.delete', '店铺'],
+      ['eve', 'conversation.delete', '店铺 (s)'],
+      ['eve', 'contact.delete', '店铺 (c)'],
       ['老板', 'site.delete', '店铺'],
     ]);
     expect(JSON.stringify(db.prepare('SELECT * FROM audit').all())).not.toContain('s3cret');
@@ -839,6 +839,37 @@ describe('the activity record', () => {
     expect((await actions()).slice(0, 3)).toEqual(['prep.source', 'prep.decide', 'conversations.export']);
     const targets = db.prepare("SELECT target FROM audit WHERE action <> 'login' ORDER BY rowid").all();
     expect(targets.map((row) => row.target)).toEqual(['店铺', '保修多久？', 'https://docs.a.com']);
+  });
+
+  it('repeats no question of a visitor, unless the team has published it', async () => {
+    const asked = 'I am Jane Doe, where is my order 4711?';
+    extra.routes = (api) => api.post('/prep/items/:id/ignore', (c) => c.json({}));
+    const { owner, sites, db } = await start();
+    const { id } = sites.create({ name: 'Shop', baseUrl: 'https://a.com' });
+    db.prepare("INSERT INTO gaps (id, site_id, norm, question, last_at) VALUES ('g', ?, 'n', ?, 0)").run(
+      id,
+      asked,
+    );
+    for (const origin of ['visitor', 'live']) {
+      db.prepare(
+        `INSERT INTO prep_items (id, site_id, norm, question, status, origin, updated_at)
+         VALUES (?1, ?2, ?1, ?3, 'missing', ?1, 0)`,
+      ).run(origin, id, asked);
+      await owner.ok('POST', `prep/items/${origin}/ignore`, {});
+    }
+    await owner.ok('PATCH', 'gaps/g', { status: 'ignored' });
+    const faq = await owner.ok<{ id: string }>('POST', 'gaps/g/answer', { answer: 'On its way.' });
+    await owner.ok('PATCH', `faqs/${faq.id}`, { answer: 'Delivered.' });
+    await owner.ok('DELETE', `faqs/${faq.id}`);
+    const rows = db.prepare("SELECT action, target FROM audit WHERE action <> 'login' ORDER BY rowid").all();
+    expect(rows.map(({ action, target }) => [action, target])).toEqual([
+      ['prep.decide', 'Shop (visitor)'],
+      ['prep.decide', 'Shop (live)'],
+      ['gap.update', 'Shop (g)'],
+      ['faq.create', asked],
+      ['faq.update', asked],
+      ['faq.delete', asked],
+    ]);
   });
 
   it('notes wrong passwords in a row once, however many there are', async () => {

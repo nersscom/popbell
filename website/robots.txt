@@ -4,4 +4,4 @@ Disallow: /try/
 Disallow: /v1/
 Disallow: /chat/
 
-Sitemap: https://popbell.nerss.dev/sitemap.xml
+Sitemap: https://popbell.dev/sitemap.xml

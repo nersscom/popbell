@@ -7,6 +7,7 @@ import {
   startSummaries,
   summarize,
 } from '../../../src/server/summary.ts';
+import { noteConsoleLanguage } from '../../../src/server/team-language.ts';
 import { createLiveWorld, fakeTime } from './world.ts';
 
 const texts: string[] = [];
@@ -157,7 +158,31 @@ describe('the weekly summary', () => {
     world.logged.length = 0;
   });
 
-  it('is written in the language of the website, or of its visitors', () => {
+  it('is written in the language that the owner reads, whatever visitors speak', async () => {
+    const { db } = world.services;
+    at('2026-12-23T04:00:00Z');
+    world.sites.update(world.site.id, { settings: { appearance: { lang: 'en' } } });
+    const send = createTrialSummary(world.services);
+    const title = async () => {
+      await send(world.sites.get(world.site.id)!);
+      return texts.at(-1)!.split('\n')[0];
+    };
+    expect(await title()).toContain('The last 7 days');
+    // Prep has kept what its owner reads since it was there.
+    db.prepare("INSERT INTO prep_runs (id, site_id, data, started_at) VALUES ('r', ?, ?, 1)").run(
+      world.site.id,
+      JSON.stringify({ lang: 'zh' }),
+    );
+    expect(await title()).toContain('最近 7 天小结');
+    // Agents can read something else than the owner.
+    noteConsoleLanguage(db, world.boss, 'en');
+    noteConsoleLanguage(db, world.mia, 'zh');
+    expect(await title()).toContain('The last 7 days');
+    noteConsoleLanguage(db, world.boss, 'zh');
+    expect(await title()).toContain('最近 7 天小结');
+  });
+
+  it('is otherwise written in the language of the website, or of its visitors', () => {
     const { db } = world.services;
     const lang = (setting: 'auto' | 'en') => {
       world.sites.update(world.site.id, { settings: { appearance: { lang: setting } } });

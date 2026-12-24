@@ -95,6 +95,7 @@ const PAGE_DUTIES: Partial<Record<Route['page'], Duty>> = {
   'new-site': 'manage',
   model: 'manage',
   team: 'manage',
+  keys: 'manage',
 };
 
 export const mayOpen = (page: Route['page']): boolean => {
@@ -135,10 +136,11 @@ export function rememberSite(id: string): void {
 
 // ---------------------------------------------------------------- unsaved changes
 
-const dirtyForms = new Set<symbol>();
+/** Each may bring its own question for whoever is about to leave. */
+const dirtyForms = new Map<symbol, (() => Question) | undefined>();
 
-export function markDirty(key: symbol, dirty: boolean): void {
-  if (dirty) dirtyForms.add(key);
+export function markDirty(key: symbol, dirty: boolean, question?: () => Question): void {
+  if (dirty) dirtyForms.set(key, question);
   else dirtyForms.delete(key);
 }
 
@@ -146,6 +148,10 @@ export function markDirty(key: symbol, dirty: boolean): void {
 export function forgetChanges(): void {
   dirtyForms.clear();
 }
+
+/** The question of what was opened last and has one. */
+export const leaveQuestion = (): Question | undefined =>
+  [...dirtyForms.values()].filter((question) => question !== undefined).at(-1)?.();
 
 export const hasUnsavedChanges = (): boolean => dirtyForms.size > 0;
 

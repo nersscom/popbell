@@ -1,10 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
+import type { AdminSite } from '../../shared/api.ts';
 import { describeError, t } from '../i18n/index.ts';
+import { extension } from '../lib/extension.ts';
 import { useAction } from '../lib/hooks.ts';
 import { take } from '../lib/live.ts';
 import { me, toast } from '../lib/store.ts';
-import { draftOf, propose, send, type, undoProposal } from '../lib/talk.ts';
+import { draftOf, propose, send, talks, type, undoProposal } from '../lib/talk.ts';
 import { SourceItems } from '../ui/Answer.tsx';
 import { Button } from '../ui/basics.tsx';
 import { AutoArea } from '../ui/fields.tsx';
@@ -14,9 +16,10 @@ import { useWait } from './LiveStatus.tsx';
 const MAX_CHARS = 4000;
 
 /** The place to write. Text and proposal belong to the conversation and stay while others are open. */
-export function Composer({ id }: { id: string }) {
+export function Composer({ id, site }: { id: string; site: AdminSite }) {
   const w = t.value.live;
   const { text, busy, proposal } = draftOf(id);
+  const { composer: Above } = extension.value;
   const form = useRef<HTMLFormElement>(null);
   // Opening the keyboard of a phone would hide what the visitor wrote.
   const hasKeyboard = matchMedia('(pointer: fine)').matches;
@@ -61,6 +64,7 @@ export function Composer({ id }: { id: string }) {
           )}
         </div>
       )}
+      {Above && <Above site={site} items={talks.value.get(id)?.items ?? []} />}
       <div class="composer-box">
         <AutoArea
           value={text}

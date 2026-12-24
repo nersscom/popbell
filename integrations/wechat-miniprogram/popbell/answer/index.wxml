@@ -1,9 +1,7 @@
 <!-- One line: inside <text>, line breaks and spaces would be shown. -->
-<template name="spans"><text wx:for="{{spans}}" wx:for-item="span" wx:for-index="at" wx:key="at" class="{{span.style}}" data-n="{{span.n}}" data-url="{{span.url}}" bind:tap="tapSpan">{{span.text}}</text><text wx:if="{{live}}" class="dot"></text></template>
+<template name="spans"><text wx:for="{{spans}}" wx:for-item="span" wx:for-index="at" wx:key="at" class="{{span.style}}" data-n="{{span.n}}" data-url="{{span.url}}" bind:tap="tapSpan">{{span.text}}</text><text wx:if="{{live}}" class="dot {{live === 'stalled' ? 'more' : ''}}"></text></template>
 
 <view class="a">
-  <view wx:if="{{stage}}" class="status"><text class="busy">{{stage}}</text></view>
-
   <view wx:for="{{rows}}" wx:key="index" class="row gap-{{item.gap}} {{item.quote ? 'quote' : ''}} {{item.quote && index && rows[index - 1].quote ? 'joined' : ''}}" style="padding-left: {{(item.depth - (item.mark ? 1 : 0)) * 22 + item.quote * 13}}px;">
     <text wx:if="{{item.mark}}" class="mark">{{item.mark}}</text>
     <view wx:if="{{item.type === 'hr'}}" class="hr"></view>
@@ -14,12 +12,23 @@
     <scroll-view wx:elif="{{item.type === 'table'}}" scroll-x enhanced show-scrollbar="{{false}}" class="tw">
       <view class="table">
         <view wx:for="{{item.cells}}" wx:for-item="cells" wx:for-index="r" wx:key="r" class="tr">
-          <view wx:for="{{cells}}" wx:for-item="cell" wx:for-index="c" wx:key="c" class="td {{r ? '' : 'th'}} {{r === item.cells.length - 1 ? 'last' : ''}}" style="min-width: {{cell.width}}px;"><text><template is="spans" data="{{spans: cell.spans, live: false}}" /></text></view>
+          <view wx:for="{{cells}}" wx:for-item="cell" wx:for-index="c" wx:key="c" class="td {{r ? '' : 'th'}} {{r === item.cells.length - 1 ? 'last' : ''}}" style="min-width: {{cell.width}}px;"><text><template is="spans" data="{{spans: cell.spans, live: ''}}" /></text></view>
         </view>
       </view>
     </scroll-view>
-    <text wx:else user-select class="text {{item.type}}"><template is="spans" data="{{spans: item.spans, live: live && index === rows.length - 1}}" /></text>
+    <text wx:else user-select class="text {{item.type}}"><template is="spans" data="{{spans: item.spans, live: live && index === rows.length - 1 ? (stalled ? 'stalled' : 'live') : ''}}" /></text>
   </view>
+
+  <view wx:if="{{stage}}" class="status {{rows.length ? 'after' : ''}}">
+    <view class="dots" aria-hidden="true"><view class="d"></view><view class="d d2"></view><view class="d d3"></view></view>
+    <view class="status-t">
+      <view aria-hidden="true">{{stage}}</view>
+      <view wx:if="{{leave}}" class="btn" hover-class="on" bind:tap="leaveMessage" aria-role="button"><view class="i i-mail"></view>{{t.leaveMessage}}</view>
+    </view>
+  </view>
+  <view class="sr" aria-live="polite">{{said}}</view>
+
+  <view wx:if="{{line || button}}" class="note orig">{{line}}<text wx:if="{{button}}" class="turn" bind:tap="switchReading" aria-role="button">{{button}}</text></view>
 
   <view wx:if="{{sources.length}}" class="src" aria-label="{{t.sources}}">
     <view wx:for="{{sources}}" wx:key="n" id="src{{item.n}}">

@@ -13,6 +13,7 @@ COPY src ./src
 COPY demo ./demo
 COPY website ./website
 COPY integrations ./integrations
+COPY docs/AGENT.md docs/AGENT.zh.md ./docs/
 RUN npm run build
 
 # dist/ is self-contained: no node_modules in the final image.

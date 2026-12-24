@@ -3,12 +3,11 @@ import type {
   ChatMessage,
   ErrorCode,
   HumanState,
-  Lang,
   PageContext,
   PowSolution,
   StreamEvent,
 } from '../shared/api.ts';
-import { type Client, RequestError } from './client.ts';
+import { type Client, failure, RequestError } from './client.ts';
 import { solve } from './pow.ts';
 import type { Session } from './session.ts';
 
@@ -24,7 +23,8 @@ export interface Turn extends ChatMessage {
   key: string;
   clientId?: string;
   quote?: string;
-  stage?: 'verifying' | 'searching' | 'writing';
+  /** What is known about an answer that is being written. Undefined when the server has not said it. */
+  stage?: 'sending' | 'verifying' | 'searching' | 'writing' | 'reconnecting';
   failure?: Failure;
   /** What the visitor typed as a way to reach them. Not kept beyond this page. */
   contact?: string;
@@ -46,7 +46,9 @@ export type TabMessage =
 export interface ConversationOptions {
   client: Client;
   session: Session;
-  lang(): Lang;
+  /** The tag of the window, and whether the visitor has picked it. */
+  lang(): string;
+  chosen?(): boolean;
   /** Reads the page at the moment of asking. */
   page(quote?: string): PageContext;
   changed(): void;
@@ -69,11 +71,9 @@ const RESUME_DELAYS = [300, 1000, 2500, 5000];
 
 function uuid(): string {
   // crypto.randomUUID needs a secure context.
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6]! & 15) | 64;
-  bytes[8] = (bytes[8]! & 63) | 128;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+  const bytes = Array.from(crypto.getRandomValues(new Uint8Array(16)));
+  const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex.replace(/^(.{8})(.{4}).(...).(...)/, '$1-$2-4$3-8$4-');
 }
 
 /** A message of the visitor, before the server has given it an id. */
@@ -159,8 +159,8 @@ export function createConversation(opts: ConversationOptions): Conversation {
       answer.text += event.text;
     } else {
       Object.assign(answer, event.message, event.type === 'done' && { contact: event.contact });
+      answer.stage = undefined;
       if (answer.status !== 'streaming') {
-        answer.stage = undefined;
         broadcast({ type: 'message', message: event.message });
         if (answer.status === 'error') fail(answer, 'upstream_error');
         else opts.answered(answer);
@@ -202,7 +202,7 @@ export function createConversation(opts: ConversationOptions): Conversation {
         error = err;
       }
       if (signal.aborted || own.stopping) return;
-      const { code, retryAfter } = error instanceof RequestError ? error : new RequestError('network');
+      const { code, retryAfter } = failure(error);
       if (code === 'with_human') {
         running = null;
         const [question] = turns.splice(turns.indexOf(answer) - 1, 2);
@@ -213,7 +213,11 @@ export function createConversation(opts: ConversationOptions): Conversation {
         fail(answer, code, retryAfter);
         return changed();
       }
-      // The connection broke but the server keeps writing: pick the answer up where it is.
+      // The connection broke but the server keeps writing: pick the answer up where it is. That mostly works at once.
+      if (failures) {
+        answer.stage = 'reconnecting';
+        changed();
+      }
       await new Promise((resolve) => setTimeout(resolve, RESUME_DELAYS[failures]));
       open = () => resume(answer, signal);
     }
@@ -222,6 +226,7 @@ export function createConversation(opts: ConversationOptions): Conversation {
   const revive = (answer: Turn) => {
     answer.status = 'streaming';
     answer.failure = undefined;
+    answer.stage = 'reconnecting';
     changed();
   };
 
@@ -247,6 +252,7 @@ export function createConversation(opts: ConversationOptions): Conversation {
           clientId: user.clientId!,
           page,
           lang: opts.lang(),
+          chosen: opts.chosen?.(),
           pow,
         };
         for await (const event of client.stream<StreamEvent>('ask', body, signal)) {
@@ -264,7 +270,8 @@ export function createConversation(opts: ConversationOptions): Conversation {
           answer.stage = 'verifying';
           changed();
           pow = await solve(err.challenge);
-          answer.stage = 'searching';
+          answer.stage = 'sending';
+          changed();
         } else throw err;
       }
     }
@@ -279,7 +286,7 @@ export function createConversation(opts: ConversationOptions): Conversation {
       text: '',
       quote: undefined,
       status: 'streaming',
-      stage: 'searching',
+      stage: 'sending',
       pageUrl: page.url,
       pageTitle: page.title,
     };
@@ -302,7 +309,8 @@ export function createConversation(opts: ConversationOptions): Conversation {
     follow,
 
     restore(messages) {
-      turns = messages.map((message) => ({ ...message, key: message.id }));
+      // What the previous page knew about an answer in the making is out of date.
+      turns = messages.map((message) => ({ ...message, key: message.id, stage: undefined }));
     },
 
     load(messages, activeId, asOf) {
@@ -385,7 +393,15 @@ export function createConversation(opts: ConversationOptions): Conversation {
     },
 
     add(message) {
-      if (turns.some((turn) => turn.id === message.id)) return false;
+      const same = turns.find((turn) => turn.id === message.id);
+      if (same) {
+        // The translation of a message can come later than the message.
+        if (message.translation) {
+          Object.assign(same, message);
+          changed();
+        }
+        return false;
+      }
       // Unsent messages stay last. Others keep the server's order, also when they arrive late.
       let at = turns.length;
       for (; at > 0; at--) {

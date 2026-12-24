@@ -1,7 +1,8 @@
 import type { CrawlJob } from '../../shared/api.ts';
 import { HttpError, type Logger, type Site } from '../contracts.ts';
-import type { Db } from '../db/index.ts';
+import { type Db, tx } from '../db/index.ts';
 import { isPassing, Retries } from '../db/retries.ts';
+import { noteEvent } from '../events.ts';
 import { newId } from '../security/crypto.ts';
 import type { Fetcher, PageResult } from './fetcher.ts';
 import type { Pages } from './pages.ts';
@@ -50,12 +51,17 @@ export function createCrawler(deps: {
 
   /** A crawl cannot outlive the process, so what still says "running" was cut off by a restart. */
   function failInterrupted(): void {
-    const rows = db.prepare(`SELECT id, data FROM crawl_jobs WHERE data LIKE '%"status":"running"%'`).all();
-    for (const { id, data } of rows as { id: string; data: string }[]) {
+    const rows = db
+      .prepare(`SELECT id, site_id AS siteId, data FROM crawl_jobs WHERE data LIKE '%"status":"running"%'`)
+      .all();
+    for (const { id, siteId, data } of rows as { id: string; siteId: string; data: string }[]) {
       const job = JSON.parse(data) as CrawlJob;
       if (job.status !== 'running') continue;
       note(job, job.startUrl, 'The server was restarted');
-      update.run(JSON.stringify({ ...job, status: 'failed', finishedAt: Date.now() }), id);
+      tx(db, () => {
+        update.run(JSON.stringify({ ...job, status: 'failed', finishedAt: Date.now() }), id);
+        noteEvent(db, 'crawl.failed', { siteId, ref: id });
+      });
     }
   }
 
@@ -69,7 +75,10 @@ export function createCrawler(deps: {
     );
     if (active) return structuredClone(active.job);
 
-    const first = fetcher.pageUrl(site, opts.startUrl ?? site.baseUrl);
+    const { urls } = site.settings.behavior.reading;
+    // Chosen single pages are read by themselves: no sitemap, and none of the sources.
+    const single = opts.startUrl === undefined && urls.length > 0 ? urls : null;
+    const first = fetcher.pageUrl(site, opts.startUrl ?? single?.[0] ?? site.baseUrl);
     if (!first) throw new HttpError(400, 'bad_request', 'The start address is not on an allowed website');
     const limit = Math.min(Math.max(Math.floor(opts.maxPages ?? DEFAULT_PAGES), 1), MAX_PAGES);
     const job: CrawlJob = {
@@ -98,8 +107,12 @@ export function createCrawler(deps: {
     const { sources } = site.settings.behavior;
     // From the website's own start page, the accepted sources are read as well. Any other start page stands for itself.
     const isWhole = normalizeUrl(first.href) === normalizeUrl(site.baseUrl);
-    const starts = isWhole ? [first.href, ...sources.filter((url) => !url.includes('*'))] : [first.href];
-    const done = Promise.race([crawl(site, job, starts, limit, abort.signal), cancelled])
+    const starts = single
+      ? single
+      : isWhole
+        ? [first.href, ...sources.filter((url) => !url.includes('*'))]
+        : [first.href];
+    const done = Promise.race([crawl(site, job, starts, !single, limit, abort.signal), cancelled])
       .then(() => {
         job.status = abort.signal.aborted ? 'cancelled' : job.indexed + job.unchanged > 0 ? 'done' : 'failed';
       })
@@ -114,7 +127,11 @@ export function createCrawler(deps: {
           // Until then the database still says "running", so the job stays here to say how it ended.
           retries.run(
             'the end of a crawl',
-            () => update.run(JSON.stringify(job), job.id),
+            () =>
+              tx(db, () => {
+                update.run(JSON.stringify(job), job.id);
+                if (job.status === 'failed') noteEvent(db, 'crawl.failed', { siteId: site.id, ref: job.id });
+              }),
             () => running.delete(job.id),
           );
         } catch (err) {
@@ -131,6 +148,7 @@ export function createCrawler(deps: {
     site: Site,
     job: CrawlJob,
     starts: string[],
+    withSitemap: boolean,
     maxPages: number,
     signal: AbortSignal,
   ): Promise<void> {
@@ -152,10 +170,14 @@ export function createCrawler(deps: {
     let saved = 0;
     let started = 0;
 
-    const enqueue = (address: string, isNext = false) => {
+    const isChosen = (address: string) => fetcher.isChosen(site, address);
+    const isSingle = site.settings.behavior.reading.urls.length > 0;
+
+    /** `isStart`: a start page is read for its links, even when it is not among the chosen pages. */
+    const enqueue = (address: string, isNext = false, isStart = false) => {
       const url = seen.size < MAX_FOUND ? fetcher.pageUrl(site, address) : null;
       const key = url ? normalizeUrl(url.href) : '';
-      if (!url || !key || seen.has(key)) return;
+      if (!url || !key || seen.has(key) || !(isStart || isChosen(url.href))) return;
       seen.add(key);
       queue[isNext ? 'unshift' : 'push']({ address: url.href, isOwn: false });
       job.found = seen.size;
@@ -193,6 +215,8 @@ export function createCrawler(deps: {
         if (visited.has(key)) return;
         visited.add(key);
       }
+      // A chosen path may lead out of the choice. A single page that was asked for is kept wherever it leads.
+      if (!isSingle && !isChosen(result.url)) return;
       const isChanged = await pages.save(site, result, { generate: true });
       found.add(key);
       leaving.delete(key);
@@ -207,7 +231,8 @@ export function createCrawler(deps: {
       job.fetched++;
       let problem = result.type === 'page' ? '' : result.type === 'gone' ? 'HTTP 404' : result.reason;
       try {
-        await apply(address, isOwn, result);
+        // A page outside the choice is neither stored nor removed.
+        if (isChosen(address)) await apply(address, isOwn, result);
       } catch (err) {
         // One page that cannot be stored does not end the crawl.
         problem = 'Could not be stored';
@@ -252,7 +277,8 @@ export function createCrawler(deps: {
     // Short addresses first, so that a page limit keeps the main pages.
     const depth = (url: string) => url.split('/').length;
     for (const start of starts) {
-      enqueue(start);
+      enqueue(start, false, true);
+      if (!withSitemap) continue;
       const listed = await fetcher.sitemap(site, new URL(start).origin, signal);
       for (const url of listed.sort((a, b) => depth(a) - depth(b))) enqueue(url);
     }

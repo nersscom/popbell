@@ -1,6 +1,7 @@
 import type {
   AdminContact,
   AdminConversation,
+  AdminConversationDetail,
   AdminDocument,
   AdminDocumentDetail,
   AdminFaq,
@@ -13,9 +14,12 @@ import type {
   AdminSystem,
   AdminUser,
   ApiError,
+  ApiKey,
+  ApiKeyInput,
+  ApiKeyList,
+  ApiKeyPatch,
   AuditEntry,
   ChannelStatus,
-  ChatMessage,
   CrawlJob,
   ErrorCode,
   IdentitySecret,
@@ -27,6 +31,7 @@ import type {
   LlmInput,
   LlmTestInput,
   LlmTestResult,
+  NewApiKey,
   NotifyTestResult,
   OkResponse,
   Page,
@@ -36,6 +41,7 @@ import type {
   PrepMap,
   PrepSourceDecision,
   PrepStatus,
+  ReplyCheck,
   SayResponse,
   SiteInput,
   UserInput,
@@ -54,6 +60,8 @@ export class RequestError extends Error {
     readonly retryAfter?: number,
     /** Why a file was refused. */
     readonly problem?: FileProblem,
+    /** A message of staff was not sent: somebody has to decide about its translation first. */
+    readonly reply?: ReplyCheck,
   ) {
     super(message);
   }
@@ -108,6 +116,7 @@ async function toError(res: Response): Promise<RequestError> {
     res.status,
     e?.retryAfter,
     e?.problem,
+    e?.reply,
   );
 }
 
@@ -158,7 +167,7 @@ function withQuery(path: string, query: Query): string {
 }
 
 export type ConversationFilter = 'all' | 'unanswered' | 'negative' | 'interested';
-export type ConversationDetail = AdminConversation & { items: ChatMessage[] };
+export type ConversationDetail = AdminConversationDetail;
 
 const get = <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal);
 const enc = encodeURIComponent;
@@ -186,6 +195,12 @@ export const api = {
     request<OkResponse>('DELETE', `users/${enc(id)}`, { password }),
   audit: (offset: number, limit: number, signal?: AbortSignal) =>
     get<Page<AuditEntry>>(withQuery('audit', { offset, limit }), signal),
+
+  keys: (signal?: AbortSignal) => get<ApiKeyList>('keys', signal),
+  /** The only answer that holds the key. */
+  createKey: (input: ApiKeyInput) => request<NewApiKey>('POST', 'keys', input),
+  updateKey: (id: string, change: ApiKeyPatch) => request<ApiKey>('PATCH', `keys/${enc(id)}`, change),
+  deleteKey: (id: string) => request<OkResponse>('DELETE', `keys/${enc(id)}`),
 
   sites: () => get<AdminSite[]>('sites'),
   createSite: (input: SiteInput) => request<AdminSite>('POST', 'sites', input),
@@ -258,7 +273,7 @@ export const api = {
   live: () => get<AdminLive>('live'),
   setAvailable: (on: boolean) => request<AdminLive>('PUT', 'live/available', { on }),
   claim: (id: string) => request<unknown>('POST', `conversations/${enc(id)}/claim`),
-  reply: (id: string, input: { text: string; clientId: string }, signal: AbortSignal) =>
+  reply: (id: string, input: { text: string; clientId: string; confirmed?: string }, signal: AbortSignal) =>
     request<SayResponse>('POST', `conversations/${enc(id)}/messages`, input, signal),
   staffTyping: (id: string) => request<unknown>('POST', `conversations/${enc(id)}/typing`),
   release: (id: string) => request<unknown>('POST', `conversations/${enc(id)}/release`),

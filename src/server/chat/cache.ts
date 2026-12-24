@@ -1,4 +1,5 @@
-import type { Lang, Source } from '../../shared/api.ts';
+import type { Source } from '../../shared/api.ts';
+import type { Translation } from '../../shared/languages.ts';
 import type { Site } from '../contracts.ts';
 import { type Db, tx } from '../db/index.ts';
 import { markNames } from '../knowledge/faq.ts';
@@ -8,13 +9,16 @@ export interface CachedAnswer {
   text: string;
   sources: Source[];
   followups: string[];
+  /** From an extension: the same for the team. */
+  translation?: Translation;
 }
 
 export interface CacheKey {
   site: Site;
   model: string;
   question: string;
-  lang: Lang;
+  /** Everything that says in which language and by which rules it is written. */
+  lang: string;
   /** The model is told the date, so an answer lasts for one day. */
   today: string;
   /** Set when the answer leans on the page the visitor is on. */

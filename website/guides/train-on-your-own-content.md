@@ -33,6 +33,8 @@ Drop the files into the same list, or press “Upload files”. Each file can be
 
 Everything you upload can end up in an answer to a visitor. Leave out purchase prices and internal notes. To replace a file, upload the new one under the same name.
 
+If your facts are spread over emails, old price lists and people's heads, an [AI agent with an API key](let-an-ai-agent-run-it.html) can turn them into documents and upload them. That guide also lists what the material should contain, which is worth reading if you write it yourself.
+
 ## Let AI write the answers
 
 Go to “Prep” and press “Start preparing”. AI reads everything, lists what visitors are likely to ask, and writes an answer to each question from your text. Then every answer is checked. A program compares its quotes, numbers and dates against your text, and the model reviews it once more in a fresh conversation. Answers that pass both checks are published.

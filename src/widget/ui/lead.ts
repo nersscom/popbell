@@ -1,8 +1,8 @@
 import { isReachable } from '../../shared/contact.ts';
-import { RequestError } from '../client.ts';
+import { failure } from '../client.ts';
 import type { Turn } from '../conversation.ts';
 import { fade, h, icon, textButton } from '../dom.ts';
-import { errorText, lang, t } from '../i18n.ts';
+import { errorText, fill, t, uiLang } from '../i18n.ts';
 import type { App } from '../state.ts';
 import { seemsContact } from './contact.ts';
 
@@ -20,7 +20,7 @@ export function createLead(app: App, turn: Turn): LeadView {
   const contact = h('input', {
     class: 'field',
     name: 'contact',
-    autocomplete: lang === 'zh' ? 'tel' : 'email',
+    autocomplete: uiLang === 'zh-Hans' ? 'tel' : 'email',
     maxlength: 120,
     placeholder: t.contact,
     'aria-label': t.contact,
@@ -51,15 +51,20 @@ export function createLead(app: App, turn: Turn): LeadView {
     try {
       // The server adds the question this is about.
       await app.contact({ name: '', contact: value, message: '' });
-      const done = h('p', { class: 'yes', tabindex: -1 }, icon('check'), h('span', {}, t.leadDone(value)));
+      const done = h(
+        'p',
+        { class: 'yes', tabindex: -1 },
+        icon('check'),
+        h('span', {}, fill(t.leadDone, value)),
+      );
       el.replaceChildren(done);
       fade(done);
       done.focus();
-      app.announce(t.leadDone(value));
+      app.announce(fill(t.leadDone, value));
     } catch (err) {
       sent = false;
       submit.disabled = false;
-      complain(errorText(err instanceof RequestError ? err.code : 'network'));
+      complain(errorText(failure(err).code));
     }
   };
   const el = h(

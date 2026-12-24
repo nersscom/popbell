@@ -211,6 +211,13 @@
   padding-top: 18px;
 }
 
+.nav-note {
+  padding: 6px 10px;
+  color: var(--chalk-2);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+}
+
 .nav-link {
   position: relative;
   display: flex;

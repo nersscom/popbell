@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isPublicAddress, limitKey } from '../../../src/server/security/address.ts';
-import { pickClientIp } from '../../../src/server/security/client-ip.ts';
+import {
+  cleanNetwork,
+  exactAddress,
+  isInNetwork,
+  isPublicAddress,
+  limitKey,
+} from '../../../src/server/security/address.ts';
+import { pickClientAddress, pickClientIp } from '../../../src/server/security/client-ip.ts';
 
 describe('isPublicAddress', () => {
   it.each([
@@ -95,5 +101,120 @@ describe('pickClientIp', () => {
   it('reads addresses that carry a port', () => {
     expect(pickClientIp('10.0.0.1', '198.51.100.7:4711', 1)).toBe('198.51.100.7');
     expect(pickClientIp('10.0.0.1', '[2400:3200::1]:4711', 1)).toBe('2400:3200:0:0::/64');
+  });
+});
+
+describe('cleanNetwork', () => {
+  it('keeps one spelling, without the bits that the prefix leaves open', () => {
+    for (const [given, kept] of [
+      ['203.0.113.7', '203.0.113.7'],
+      [' 203.0.113.7/32 ', '203.0.113.7'],
+      ['203.0.113.7/24', '203.0.113.0/24'],
+      ['203.0.113.200/25', '203.0.113.128/25'],
+      ['255.255.255.255/1', '128.0.0.0/1'],
+      ['1.2.3.4/0', '0.0.0.0/0'],
+      ['2001:DB8:0:0::1', '2001:db8::1'],
+      ['2001:db8::1/128', '2001:db8::1'],
+      ['2001:db8:ffff::1/33', '2001:db8:8000::/33'],
+      ['2001:db8::1/0', '::/0'],
+      ['::ffff:203.0.113.7', '203.0.113.7'],
+      ['::ffff:cb00:7107/120', '203.0.113.0/24'],
+    ] as const) {
+      expect(cleanNetwork(given), given).toBe(kept);
+      expect(cleanNetwork(kept)).toBe(kept);
+    }
+  });
+
+  it('refuses everything else', () => {
+    for (const text of [
+      '',
+      'localhost',
+      'example.com',
+      '*',
+      '10.0.0',
+      '10.0.0.*',
+      '10.0.0.1-10.0.0.9',
+      '010.0.0.1',
+      '10.0.0.256',
+      '10.0.0.0/33',
+      '10.0.0.0/',
+      '10.0.0.0/-1',
+      '10.0.0.0/08',
+      '10.0.0.0/+8',
+      '10.0.0.0/8/8',
+      '10.0.0.0/255.0.0.0',
+      '10.0.0.0/ 8',
+      '10.0.0.1:80',
+      '[2001:db8::1]',
+      'fe80::1%eth0',
+      'fe80::%eth0/64',
+      '2001:db8::/129',
+      '2001:db8:::1',
+      '::ffff:10.0.0.0/95',
+    ]) {
+      expect(cleanNetwork(text), text).toBeNull();
+    }
+  });
+});
+
+describe('isInNetwork', () => {
+  const isIn = (address: string, network: string) =>
+    isInNetwork(exactAddress(address)!, cleanNetwork(network)!);
+
+  it('compares as many bits as the prefix says', () => {
+    for (const [address, network, expected] of [
+      ['203.0.113.7', '203.0.113.7', true],
+      ['203.0.113.8', '203.0.113.7', false],
+      ['10.127.255.255', '10.0.0.0/9', true],
+      ['10.128.0.0', '10.0.0.0/9', false],
+      ['203.0.113.127', '203.0.113.0/25', true],
+      ['203.0.113.128', '203.0.113.0/25', false],
+      ['255.1.2.3', '0.0.0.0/0', true],
+      ['2001:db8::1', '2001:db8::/32', true],
+      ['2001:db9::1', '2001:db8::/32', false],
+      ['2001:db8:0:0:8000::', '2001:db8::/65', false],
+      ['2001:db8::7fff:0:0:1', '2001:db8::/65', true],
+      ['2001:db8::2', '2001:db8::1', false],
+      ['::ffff:203.0.113.7', '203.0.113.0/24', true],
+      ['203.0.113.7', '::ffff:203.0.113.0/120', true],
+    ] as const) {
+      expect(isIn(address, network), `${address} in ${network}`).toBe(expected);
+    }
+  });
+
+  it('keeps IPv4 and IPv6 apart', () => {
+    expect(isIn('203.0.113.7', '::/0')).toBe(false);
+    expect(isIn('::ffff:203.0.113.7', '::/0')).toBe(false);
+    expect(isIn('::1', '0.0.0.0/0')).toBe(false);
+  });
+});
+
+describe('pickClientAddress', () => {
+  it('gives the whole address that the last trusted proxy saw', () => {
+    const forged = '1.1.1.1, 2.2.2.2, 198.51.100.7';
+    expect(pickClientAddress('10.0.0.1', forged, 1)).toBe('198.51.100.7');
+    expect(pickClientAddress('10.0.0.1', '6.6.6.6, 198.51.100.7, 10.0.0.2', 2)).toBe('198.51.100.7');
+    expect(pickClientAddress('10.0.0.1', '1.1.1.1, 2400:3200::0:1', 1)).toBe('2400:3200::1');
+    expect(pickClientAddress('10.0.0.1', '[2400:3200::1]:4711', 1)).toBe('2400:3200::1');
+    expect(pickClientAddress('::ffff:9.9.9.9', undefined, 0)).toBe('9.9.9.9');
+    expect(pickClientAddress('fe80::1%eth0', undefined, 0)).toBe('fe80::1');
+  });
+
+  it('takes no guess where limits would', () => {
+    for (const [socket, header, hops] of [
+      [undefined, undefined, 0],
+      ['127.0.0.1', undefined, 1],
+      ['127.0.0.1', '', 1],
+      ['127.0.0.1', '198.51.100.7', 2],
+      ['127.0.0.1', '1.1.1.1, evil', 1],
+      ['127.0.0.1', '1.1.1.1, ', 1],
+      // A proxy that the settings do not mention.
+      ['127.0.0.1', '198.51.100.7', 0],
+      ['::ffff:172.17.0.1', '198.51.100.7', 0],
+    ] as const) {
+      expect(pickClientAddress(socket, header, hops), `${socket} ${header} ${hops}`).toBeNull();
+    }
+    // Nobody hides or changes an address of the internet with a header.
+    expect(pickClientAddress('9.9.9.9', '127.0.0.1', 0)).toBe('9.9.9.9');
   });
 });

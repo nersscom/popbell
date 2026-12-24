@@ -17,6 +17,7 @@ import {
   type Logger,
 } from '../contracts.ts';
 import type { Db } from '../db/index.ts';
+import { noteEvent } from '../events.ts';
 import { decryptSecret, encryptSecret } from '../security/crypto.ts';
 import { ANTHROPIC_MODEL, ANTHROPIC_URL, streamAnthropic } from './anthropic.ts';
 import { eyeTest } from './eyetest.ts';
@@ -66,6 +67,8 @@ const NO_SERVICE: Service = { provider: 'none', baseUrl: '', model: '', apiKey: 
 export const PATIENCE_MS = 8_000;
 /** After a failure a service is asked last for a while, and twice as long after each further one. */
 const REST_MS = 30_000;
+/** A visitor who has just asked is likely to ask again. */
+const VISITOR_MS = 30_000;
 const LONGEST_REST_MS = 600_000;
 /** They say something about one request and nothing about the next. */
 const ABOUT_THE_REQUEST = new Set([400, 413, 422]);
@@ -106,6 +109,8 @@ export function createLlm(deps: {
   let active = resolve();
   /** New settings make new services, and those have no past. */
   const troubles = new WeakMap<Service, Trouble>();
+  let visitorCalls = 0;
+  let visitorAt = 0;
   let seen = read(KV_EYES) as { by: string; images: boolean } | undefined;
 
   function read(key: string): unknown {
@@ -199,7 +204,19 @@ export function createLlm(deps: {
     return [...services.filter((service) => !rests(service)), ...services.filter(rests)];
   }
 
+  function announce(type: 'model.failing' | 'model.recovered', service: Service) {
+    const place = active.backups.indexOf(service);
+    // The settings may have changed while the model was writing.
+    if (place < 0 && service !== active.answers) return;
+    try {
+      noteEvent(db, type, { siteId: null, backup: place < 0 ? null : place });
+    } catch (err) {
+      log.warn('the state of a model could not be written down', { type, error: String(err) });
+    }
+  }
+
   function hasFailed(service: Service, err: LlmError) {
+    if (!troubles.has(service)) announce('model.failing', service);
     const { inARow = 0, restsUntil = 0 } = troubles.get(service) ?? {};
     const now = Date.now();
     // Questions that were under way together fail together. That counts once.
@@ -214,6 +231,25 @@ export function createLlm(deps: {
   }
 
   async function* stream(req: LlmRequest, signal: AbortSignal): AsyncGenerator<LlmEvent> {
+    if (req.use === 'prep') return yield* attempts(req, signal);
+    visitorCalls++;
+    try {
+      yield* attempts(req, signal);
+    } finally {
+      visitorCalls--;
+      visitorAt = Date.now();
+    }
+  }
+
+  function crowded(): boolean {
+    const { answers, prep } = active;
+    // A model of its own for preparing is somewhere else: nothing to make room for.
+    if (origin(prep.baseUrl) !== origin(answers.baseUrl)) return false;
+    const { restsUntil = 0 } = troubles.get(answers) ?? {};
+    return visitorCalls > 0 || Date.now() < Math.max(visitorAt + VISITOR_MS, restsUntil);
+  }
+
+  async function* attempts(req: LlmRequest, signal: AbortSignal): AsyncGenerator<LlmEvent> {
     // Nobody waits for prep. It goes on when its model is back, and costs nothing elsewhere meanwhile.
     const isPrep = req.use === 'prep';
     const services = isPrep ? [active.prep].filter(isReady) : inTurn();
@@ -235,7 +271,7 @@ export function createLlm(deps: {
           if (event.type === 'end') {
             const isEmpty = !isPrep && !isShown;
             if (isEmpty) emptyAnswer(service, event.stopReason);
-            else if (!isPrep) troubles.delete(service);
+            else if (!isPrep && troubles.delete(service)) announce('model.recovered', service);
             if (isEmpty && !isLast) break;
             const { tokensIn, tokensOut } = event;
             yield { ...event, tokensIn: tokensIn + lost.tokensIn, tokensOut: tokensOut + lost.tokensOut };
@@ -519,7 +555,7 @@ export function createLlm(deps: {
       const result: LlmTestResult = { ok: true };
       if (service.provider !== 'none') {
         Object.assign(result, await ask(service, use, 'Reply with the single word OK.'));
-        if (!isPrep) troubles.delete(service);
+        if (!isPrep && troubles.delete(service)) announce('model.recovered', service);
       } else if (isPrep || backup !== undefined || !active.embedding.enabled) {
         throw new LlmError('No model is configured');
       }
@@ -536,6 +572,7 @@ export function createLlm(deps: {
       return inTurn().length > 0;
     },
     stream,
+    crowded,
     embed,
     describe,
     configure,

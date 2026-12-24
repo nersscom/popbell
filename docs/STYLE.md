@@ -72,6 +72,8 @@ When you point to a button or a page, use the exact words that are printed there
 | message | 留言 | Contact details and a question that visitors leave in any other case |
 | owner, editor, agent | 管理员、编辑、客服 | The three roles in the console |
 | evidence | 依据 | The passage of your text that an answer rests on |
+| API key | API 密钥 | Lets a program use the console's functions in place of a person |
+| AI agent | AI 智能体（Agent）, then 智能体 | The program that works with such a key. Never just “agent”: that is a role in the console |
 
 Engineering terms such as chunking, retrieval, session token and SSE appear only in documents for developers.
 

@@ -20,10 +20,11 @@ const PASSAGE = '外形尺寸 42 × 24 × 30 cm';
 describe('with every model down', () => {
   let providers: Awaited<ReturnType<typeof startProviders>>;
   let world: ReturnType<typeof createWorld>;
+  let llm: ReturnType<typeof createLlm>;
   beforeEach(async () => {
     providers = await startProviders();
     world = createWorld();
-    const llm = createLlm({ db: world.db, config: testConfig(), log: silent });
+    llm = createLlm({ db: world.db, config: testConfig(), log: silent });
     llm.configure({
       provider: 'openai',
       baseUrl: DEEPSEEK_URL,
@@ -66,6 +67,13 @@ describe('with every model down', () => {
     providers.scripts.deepSeek = providers.scripts.gemini;
     expect((await world.answer('外形塞得下吗')).message).toMatchObject({ answered: false });
     expect(gaps()).toEqual([{ question: '外形塞得下吗' }]);
+  });
+
+  it('tells preparing to hold back once a visitor has asked', async () => {
+    expect(llm.crowded!()).toBe(false);
+    providers.scripts.deepSeek = { says: ['好的。'] };
+    await world.answer('外形塞得下吗');
+    expect(llm.crowded!()).toBe(true);
   });
 
   it('does not report a question that a page seems to answer', async () => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AdminSite } from '../../shared/api.ts';
 import { pageName, t } from '../i18n/index.ts';
 import { api } from '../lib/api.ts';
+import { extension } from '../lib/extension.ts';
 import { useDebounced, useLoad } from '../lib/hooks.ts';
 import { navigate, type SitePage, sitePath } from '../lib/router.ts';
 import { findSections, isNamed } from '../lib/sections.ts';
@@ -33,9 +34,10 @@ const PAGES: [SitePage, IconName][] = [
   ['settings', 'gear'],
 ];
 type NamedPage = Exclude<SitePage, 'setup'>;
-const SERVER: ['model' | 'team' | 'account', IconName][] = [
+const SERVER: ['model' | 'team' | 'keys' | 'account', IconName][] = [
   ['model', 'model'],
   ['team', 'team'],
+  ['keys', 'key'],
   ['account', 'user'],
 ];
 
@@ -120,8 +122,17 @@ export function Finder({ site }: { site: AdminSite }) {
     ...SERVER.filter(([page]) => mayOpen(page) && isNamed(page, typed)).map(
       ([page, icon]): Hit => ({ key: page, group: s.goTo, icon, title: n[page], run: go(`#/${page}`) }),
     ),
+    ...(extension.value.pages ?? [])
+      .filter(
+        ({ duty, title }) =>
+          can(duty) && Object.values(title).some((v) => v.toLowerCase().includes(typed.toLowerCase())),
+      )
+      .map(({ name, title, icon }): Hit => {
+        const href = `#/extension/${name}`;
+        return { key: href, group: s.goTo, icon, title: title[lang.value], run: go(href) };
+      }),
   ];
-  const sections = findSections(typed, lang.value)
+  const sections = findSections(typed, lang.value, extension.value.settings)
     .filter(({ page }) => mayOpen(page))
     .map(
       ({ page, rest, title, label }): Hit => ({

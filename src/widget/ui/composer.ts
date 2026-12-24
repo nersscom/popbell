@@ -2,6 +2,7 @@ import { HOME } from '../../shared/home.ts';
 import { canHover, h, icon, iconButton, listen, setLabel } from '../dom.ts';
 import { t } from '../i18n.ts';
 import type { App } from '../state.ts';
+import { isTranslated } from '../translation.ts';
 
 export interface Composer {
   readonly el: HTMLElement;
@@ -60,8 +61,9 @@ export function createComposer(app: App, stop: () => void): Composer {
     const usual = app.host ? t.placeholderAny : t.placeholder;
     input.placeholder = app.ui.quote ? t.placeholderQuote : state ? t.placeholderHuman : usual;
     input.setAttribute('aria-label', input.placeholder);
+    const newest = app.chat.turns.filter(({ role }) => role === 'assistant').pop();
     // What a person writes is not from the AI.
-    const byAi = state?.stage !== 'active' && t.notice;
+    const byAi = state?.stage !== 'active' && (isTranslated(newest) ? t.noticeTranslated : t.notice);
     notice.textContent = [byAi, disclosure].filter(Boolean).join(' · ');
     // Advice for the moment of typing. Next to a disclosure there is no room for it.
     if (length && !state && !disclosure) aside.textContent = t.noSecrets;

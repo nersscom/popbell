@@ -4,9 +4,12 @@ const { copyLink } = require('./lib/clipboard');
 const { accentStyle } = require('./lib/color');
 const { linkAddresses } = require('./lib/markdown');
 const { baseInfo, isOld, isReleased, room } = require('./lib/phone');
+const { isTranslated, readingsOf, readingView } = require('./lib/translation');
 const { errorText, noticeText, setupHint, wordsFor } = require('./lib/words');
 
 const RENDER_MS = 60;
+/** A message to staff that is on its way for longer than this gets a sign that says so. */
+const SENDING_MS = 1000;
 /** Farther from the end than this, a button leads back to it. */
 const FAR = 160;
 const MAX_VARS = 20;
@@ -81,6 +84,7 @@ Component({
     over: false,
     human: false,
     placeholder: '',
+    notice: '',
     disclosure: '',
     branding: false,
     // The contact form
@@ -115,6 +119,8 @@ Component({
     attached() {
       this.view = this.data;
       this.newest = '';
+      /** Keys of the messages that the visitor reads in the original. */
+      this.originals = new Set();
       this.onScreen = true;
       this.onTheme = () => this.render();
       if (wx.onThemeChange) wx.onThemeChange(this.onTheme);
@@ -122,6 +128,7 @@ Component({
     },
     detached() {
       clearTimeout(this.timer);
+      clearTimeout(this.slow);
       this.timer = -1;
       this.unlisten();
       if (wx.offThemeChange) wx.offThemeChange(this.onTheme);
@@ -137,6 +144,7 @@ Component({
     },
     hide() {
       this.onScreen = false;
+      clearTimeout(this.slow);
       this.setData({ awake: false });
     },
   },
@@ -237,6 +245,11 @@ Component({
       const patch = changes(this.view, view);
       this.view = { ...this.view, ...view };
       if (Object.keys(patch).length) this.setData(patch);
+      clearTimeout(this.slow);
+      const fresh = app.chat.turns.find((turn) => turn.delivery === 'sending' && !isSlow(turn));
+      if (fresh && this.onScreen) {
+        this.slow = setTimeout(() => this.render(), fresh.createdAt + SENDING_MS - Date.now());
+      }
       this.followStaff();
       this.report();
     },
@@ -271,7 +284,7 @@ Component({
         unread: !!news,
         tip: news && {
           title: (news.mode === 'human' && news.author) || t.unread,
-          text: news.mode === 'human' ? news.text : noticeText(t, news),
+          text: news.mode === 'human' ? readingsOf(news).text : noticeText(t, news),
         },
       };
     },
@@ -290,7 +303,7 @@ Component({
         now: this.properties.pageTitle,
         problem: config ? '' : problemText(t, app.problem),
         hello: config && empty ? helloView(t, app.suggestions, welcome, subtitle) : null,
-        groups: groupsView(t, app),
+        groups: groupsView(t, app, this.originals),
         next: withPerson ? [] : nextQuestions(turns),
         strip: stripView(t, human),
         // Keeps the newest question at the top of the panel while the answer grows below it, without any scrolling.
@@ -303,6 +316,7 @@ Component({
       const { config, human, chat } = app;
       const t = wordsFor(app.lang);
       const max = config ? config.maxQuestionChars : 500;
+      const newest = chat.turns.filter(({ role, mode }) => role === 'assistant' && mode !== 'notice').pop();
       const length = Array.from(app.draft.trim()).length;
       // An answer that is still being written does not keep the visitor from writing to a person.
       const busy = chat.busy && !human.state;
@@ -313,6 +327,7 @@ Component({
         over: length > max,
         human: !!human.state,
         placeholder: human.state ? t.placeholderHuman : t.placeholder,
+        notice: newest && isTranslated(newest) ? t.page.noticeTranslated : t.page.notice,
         disclosure: config ? config.appearance.disclosure : '',
         branding: !!config && config.appearance.showBranding,
       };
@@ -527,6 +542,11 @@ Component({
       app.resend(app.chat.turns.find((turn) => turn.key === dataset.key));
     },
 
+    switchReading({ currentTarget: { dataset } }) {
+      if (!this.originals.delete(dataset.key)) this.originals.add(dataset.key);
+      this.render();
+    },
+
     tapSpan({ currentTarget: { dataset } }) {
       if (dataset.url) copyLink(this.app, dataset.url);
     },
@@ -613,8 +633,10 @@ function helloView(t, suggestions, welcome, subtitle) {
   };
 }
 
+const isSlow = ({ createdAt }) => Date.now() - createdAt >= SENDING_MS;
+
 /** A group is a question and everything until the next one. */
-function groupsView(t, app) {
+function groupsView(t, app, originals) {
   const { turns } = app.chat;
   const titles = turns.filter(({ role, pageTitle }) => role === 'user' && pageTitle).map((x) => x.pageTitle);
   const travelled = new Set(titles).size > 1;
@@ -627,20 +649,26 @@ function groupsView(t, app) {
       kind: 'answer',
       text: '',
       note: '',
+      sending: false,
       again: false,
       spans: [],
+      line: '',
+      button: '',
       author: '',
       face: '',
     };
     if (turn.role === 'user') {
       view.kind = 'question';
       view.text = turn.text;
-      // A message that is just being sent looks as if it had arrived: it nearly always does.
+      // A message that is just being sent looks at first as if it had arrived: it nearly always does.
+      view.sending = turn.delivery === 'sending' && isSlow(turn);
       if (turn.delivery && turn.delivery !== 'sending') view.note = t.page.notSent;
       view.again = turn.delivery === 'failed';
     } else if (turn.mode === 'human') {
       view.kind = 'staff';
-      view.spans = linkAddresses(turn.text, (url) => app.link(url, []));
+      const { text, line, button } = readingView(t, turn, originals.has(turn.key));
+      Object.assign(view, { line, button });
+      view.spans = linkAddresses(text, (url) => app.link(url, []));
       view.author = author === turn.author ? '' : turn.author || '';
       view.face = (Array.from(view.author)[0] || '').toUpperCase();
     } else if (turn.mode === 'notice') {

@@ -5,7 +5,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { createServer, type Server } from 'node:http';
+import { createServer, request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -46,6 +46,10 @@ let shop: Server;
 let shopUrl: string;
 let strangerUrl: string;
 let llm: Awaited<ReturnType<typeof startMockLlm>>;
+/** The way to the model. It takes as long as `thinking`. */
+let gate: Server;
+let gateUrl: string;
+let thinking = Promise.resolve();
 let child: ChildProcess;
 let base: string;
 let dataDir: string;
@@ -71,6 +75,17 @@ beforeAll(async () => {
   shopUrl = `http://www.example.test:${port}`;
   strangerUrl = `http://docs.example.test:${port}`;
   llm = await startMockLlm({ delay: 5 });
+  gate = createServer(async (req, res) => {
+    await thinking;
+    const { method, headers } = req;
+    const onward = request(`${llm.url}${req.url}`, { method, headers }, (answer) => {
+      res.writeHead(answer.statusCode!, answer.headers);
+      answer.pipe(res);
+    });
+    onward.on('error', () => res.destroy());
+    req.pipe(onward);
+  });
+  gateUrl = await listen(gate);
   dataDir = mkdtempSync(join(tmpdir(), 'popbell-e2e-'));
   base = await startPopbell();
   const login = await fetch(`${base}/admin/api/login`, json({ password: PASSWORD }));
@@ -90,6 +105,7 @@ afterAll(async () => {
   await browser?.close();
   child?.kill('SIGKILL');
   shop?.close();
+  gate?.close();
   await llm?.close();
   if (dataDir) rmSync(dataDir, { recursive: true, force: true });
 });
@@ -124,6 +140,29 @@ describe('the chat page', () => {
     expect(column.width).toBeLessThanOrEqual(720);
     expect(Math.abs(column.x * 2 + column.width - width)).toBeLessThan(20);
     expect(await sidewaysScroll(page)).toBe(0);
+    await close();
+  });
+
+  it.each([
+    ['a phone', PHONE],
+    ['a desktop', DESKTOP],
+  ])('shows on %s that it is at work while the model takes its time', async (_name, options) => {
+    let answer = () => {};
+    thinking = new Promise((resolve) => {
+      answer = resolve;
+    });
+    const { page, close } = await visit('', options);
+    const status = page.locator('.status:visible');
+    // Another question than elsewhere: an answer that the server has kept needs no model.
+    await ask(page, `电池保修多久？用在${_name}上`);
+    await status.locator('.dots').waitFor();
+    await expect.poll(() => status.innerText()).toBe('正在思考怎么回答');
+    await expect.poll(() => status.innerText()).toBe('这次花的时间比平时长。');
+    // The server has turned to the next way of answering by now, or still waits: the sign stays until there is text.
+    answer();
+    await page.locator('.a .acts').waitFor();
+    expect(await status.count()).toBe(0);
+    expect(await page.locator('.a').innerText()).toContain('3 年');
     await close();
   });
 
@@ -454,7 +493,7 @@ async function startPopbell(): Promise<string> {
       POPBELL_ALLOW_PRIVATE_NETWORK: '1',
       POPBELL_TRUST_PROXY: '1',
       POPBELL_LLM_PROVIDER: 'openai',
-      POPBELL_LLM_BASE_URL: `${llm.url}/v1`,
+      POPBELL_LLM_BASE_URL: `${gateUrl}/v1`,
       POPBELL_LLM_MODEL: 'mock',
     },
     stdio: ['ignore', 'ignore', 'inherit'],

@@ -9,6 +9,8 @@ import { pkg } from './build.mjs';
 
 /** No version in it: a new version unpacked in the same place finds .env and data/ of the old one. */
 const ROOT = 'popbell';
+/** The archive is for everybody and is under the license in it. An add-on goes its own way, with its documents. */
+const LEFT_OUT = ['**/node_modules/**', '**/enterprise/**'];
 const COPIED = [
   'dist/**',
   'integrations/**',
@@ -56,7 +58,7 @@ export function bundleFiles() {
     ['.dockerignore', Buffer.from('*\n!dist\n!package.json\n')],
     ['package.json', Buffer.from(runtimePackage(pkg))],
   ]);
-  for (const path of globSync(COPIED, { exclude: ['**/node_modules/**'] }))
+  for (const path of globSync(COPIED, { exclude: LEFT_OUT }))
     if (statSync(path).isFile()) files.set(path, readFileSync(path));
   // The website brings its pictures in dist/. These are the ones that the documents show.
   const documents = [...files].filter(([path]) => path.endsWith('.md')).map(([, data]) => data.toString());
@@ -69,7 +71,13 @@ export function bundleFiles() {
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
-/** The tar format of 1988, which every system reads. Owner, time and order are fixed. */
+/**
+ * A moment between 2000 and 2020 that depends only on the content. Docker takes a file with the same size and time for
+ * unchanged: with one time for all, an upgrade would keep the old package.json, whose size never changes.
+ */
+const timeOf = (data) => 946_684_800 + (Number.parseInt(sha256(data).slice(0, 8), 16) % 631_152_000);
+
+/** The tar format of 1988, which every system reads. Owner and order are fixed, and the time follows from the content. */
 export function tar(files) {
   const blocks = [];
   for (const [path, data] of files) {
@@ -81,8 +89,7 @@ export function tar(files) {
     header.write('0000000\0', 108);
     header.write('0000000\0', 116);
     header.write(`${data.length.toString(8).padStart(11, '0')}\0`, 124);
-    // 2000-01-01. Some programs warn about files from 1970.
-    header.write(`${(946_684_800).toString(8).padStart(11, '0')}\0`, 136);
+    header.write(`${timeOf(data).toString(8).padStart(11, '0')}\0`, 136);
     header.write('        ', 148);
     header.write('0', 156);
     header.write('ustar\x0000', 257);

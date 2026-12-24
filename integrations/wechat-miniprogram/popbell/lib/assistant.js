@@ -335,9 +335,10 @@ function createAssistant(server, site) {
       return safeLink(url, me.config.linkHosts.concat(hosts.filter(Boolean)));
     },
 
-    answerText(turn) {
+    /** `text`: what of it is on the screen. */
+    answerText(turn, text) {
       const sourceOf = (n) => ((turn.sources || []).some((source) => source.n === n) ? n : 0);
-      return plainText(parseMarkdown(turn.text, { link: () => null, sourceOf }));
+      return plainText(parseMarkdown(text, { link: () => null, sourceOf }));
     },
 
     /** The mini program went to the background, or is back. */

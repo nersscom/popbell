@@ -281,6 +281,39 @@ describe('answer pipeline', () => {
       expect([tokens_in, tokens_out, world.usage.tokens, world.reserved]).toEqual([200, 40, 240, 0]);
     });
 
+    it('comes first for a question in another language than the passages', async () => {
+      const bundle = hit({ title: 'G1 套装', text: 'G1 入门套装含机器和生豆，¥999' });
+      const single = hit({ chunkId: 7, title: '价格', text: 'G1 单机 ¥899，含一把豆勺' });
+      world.knowledge.hits = [bundle];
+      world.llm.script = inTurn((req, signal) => {
+        world.knowledge.hits = [single, bundle];
+        return says('G1 单机 价格')(req, signal);
+      }, says('Le G1 coûte ¥899 [1]'));
+      const { message } = await world.answer('Quel est le prix du G1 ?');
+      expect(message).toMatchObject({ mode: 'llm', answered: true, text: 'Le G1 coûte ¥899 [1]' });
+      expect(world.knowledge.queries).toContain('G1 单机 价格');
+      expect(world.llm.requests).toHaveLength(2);
+    });
+
+    it('asks for the question itself in the language of the website, and only when that is another one', async () => {
+      world.db
+        .prepare(
+          `INSERT INTO documents (id, site_id, kind, url, title, headings, content, content_hash, state, created_at, updated_at)
+           VALUES ('doc_p', ?, 'page', 'https://shop.example/p', '价格与订阅', '["入门套装","运费说明"]', '价格', 'h', 'ready', 1, 1)`,
+        )
+        .run(world.site.id);
+      const told = async (question: string, session: string) => {
+        world.llm.requests = [];
+        world.knowledge.hits = [];
+        await world.answer(question, { session: world.newSession(session) });
+        return world.llm.requests[0]!.system;
+      };
+      const rule =
+        "The first line is the visitor's question itself, translated faithfully into Simplified Chinese";
+      expect(await told('Quel est le prix du G1 ?', 'fr')).toContain(rule);
+      expect(await told('G1 的价格是多少', 'zh')).not.toContain('The first line is');
+    });
+
     it('replaces an answer that says nothing was found, before anyone has seen it', async () => {
       world.knowledge.hits = [hit({ text: '四周距墙 15 cm，机器放平' }), SIZE];
       world.llm.script = inTurn(
@@ -930,4 +963,17 @@ describe('conversation', () => {
       vi.useRealTimers();
     }
   });
+});
+
+it('asks a second time for other searches when the first call fails', async () => {
+  const world = createWorld();
+  let calls = 0;
+  world.llm.script = (req, signal) => {
+    if (++calls > 1) return says('外形尺寸')(req, signal);
+    throw new LlmError('Overloaded', '', { status: 503, retryable: true });
+  };
+  const { message } = await world.answer('外形塞得下吗');
+  expect(calls).toBe(2);
+  expect(message.text).toBe(PHRASES.zh.noAnswer);
+  await world.chat.close();
 });

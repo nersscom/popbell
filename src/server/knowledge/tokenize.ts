@@ -8,6 +8,17 @@ const RUNS = new RegExp(
   `[${CJK}]+|[^\\s\\p{P}\\p{S}${CJK}]+(?:[-_.,/'’&@+][^\\s\\p{P}\\p{S}${CJK}]+)*[+#]*`,
   'gu',
 );
+/** Thai, Lao, Khmer and Burmese are written without spaces between words. */
+const UNSPACED =
+  /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}][\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{M}]*/gu;
+/**
+ * Marks on these letters are accents or vowel signs that people leave out when they type: "café" and "cafe" are one word. In all other
+ * scripts a mark is a letter like any other: without them कीमत would be कमत.
+ */
+const ACCENTED =
+  /(?<=[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Hebrew}\p{Script=Arabic}]\p{M}*)\p{M}/gu;
+/** A horn, a hook above, a dot below, or two marks on one letter. Only Vietnamese has them, and there they make another word. */
+const VIETNAMESE = /\p{Script=Latin}(?:\p{M}*[\u031b\u0309\u0323]|\p{M}{2})/u;
 const MAX_TERM = 40;
 
 export interface Word {
@@ -40,9 +51,24 @@ export function tokenize(text: string): string[] {
 export function splitRuns(text: string): Word[][] {
   const runs: Word[][] = [];
   for (const [run] of normalize(text).matchAll(RUNS)) {
-    runs.push(IS_CJK.test(run) ? cjkWords(run) : [latinWord(run)]);
+    if (IS_CJK.test(run)) runs.push(cjkWords(run));
+    else runs.push(unspacedWords(run) ?? [latinWord(run)]);
   }
   return runs;
+}
+
+/** The words of "G1ราคาเท่าไหร่". Null when the run has nothing in such a script. */
+function unspacedWords(run: string): Word[] | null {
+  const words: Word[] = [];
+  let at = 0;
+  for (const { 0: text, index } of run.matchAll(UNSPACED)) {
+    if (index > at) words.push(latinWord(run.slice(at, index)));
+    for (const { segment } of segmenter.segment(text)) words.push(latinWord(segment));
+    at = index + text.length;
+  }
+  if (at === 0) return null;
+  if (at < run.length) words.push(latinWord(run.slice(at)));
+  return words;
 }
 
 export function normalize(text: string): string {
@@ -85,9 +111,21 @@ function cjkWord(word: string): Word {
 }
 
 function latinWord(raw: string): Word {
+  const apart = raw.normalize('NFD');
+  const word = plainWord(apart.replace(/\p{M}/gu, ''));
+  const kept = VIETNAMESE.test(apart) ? apart : apart.replace(ACCENTED, '');
+  if (!/\p{M}/u.test(kept)) return word;
+  // The word as it is written comes first. Without its marks it is weaker evidence, for those who type none, and it is what texts have
+  // that were indexed before the marks counted.
+  return { ...word, tokens: [spelled(kept)], parts: word.tokens, stop: false };
+}
+
+/** With each mark as letters and digits, because the index takes nothing else for a part of a word. */
+const spelled = (word: string) =>
+  word.slice(0, MAX_TERM).replace(/[^\p{L}\p{N}]/gu, (mark) => `ː${mark.codePointAt(0)!.toString(36)}`);
+
+function plainWord(raw: string): Word {
   const term = raw
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
     .normalize('NFC')
     .replace(/['’]s$/, '')
     .slice(0, 200);

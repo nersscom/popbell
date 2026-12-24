@@ -10,7 +10,7 @@ import type {
   SayResponse,
   TypingRequest,
 } from '../shared/api.ts';
-import { type Client, RequestError } from './client.ts';
+import { type Client, failure } from './client.ts';
 import { type Conversation, type TabMessage, type Turn, written } from './conversation.ts';
 import type { Session } from './session.ts';
 
@@ -139,9 +139,10 @@ export function createHuman(opts: HumanOptions): Human {
       held.push(message);
       return;
     }
-    if (!chat.add(message)) return;
+    const isNew = chat.add(message);
+    if (mine && (isNew || message.translation)) broadcast({ type: 'said', message });
+    if (!isNew) return;
     if (message.mode === 'human') endNote('typing');
-    if (mine) broadcast({ type: 'said', message });
     opts.arrived(message);
   };
 
@@ -362,5 +363,3 @@ export function createHuman(opts: HumanOptions): Human {
     clear,
   };
 }
-
-const failure = (err: unknown) => (err instanceof RequestError ? err : new RequestError('network'));

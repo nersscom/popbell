@@ -31,19 +31,23 @@ const RULES: Rule[] = [
 ];
 
 /** Masks email addresses, phone numbers, bank cards and Chinese ID numbers. Prices, dates and order numbers stay. */
-export function redactPii(text: string): string {
+export const redactPii = (text: string): string => markPii(text, (label) => label);
+
+/** The same with a mark of the caller's choice for each of them, for a text in which they are put back later. */
+export function markPii(text: string, name: (label: string, value: string) => string): string {
   let out = text;
   // Searched instead of the text. Both have the same length, so positions agree.
   let plain = halfWidth(text);
   for (const [pattern, label, isReal = () => true] of RULES) {
     const found = [...plain.matchAll(pattern)].filter(([match]) => isReal(match));
     if (found.length === 0) continue;
+    const labels = found.map(({ index, 0: match }) => name(label, out.slice(index, index + match.length)));
     const mask = (from: string) => {
       let end = 0;
-      const kept = found.map(({ index, 0: match }) => {
+      const kept = found.map(({ index, 0: match }, i) => {
         const before = from.slice(end, index);
         end = index + match.length;
-        return before + label;
+        return before + labels[i];
       });
       return kept.join('') + from.slice(end);
     };

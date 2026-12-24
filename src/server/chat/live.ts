@@ -2,19 +2,36 @@ import type { ChatMessage, Source, StreamEvent } from '../../shared/api.ts';
 
 /** One running answer and everyone who watches it. It never waits for its watchers. */
 export class LiveAnswer {
-  readonly controller = new AbortController();
+  readonly controller: AbortController;
   /** Tokens of all requests made for this answer. */
-  readonly cost = { tokensIn: 0, tokensOut: 0 };
+  readonly cost: { tokensIn: number; tokensOut: number };
+  /** There are first words, whether or not the visitor sees them yet. */
+  hasBegun = false;
   private readonly watchers = new Set<(event: StreamEvent) => void>();
   /** Set once sources were announced, so that late watchers get them too. */
   private announced = false;
   private stage: 'searching' | 'writing' = 'searching';
+  private readonly startedAt = performance.now();
 
   constructor(
     readonly question: ChatMessage,
     readonly message: ChatMessage,
-    private readonly startedAt = performance.now(),
-  ) {}
+    /** False for one that somebody only tries out: then nothing about it goes into the database. */
+    readonly isKept = true,
+    /** This one is a sheet for that answer, see `sheet`. */
+    private readonly answer: LiveAnswer | null = null,
+  ) {
+    this.controller = answer?.controller ?? new AbortController();
+    this.cost = answer?.cost ?? { tokensIn: 0, tokensOut: 0 };
+  }
+
+  /**
+   * For words that have to be checked before anybody sees them. Whoever stops the answer stops the sheet, and what it costs counts
+   * for the answer.
+   */
+  sheet(): LiveAnswer {
+    return new LiveAnswer(this.question, { ...this.message, text: '', sources: [] }, false, this);
+  }
 
   get watcherCount(): number {
     return this.watchers.size;
@@ -25,6 +42,7 @@ export class LiveAnswer {
   }
 
   writing(): void {
+    this.answer?.writing();
     this.stage = 'writing';
     this.send({ type: 'status', stage: 'writing' });
   }
@@ -37,6 +55,8 @@ export class LiveAnswer {
 
   append(text: string): void {
     if (!text) return;
+    this.hasBegun = true;
+    if (this.answer) this.answer.hasBegun = true;
     this.message.firstTokenMs ??= this.elapsedMs;
     this.message.text += text;
     this.send({ type: 'delta', text });

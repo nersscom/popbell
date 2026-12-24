@@ -239,22 +239,22 @@ export const WEBSITE: OwnSite = {
         'Is the script loaded asynchronously?',
       ],
       answer:
-        'Visitors see your page as soon as before, because it does not wait for the script. The script is 45 KB compressed and loads asynchronously, so it adds a little until everything has loaded.',
+        'Visitors see your page as soon as before, because it does not wait for the script. The script is 47 KB compressed and loads asynchronously, so it adds a little until everything has loaded.',
       from: {
         file: 'details.html',
         heading: 'Does it slow down my website?',
-        quote: 'Your page appears without waiting for the script, which is 45 KB compressed.',
+        quote: 'Your page appears without waiting for the script, which is 47 KB compressed.',
       },
     },
     {
       question: '会拖慢我的网站吗？',
       variants: ['脚本有多大？', '会影响网页打开速度吗？', '脚本是异步加载的吗？'],
       answer:
-        '访客看到网页的时间不会变晚，因为网页不用等它。脚本压缩后 45 KB，异步加载，所以整页加载完会稍晚一点。',
+        '访客看到网页的时间不会变晚，因为网页不用等它。脚本压缩后 47 KB，异步加载，所以整页加载完会稍晚一点。',
       from: {
         file: 'details.zh.html',
         heading: '会拖慢我的网站吗？',
-        quote: '网页照常显示，不用等这段脚本，它压缩后有 45 KB。',
+        quote: '网页照常显示，不用等这段脚本，它压缩后有 47 KB。',
       },
     },
     {
@@ -310,6 +310,67 @@ export const WEBSITE: OwnSite = {
       ],
       answer:
         '能在所有页面上加一段脚本的网站都可以用。多数建站工具里有“自定义代码”或“页脚代码”这样的地方，把那一行贴进去就行。具体步骤见 [WordPress](/guides/wordpress-ai-chatbot.zh.html)、[Shopify](/guides/shopify-ai-chatbot.zh.html) 和 [Vue、React](/guides/react-nextjs-vue-chat.zh.html) 的指南。没有网站，也可以单独开一个聊天页，发链接或二维码，或者接进微信小程序和 iOS、Android、鸿蒙 App。',
+    },
+    {
+      question: 'Can an AI agent manage it for me?',
+      variants: [
+        'Who looks after it every week?',
+        'Can an AI agent run the console?',
+        'Is there an API for the console?',
+        'Can I use it with my own AI agent?',
+        'Does Popbell have API keys?',
+      ],
+      answer:
+        'Yes, with an API key that you make in the console. Your agent can then upload material and start Prep, add missing answers, and report how many questions and leads there were. The agent isn’t part of Popbell: you bring your own, and any that can send HTTP requests will do. You choose the role of the key, the addresses it works from and its end date. How to set it up is in [this guide](/guides/let-an-ai-agent-run-it.html).',
+      from: {
+        file: 'index.html',
+        heading: 'Your own AI agent can do the weekly work in the console, with an API key',
+        quote:
+          'The agent isn’t part of Popbell: you bring your own, and any that can send HTTP requests will do.',
+      },
+    },
+    {
+      question: '能让 AI 智能体替我打理后台吗？',
+      variants: [
+        '每周谁来打理？',
+        '可以用 Agent 管理后台吗',
+        '后台有 API 吗',
+        '能接我自己的智能体吗',
+        '有没有 API 密钥',
+      ],
+      answer:
+        '可以，在后台开一个 API 密钥交给它就行。智能体能上传资料、开始备课，给没答上的问题补答案，也能汇报问了多少、来了几条线索。智能体不是 Popbell 自带的，用你自己的，只要它能发 HTTP 请求。密钥是什么角色、从哪些地址能用、什么时候到期，都由你定。做法见[这一篇](/guides/let-an-ai-agent-run-it.zh.html)。',
+      from: {
+        file: 'zh.html',
+        heading: '每周要打理的事，开一个 API 密钥，就能交给你的 AI 智能体',
+        quote: '智能体不是 Popbell 自带的，用你自己的就行，只要它能发 HTTP 请求。',
+      },
+    },
+    {
+      question: 'What can an API key not do?',
+      variants: [
+        'Is it safe to give an AI agent an API key?',
+        'What happens if the API key is stolen?',
+        'How do I revoke an API key?',
+      ],
+      answer:
+        'It can’t make or change API keys, change passwords or touch owner accounts, and it never allows more than the account that made it. You can limit it to certain addresses and let it end on a date. “Activity” lists changed settings, content that was added, changed or deleted, and exports, but not what was only read. If a key may be in the wrong hands, revoke it in the console: the next request is refused.',
+      from: {
+        file: 'details.html',
+        heading: 'With an API key, an AI agent can do almost everything a person does in the console',
+        quote: 'Making and changing API keys, changing passwords, and everything about owner accounts.',
+      },
+    },
+    {
+      question: 'API 密钥不能做什么？',
+      variants: ['把 API 密钥给智能体安全吗', 'API 密钥泄露了怎么办', '怎么撤销 API 密钥'],
+      answer:
+        '不能新建和修改 API 密钥，不能改密码，也动不了管理员账户，权限不会超过开它的那个账户。可以限定从哪些地址能用，也可以定一个到期的日子。用它改过的设置，加了、改了和删了的内容，导出过什么，“操作记录”里都有，只是看过的不记。怀疑泄露了，就在后台撤销，下一次请求就会被拒绝。',
+      from: {
+        file: 'details.zh.html',
+        heading: '有了 API 密钥，AI 智能体能做后台里的大部分事',
+        quote: '新建和修改 API 密钥，改密码，以及和管理员账户有关的一切。',
+      },
     },
     {
       question: 'Is there a mobile app for the support team?',
@@ -409,7 +470,7 @@ export const WEBSITE: OwnSite = {
         'How does privacy work?',
       ],
       answer:
-        'Conversations, leads and the knowledge base stay on your own server. If you connect an AI model, each question goes to the provider you chose together with matching passages and the last few messages. Email addresses, card numbers and usual phone number formats are masked first, while names and postal addresses are not. With a model on your own machine, no question leaves your server.',
+        'Conversations, leads and the knowledge base stay on your own server. If you connect an AI model, each question goes to the provider you chose together with matching passages and the last few messages. Email addresses, card numbers and usual phone number formats are masked first, while names and postal addresses are not. With a model on your own machine, Popbell sends no question to anybody. If you give an AI agent an API key, what it reads goes to its own model.',
       from: {
         file: 'index.html',
         heading:
@@ -421,7 +482,7 @@ export const WEBSITE: OwnSite = {
       question: '数据存在哪里？',
       variants: ['访客的数据会传到哪里？', '数据安全吗？', '隐私怎么保护？'],
       answer:
-        '对话、线索和知识库都存在你自己的服务器上。接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商；手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。接自己机器上的模型，提问就不会发给别人。',
+        '对话、线索和知识库都存在你自己的服务器上。接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商；手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。接自己机器上的模型，Popbell 就不会把提问发给别人。如果给 AI 智能体开了 API 密钥，它读到的内容会发给它自己用的模型。',
       from: {
         file: 'zh.html',
         heading: '对话存在你自己的服务器上，手机号和邮箱先遮住，再发给大模型',

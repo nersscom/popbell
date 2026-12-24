@@ -65,7 +65,7 @@ export function cleanName(value: unknown): string {
     .trim();
 }
 
-function cleanRole(value: unknown): Role {
+export function cleanRole(value: unknown): Role {
   if (!ROLES.includes(value as Role)) throw badRequest(`role must be one of ${ROLES.join(', ')}`);
   return value as Role;
 }

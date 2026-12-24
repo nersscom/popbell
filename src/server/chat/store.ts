@@ -1,5 +1,6 @@
 import type { AnswerMode, ChatMessage, Lang, Source } from '../../shared/api.ts';
 import { type Db, tx } from '../db/index.ts';
+import { noteEvent } from '../events.ts';
 import type { Turn } from './prompt.ts';
 import { smallTalk, wantsPerson } from './question.ts';
 
@@ -299,11 +300,27 @@ export function askedQuestions(db: Db, answerId: string): string[] {
 /** Groups questions the site could not answer. Ignored ones stay ignored; resolved ones open again. */
 export function recordGap(
   db: Db,
-  gap: { id: string; siteId: string; norm: string; question: string; pageUrl: string | null },
+  gap: {
+    id: string;
+    siteId: string;
+    norm: string;
+    question: string;
+    pageUrl: string | null;
+    conversationId: string;
+  },
 ): void {
-  db.prepare(
-    `INSERT INTO gaps (id, site_id, norm, question, page_url, last_at) VALUES (?, ?, ?, ?, ?, ?)
+  const before = db
+    .prepare('SELECT status FROM gaps WHERE site_id = ? AND norm = ?')
+    .get(gap.siteId, gap.norm) as { status: string } | undefined;
+  const { id } = db
+    .prepare(
+      `INSERT INTO gaps (id, site_id, norm, question, page_url, last_at) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT (site_id, norm) DO UPDATE SET count = count + 1, last_at = excluded.last_at,
-       status = CASE status WHEN 'resolved' THEN 'open' ELSE status END`,
-  ).run(gap.id, gap.siteId, gap.norm, gap.question, gap.pageUrl, Date.now());
+       status = CASE status WHEN 'resolved' THEN 'open' ELSE status END RETURNING id`,
+    )
+    .get(gap.id, gap.siteId, gap.norm, gap.question, gap.pageUrl, Date.now()) as { id: string };
+  // The same question again is no news while it is on the list.
+  if (!before || before.status === 'resolved') {
+    noteEvent(db, 'question.unanswered', { siteId: gap.siteId, conversationId: gap.conversationId, ref: id });
+  }
 }

@@ -33,7 +33,7 @@ export function formatRelative(at: number, lang: Lang, now = Date.now()): string
   return formatDate(at, lang, now);
 }
 
-function formatDate(at: number, lang: Lang, now = Date.now()): string {
+export function formatDate(at: number, lang: Lang, now = Date.now()): string {
   const sameYear = new Date(at).getFullYear() === new Date(now).getFullYear();
   return new Date(at).toLocaleDateString(locale(lang), {
     month: 'short',

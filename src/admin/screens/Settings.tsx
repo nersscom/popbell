@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   type AdminSite,
   DEFAULT_SETTINGS,
@@ -10,6 +10,7 @@ import {
 import { describeError, t } from '../i18n/index.ts';
 import { isOrigin, readAddress } from '../lib/address.ts';
 import { api } from '../lib/api.ts';
+import { extension, type FormPart } from '../lib/extension.ts';
 import { formatNumber } from '../lib/format.ts';
 import { useAction, useForm } from '../lib/hooks.ts';
 import { inRange, LIMIT_FIELDS } from '../lib/limits.ts';
@@ -98,10 +99,19 @@ export function Settings({ site, rest }: { site: AdminSite; rest: string[] }) {
   const s = t.value.settings;
   const { name, baseUrl, allowedOrigins, behavior, limits, privacy } = form.value;
   const section = rest[0];
+  const place = extension.value.settings;
+  const part = useRef<FormPart | null>(null);
+  const [partState, setPartState] = useState({ dirty: false, invalid: false });
+  const takePart = (next: FormPart) => {
+    part.current = next;
+    const { dirty, invalid } = next;
+    if (dirty !== partState.dirty || invalid !== partState.invalid) setPartState({ dirty, invalid });
+  };
   // `rest` is another array each time the section is chosen, even if it is the same one again.
   useEffect(() => {
     if (section) document.getElementById(`settings-${section}`)?.scrollIntoView();
-  }, [rest]);
+    // The part of an add-on may arrive later than the page.
+  }, [rest, place?.id === section]);
 
   const patchBehavior = (change: Partial<typeof behavior>) =>
     form.patch({ behavior: { ...behavior, ...change } });
@@ -125,21 +135,26 @@ export function Settings({ site, rest }: { site: AdminSite; rest: string[] }) {
     retention: rangeError(privacy.retentionDays, 1, 3650),
   };
   const invalid =
-    Object.values(problems).some(Boolean) || LIMIT_FIELDS.some((f) => !inRange(limits[f.key], f.min, f.max));
+    partState.invalid ||
+    Object.values(problems).some(Boolean) ||
+    LIMIT_FIELDS.some((f) => !inRange(limits[f.key], f.min, f.max));
 
   const save = () => {
     if (invalid) return;
     run(async () => {
-      const { name, baseUrl, allowedOrigins, ...settings } = form.value;
-      const saved = await api.updateSite(site.id, {
-        name,
-        baseUrl: readAddress(baseUrl)!,
-        // Left out when untouched: the server then adds the new address by itself.
-        allowedOrigins: same(allowedOrigins, site.allowedOrigins) ? undefined : allowedOrigins,
-        settings,
-      });
-      putSite(saved);
-      form.commit(toForm(saved));
+      if (form.dirty) {
+        const { name, baseUrl, allowedOrigins, ...settings } = form.value;
+        const saved = await api.updateSite(site.id, {
+          name,
+          baseUrl: readAddress(baseUrl)!,
+          // Left out when untouched: the server then adds the new address by itself.
+          allowedOrigins: same(allowedOrigins, site.allowedOrigins) ? undefined : allowedOrigins,
+          settings,
+        });
+        putSite(saved);
+        form.commit(toForm(saved));
+      }
+      if (partState.dirty) await part.current!.save();
       toast(t.value.common.saved);
     });
   };
@@ -224,6 +239,16 @@ export function Settings({ site, rest }: { site: AdminSite; rest: string[] }) {
             onChange={(timeZone) => patchBehavior({ timeZone })}
           />
         </Section>
+        {place && (
+          <Section
+            id={place.id}
+            found={section === place.id}
+            title={place.title[lang.value]}
+            intro={place.intro?.[lang.value]}
+          >
+            <place.view site={site} form={takePart} />
+          </Section>
+        )}
 
         <Section id="handoff" found={section === 'handoff'} title={s.handoff}>
           <SwitchField
@@ -364,12 +389,15 @@ export function Settings({ site, rest }: { site: AdminSite; rest: string[] }) {
         </Section>
       </div>
       <SaveBar
-        dirty={form.dirty}
+        dirty={form.dirty || partState.dirty}
         busy={busy}
         error={error}
         invalid={invalid}
         onSave={save}
-        onReset={form.reset}
+        onReset={() => {
+          form.reset();
+          part.current?.reset();
+        }}
       />
     </>
   );

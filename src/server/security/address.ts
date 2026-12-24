@@ -79,14 +79,76 @@ export function limitKey(address: string): string | null {
   if (version === 4) return address;
   if (version !== 6) return null;
   const g = groups(address);
-  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) {
-    return [g[6]! >> 8, g[6]! & 255, g[7]! >> 8, g[7]! & 255].join('.');
-  }
-  return `${g
-    .slice(0, 4)
-    .map((x) => x.toString(16))
-    .join(':')}::/64`;
+  return (
+    mappedV4(g) ??
+    `${g
+      .slice(0, 4)
+      .map((x) => x.toString(16))
+      .join(':')}::/64`
+  );
 }
+
+/** One spelling for each address: lower case, the short form of IPv6, and IPv4-mapped addresses as IPv4. */
+export function exactAddress(address: string): string | null {
+  const version = isIP(address);
+  if (version === 0) return null;
+  return version === 4 ? address : (mappedV4(groups(address)) ?? written(groups(address)));
+}
+
+/**
+ * An address or a network such as "203.0.113.0/24" in one spelling, without the bits that the prefix leaves open.
+ * Null for anything else, so nobody believes that a host name or half an address protects something.
+ */
+export function cleanNetwork(text: string): string | null {
+  const [base = '', prefix, ...rest] = text.trim().split('/');
+  if (rest.length > 0 || base.includes('%')) return null;
+  const version = isIP(base);
+  if (version === 0) return null;
+  let length = version === 4 ? 32 : 128;
+  if (prefix !== undefined) {
+    if (!/^(0|[1-9]\d{0,2})$/.test(prefix) || Number(prefix) > length) return null;
+    length = Number(prefix);
+  }
+  let parts = groupsOf(base);
+  if (version === 6 && mappedV4(parts)) {
+    // Fewer bits would reach beyond the IPv4 addresses.
+    if (length < 96) return null;
+    parts = parts.slice(6);
+    length -= 96;
+  }
+  const full = parts.length * 16;
+  parts = parts.map((group, i) => group & maskOf(length - i * 16));
+  const network = parts.length === 2 ? dotted(parts) : written(parts);
+  return length === full ? network : `${network}/${length}`;
+}
+
+/** `address` comes from exactAddress(), `network` from cleanNetwork(). */
+export function isInNetwork(address: string, network: string): boolean {
+  const [base = '', prefix] = network.split('/');
+  const [a, b] = [groupsOf(address), groupsOf(base)];
+  if (a.length !== b.length) return false;
+  const length = prefix === undefined ? a.length * 16 : Number(prefix);
+  return a.every((group, i) => ((group ^ b[i]!) & maskOf(length - i * 16)) === 0);
+}
+
+/** Two 16-bit groups for IPv4, eight for IPv6. */
+function groupsOf(address: string): number[] {
+  if (isIP(address) !== 4) return groups(address);
+  const [a, b, c, d] = address.split('.').map(Number) as [number, number, number, number];
+  return [(a << 8) | b, (c << 8) | d];
+}
+
+/** For a 16-bit group of which the first `bits` count. */
+const maskOf = (bits: number) => (0xffff << (16 - Math.min(16, Math.max(0, bits)))) & 0xffff;
+
+const dotted = (pair: number[]) => pair.flatMap((x) => [x >> 8, x & 255]).join('.');
+
+const mappedV4 = (g: number[]): string | null =>
+  g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff ? dotted(g.slice(6)) : null;
+
+/** The URL parser shortens IPv6 the way everybody does. */
+const written = (g: number[]) =>
+  new URL(`http://[${g.map((x) => x.toString(16)).join(':')}]`).hostname.slice(1, -1);
 
 /**
  * The /48 around the /64 of a limit key, or null for IPv4. Many providers hand out a /56 or /48, which is up to

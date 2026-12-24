@@ -141,6 +141,10 @@
   font-size: 14px;
   line-height: 1.45;
 }
+.strip-t .dots {
+  height: 1.6em;
+  margin-left: 7px;
+}
 .strip-t {
   flex: 1;
   min-width: 0;
@@ -245,7 +249,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A message to a person that is still on its way. Beside it, so that nothing moves. */
+.beside {
+  position: absolute;
+  right: 100%;
+  bottom: 9px;
+  margin-right: 8px;
+}
 .q {
+  position: relative;
   width: fit-content;
   max-width: 88%;
   box-sizing: border-box;
@@ -267,6 +279,12 @@
 .p-t .link {
   text-decoration: underline var(--pb-al) 1px;
   text-underline-offset: 3px;
+}
+.orig {
+  margin-top: 4px;
+}
+.turn {
+  color: var(--pb-ai);
 }
 .answer {
   margin-bottom: 14px;

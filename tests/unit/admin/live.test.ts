@@ -15,7 +15,7 @@ import {
   withMessage,
 } from '../../../src/admin/lib/live.ts';
 import { parseRoute, route } from '../../../src/admin/lib/router.ts';
-import { callout, setMe, toast, toasts } from '../../../src/admin/lib/store.ts';
+import { callout, lang, setMe, toast, toasts } from '../../../src/admin/lib/store.ts';
 import type { AdminLiveEvent } from '../../../src/shared/api.ts';
 import { conversation, message, state } from './live-fakes.ts';
 
@@ -109,6 +109,20 @@ describe('the connection', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(FakeSource.all).toHaveLength(5);
     close();
+  });
+
+  it('says the language of the console, and connects again when it changes', () => {
+    lang.value = 'zh';
+    const close = follow();
+    expect(FakeSource.all.map(({ url }) => url)).toEqual([expect.stringMatching(/stream\?lang=zh$/)]);
+    lang.value = 'en';
+    expect(FakeSource.all).toHaveLength(2);
+    expect(FakeSource.all[0]!.readyState).toBe(FakeSource.CLOSED);
+    expect(FakeSource.last.url).toMatch(/lang=en$/);
+    close();
+    lang.value = 'zh';
+    expect(FakeSource.all).toHaveLength(2);
+    expect(states).toEqual([]);
   });
 
   it('keeps trying while the server cannot be reached', async () => {
@@ -234,6 +248,33 @@ describe('who calls', () => {
     show({ ...c, unanswered: 0 });
     show({ ...c, unanswered: 1 });
     expect(unread(live.value!.conversations[0]!)).toBe(1);
+  });
+
+  it('adds a translation without a second call, and does not show it for the next message', () => {
+    route.value = parseRoute('#/sites/demo/overview');
+    show(conversation({ ...mine }));
+    const said = message({ role: 'user', text: 'How much?', createdAt: Date.now() + 1000 });
+    const translation = { lang: 'zh-Hans', text: '多少钱？', state: 'ok' as const };
+    FakeSource.last.send({ type: 'message', conversationId: 'ses_1', message: said });
+    expect(toasts.value).toHaveLength(1);
+    toasts.value = [];
+    FakeSource.last.send({ type: 'changed', conversationId: 'ses_1', message: { ...said, translation } });
+    expect(toasts.value).toEqual([]);
+    expect(live.value!.conversations[0]!.unanswered).toBe(1);
+    show(conversation({ ...mine, lastText: said.text, translation }));
+    const next = { ...said, id: 'msg_next', text: 'Hello?', createdAt: said.createdAt + 5000 };
+    FakeSource.last.send({ type: 'message', conversationId: 'ses_1', message: next });
+    expect(live.value!.conversations[0]).toMatchObject({ lastText: 'Hello?', translation: undefined });
+  });
+
+  it('asks for what was said while it connected again in another language', () => {
+    show();
+    const before = resumed.value;
+    lang.value = 'en';
+    show();
+    show();
+    expect(resumed.value).toBe(before + 1);
+    lang.value = 'zh';
   });
 
   it('updates the list with a message, once', () => {

@@ -2,13 +2,14 @@ import { useState } from 'preact/hooks';
 import type { AdminConversation, AdminSite, ChatMessage } from '../../shared/api.ts';
 import { describeError, pageName, t } from '../i18n/index.ts';
 import { api, type ConversationFilter } from '../lib/api.ts';
+import { extension, inBrief } from '../lib/extension.ts';
 import { formatDateTime, formatRelative } from '../lib/format.ts';
 import { useAction, useDebounced, useLoad } from '../lib/hooks.ts';
 import { isMine, isOffered, isRecent, live, livePath, take } from '../lib/live.ts';
 import { usePages } from '../lib/pages.ts';
 import { navigate, sitePath } from '../lib/router.ts';
 import { ask, can, lang, toast } from '../lib/store.ts';
-import { AnswerMeta, AnswerText, Passages } from '../ui/Answer.tsx';
+import { AnswerMeta, AnswerText, MessageText, Passages } from '../ui/Answer.tsx';
 import {
   Button,
   Empty,
@@ -181,7 +182,7 @@ function TalkLink({ site, item, active }: { site: AdminSite; item: AdminConversa
       href={sitePath(site.id, 'conversations', item.id)}
       aria-current={active ? 'true' : undefined}
     >
-      <strong>{item.firstQuestion || '–'}</strong>
+      <strong>{inBrief(item.firstQuestion, item.translation) || '–'}</strong>
       <span class="talk-meta">
         <span>{formatRelative(item.lastActiveAt, lang.value)}</span>
         {item.user && <span class="talk-user">{item.user.name || item.user.id}</span>}
@@ -232,6 +233,7 @@ function Transcript({
     );
   }
   const { data } = talk;
+  const { conversation: Above } = extension.value;
 
   const setBlocked = async (blocked: boolean) => {
     if (blocked && !(await ask({ title: c.blockTitle, body: c.blockBody, confirm: c.block, danger: true })))
@@ -293,6 +295,7 @@ function Transcript({
         </div>
       </header>
       <StepIn site={site} conversation={data} />
+      {Above && <Above site={site} id={id} items={data.items} reload={talk.reload} />}
       <ol class="transcript">
         {data.items.map((message, i) => {
           // The page is shown once, when the visitor arrives there.
@@ -312,12 +315,14 @@ function Transcript({
               ) : message.role === 'user' ? (
                 <p class="bubble">
                   <span class="sr">{c.visitor}: </span>
-                  {message.text}
+                  <MessageText site={site} message={message} />
                 </p>
               ) : message.mode === 'human' ? (
                 <div class="staff-said">
                   <span>{message.author}</span>
-                  <p>{message.text}</p>
+                  <p>
+                    <MessageText site={site} message={message} />
+                  </p>
                 </div>
               ) : (
                 <Reply
@@ -400,7 +405,11 @@ function Reply({
       <div>
         <span class="sr">{c.assistant}: </span>
         {message.status === 'streaming' && !message.text && <p class="muted">{c.streaming}</p>}
-        <AnswerText text={message.text} sources={message.sources} site={site} />
+        <MessageText
+          site={site}
+          message={message}
+          show={(text) => <AnswerText text={text} sources={message.sources} site={site} />}
+        />
         <AnswerMeta message={message}>
           {improvable && onAnswer && (
             <button type="button" class="link" onClick={onAnswer}>

@@ -3,7 +3,7 @@ import { redactPii } from '../../shared/redact.ts';
 import { weight } from '../chat/question.ts';
 import { HttpError, type Prep, type Services } from '../contracts.ts';
 import type { Ask } from './ask.ts';
-import { explainsInChinese, isPartOf, keepsWords } from './check.ts';
+import { explainsInChinese, isPartOf, keepsWords, lostContent, stillSaid } from './check.ts';
 import { type Item, type Items, isOpen, offer, phrasingsOf } from './items.ts';
 import type { Meanings } from './meaning.ts';
 import { cleanQuestion, phrasingPrompt } from './prompts.ts';
@@ -72,6 +72,13 @@ export function createDecisions(deps: {
       const words = isChoice ? items.toPublic(asked).options[option]?.answer : answer?.trim();
       if (!words)
         throw new HttpError(400, 'bad_request', isChoice ? 'There is no such option' : 'answer is required');
+      if (isChoice && lostContent(words)) {
+        throw new HttpError(
+          400,
+          'bad_request',
+          'The code in this option is missing. Write the answer yourself.',
+        );
+      }
       if (words.length > MAX_WORDS) {
         throw new HttpError(400, 'bad_request', `answer is longer than ${MAX_WORDS} characters`);
       }
@@ -90,7 +97,12 @@ export function createDecisions(deps: {
         items.withdraw(item);
         item.faqId = theirs.id;
       }
-      items.publish(item, { ...phrased, evidence: [], origin: 'person' });
+      const evidence = items.toPublic(asked).options.find((one) => one.answer === words)?.evidence ?? [];
+      items.publish(item, {
+        ...phrased,
+        evidence: stillSaid({ question: item.question, answer: phrased.answer, before: words, evidence }),
+        origin: 'person',
+      });
       knowledge.bumpVersion(item.siteId);
       return items.toPublic(item);
     },

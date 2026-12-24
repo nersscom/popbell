@@ -21,6 +21,8 @@ import {
 } from './prompts.ts';
 
 const MAX_PER_DOCUMENT = 80;
+/** Of a document when there are so many that the list would be full before the last one is read. */
+const MIN_SHARE = 3;
 const MAX_TOPICS = 12;
 /** Questions without an answer that nobody has asked yet. More of them would only be work for the owner. */
 const MAX_MISSING = 12;
@@ -180,11 +182,21 @@ export function createWork(deps: {
       .nextUnread(site)
       .filter(({ id, changed }) => !tried.has(id) && (changed || !isFull));
     if (waiting.length === 0) return false;
+    let ahead = waiting.length;
+    /** Later documents have fewer questions that are not known yet, and short ones leave some of theirs. */
+    const share = () => Math.max(MIN_SHARE, Math.ceil((1.25 * room()) / Math.max(1, ahead)));
     run.stage = 'reading';
     run.documents.total = run.documents.done + waiting.length;
     save();
 
-    const topics = topicsOf(items.all(site.id));
+    const known = items.all(site.id);
+    const topics = topicsOf(known);
+    /** Asked again in the same words, a question is recognised; in other words it would be listed twice. */
+    const listedIn = (docId: string) =>
+      known
+        .filter(({ status, foundIn }) => status !== 'ignored' && foundIn.some(({ doc }) => doc === docId))
+        .slice(0, MAX_PER_DOCUMENT)
+        .map(({ question }) => question);
     const jobs = waiting.slice(0, PASS).flatMap(({ id, changed }) => {
       tried.add(id);
       const doc = documents.read(id);
@@ -193,6 +205,7 @@ export function createWork(deps: {
         return doc.segments.map((segment) => ({ reading, segment }));
       }
       if (doc) documents.markRead(id, doc.hash, doc.at);
+      ahead--;
       run.documents.done++;
       return [];
     });
@@ -203,13 +216,20 @@ export function createWork(deps: {
         reading.failed = true;
         return;
       }
+      const listed = reading.changed ? listedIn(id) : [];
+      const fromText = Math.max(4, Math.ceil(segment.tokens / TOKENS_PER_QUESTION));
       const questions = await ask(
         readingPrompt({
           siteName: site.name,
           title: doc.title,
           text: textOf(segment),
           topics,
-          limit: Math.min(30, Math.max(4, Math.ceil(segment.tokens / TOKENS_PER_QUESTION))),
+          limit: Math.min(
+            30,
+            Math.max(fromText, listed.length + 4),
+            Math.max(4, 2 * share()) + listed.length,
+          ),
+          listed,
         }),
         context,
       );
@@ -219,10 +239,11 @@ export function createWork(deps: {
       // The same without a usable reply.
       if (!reading.failed) {
         tx(db, () => {
-          file(site.id, id, doc.updatedAt, reading.found, room());
+          file(site.id, id, doc.updatedAt, reading.found, Math.min(room(), share()));
           documents.markRead(id, doc.hash, doc.at);
         });
       }
+      ahead--;
       run.documents.done++;
       save();
     });
@@ -321,13 +342,18 @@ export function createWork(deps: {
   async function sortSome(fresh: Item[], topics: string[], context: RunContext): Promise<void> {
     const { site } = context;
     const listed = items.all(site.id).filter(({ step }) => step !== 'sort');
-    const similar = new Set<Item>();
-    for (const { question } of fresh) {
-      const nearest = listed
-        .map((item) => ({ item, value: meanings.likeness(item.question, question) }))
+    const common = meanings.commonWords([...listed, ...fresh].map(({ question }) => question));
+    const nearest = fresh.map(({ question }) =>
+      listed
+        .map((item) => ({ item, value: meanings.likeness(item.question, question, common) }))
         .filter(({ value }) => value >= 0.4)
-        .sort((a, b) => b.value - a.value);
-      for (const { item } of nearest.slice(0, 3)) if (similar.size < MAX_KNOWN) similar.add(item);
+        .sort((a, b) => b.value - a.value),
+    );
+    // The closest one of every new question before anyone's second closest.
+    const similar = new Set<Item>();
+    for (let rank = 0; rank < 3; rank++) {
+      for (const found of nearest)
+        if (found[rank] && similar.size < MAX_KNOWN) similar.add(found[rank]!.item);
     }
     const numbered = [...similar, ...fresh];
     const listing = numbered.map(({ question, origin }, i) => ({

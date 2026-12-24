@@ -5,6 +5,24 @@
 }
 .status {
   display: flex;
+  color: var(--ink2);
+  line-height: 1.72;
+}
+.status-t {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+}
+.status .btn {
+  margin: 8px 0 2px;
+}
+/* For screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .row {
   display: flex;
@@ -101,6 +119,30 @@
   margin-left: 5px;
   border-radius: 50%;
   background: var(--pb-ai);
+}
+/* No text for a while: the dot becomes three, which appear one after the other. They take no more room. */
+.dot.more {
+  width: 27px;
+  margin-right: -20px;
+  border-radius: 0;
+  background: radial-gradient(circle closest-side, var(--pb-ai) 86%, transparent) -1.5px 0 / 10px 7px;
+  animation: count 1.5s step-end infinite;
+}
+@keyframes count {
+  0% {
+    clip-path: inset(0 20px 0 0);
+  }
+  33% {
+    clip-path: inset(0 10px 0 0);
+  }
+  66% {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot.more {
+    animation: breathe 2.8s ease-in-out infinite;
+  }
 }
 .hr {
   flex: 1;
@@ -272,6 +314,12 @@
 }
 .ib.chosen {
   background: var(--pb-as);
+  color: var(--pb-ai);
+}
+.orig {
+  margin-top: 6px;
+}
+.turn {
   color: var(--pb-ai);
 }
 .after {

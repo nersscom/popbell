@@ -13,6 +13,8 @@ class Mailbox<T> {
   private closed = false;
   private wake = () => {};
 
+  constructor(readonly holder: string) {}
+
   open(events: T[]): void {
     this.queue.push(...events);
     this.room += events.length;
@@ -61,7 +63,8 @@ export class Streams<T> {
   private closed = false;
 
   constructor(
-    private readonly perKey: number,
+    /** For each holder, see subscribe(). */
+    private readonly perHolder: number,
     /**
      * What happens to one stream too many. "replace": the oldest gives way, which is often one whose network died
      * without a word. "refuse": for clients that come back by themselves and would push each other out for ever.
@@ -79,17 +82,22 @@ export class Streams<T> {
     return this.open.has(key);
   }
 
-  /** Registers at once, before `opening` is read and before anyone iterates, so that nothing gets lost in between. */
-  subscribe(key: string, opening: () => T[], signal: AbortSignal): AsyncIterable<T> {
-    const box = new Mailbox<T>();
+  /**
+   * Registers at once, before `opening` is read and before anyone iterates, so that nothing gets lost in between.
+   * `holder`: who has it open, when several share a key. Each of them has the full number of streams.
+   */
+  subscribe(key: string, opening: () => T[], signal: AbortSignal, holder = key): AsyncIterable<T> {
+    const box = new Mailbox<T>(holder);
     if (this.closed || signal.aborted) box.close();
     else {
       const boxes = this.open.get(key) ?? new Set();
-      if (this.whenFull === 'refuse' && boxes.size >= this.perKey) {
+      const held = [...boxes].filter((other) => other.holder === holder);
+      const isFull = held.length >= this.perHolder;
+      if (isFull && this.whenFull === 'refuse') {
         throw new HttpError(429, 'rate_limited', 'This is already open in too many tabs');
       }
       this.open.set(key, boxes.add(box));
-      if (boxes.size > this.perKey) this.drop(key, boxes.values().next().value!);
+      if (isFull) this.drop(key, held[0]!);
       signal.addEventListener('abort', () => this.drop(key, box), { once: true });
       box.open(opening());
     }

@@ -4,6 +4,7 @@ import type { LlmRequest, Services, Site } from '../contracts.ts';
 import { Meter, mostTokens } from '../llm/meter.ts';
 import { todayOf } from '../today.ts';
 import { extract } from './extractive.ts';
+import { answerLanguage } from './language.ts';
 import type { Slots } from './live.ts';
 import { gather, type Material, MIN_SCORE, numbered } from './material.ts';
 import { cleanPage } from './page.ts';
@@ -50,12 +51,14 @@ export async function draftReply(
   const known = open.pageUrl ? knowledge.getPage(site.id, open.pageUrl) : null;
   const page = cleanPage(site, known, { url: open.pageUrl ?? '', title: open.pageTitle ?? '' });
   const turns = recentTurns(db, sessionId, MAX_STAFF_TURNS, clean);
+  const before = turns.map((turn) => turn.question);
+  const replyIn = answerLanguage(question, { tag: open.lang, before });
   const previous = turns.at(-1)?.question || null;
   const look = (also: string[] = []) => gather(knowledge, { site, question, previous, page, known, also });
   let material = await look();
   if (llm.ready) {
     const attempt = () => {
-      const request = requestFor({ site, question, page, material, turns, lang });
+      const request = requestFor({ site, question, page, material, turns, replyIn });
       return write(deps, site, request, material, closing);
     };
     // A person may have answered this before in the conversation.

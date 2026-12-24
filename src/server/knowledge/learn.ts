@@ -62,7 +62,8 @@ export function createLearner(deps: { db: Db; log: Logger; fetcher: Fetcher; pag
     listed.get(site.id)?.keys.has(key) || link.get(site.id, key) !== undefined;
   const hasRoom = (site: Site) => (pageCount.get(site.id) as { n: number }).n < MAX_PAGES;
   const mayKeep = (site: Site, key: string) =>
-    stored(site, key) !== undefined || (isPublic(site, key) && !isForgotten(site, key) && hasRoom(site));
+    fetcher.isChosen(site, key) &&
+    (stored(site, key) !== undefined || (isPublic(site, key) && !isForgotten(site, key) && hasRoom(site)));
   const lookedRecently = (site: Site) => {
     const last = listed.get(site.id);
     return last !== undefined && Date.now() - last.at < last.wait;
@@ -92,7 +93,7 @@ export function createLearner(deps: { db: Db; log: Logger; fetcher: Fetcher; pag
 
   function consider(site: Site, key: string, origin: string): void {
     const id = idOf(site, key);
-    if (queued.has(id) || (settled.get(id) ?? 0) > Date.now()) return;
+    if (queued.has(id) || (settled.get(id) ?? 0) > Date.now() || !fetcher.isChosen(site, key)) return;
     const known = stored(site, key);
     if (known && Date.now() - known.at < REFRESH) return;
     const isOpen = mayKeep(site, key);

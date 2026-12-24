@@ -2,6 +2,7 @@
  * Internal seams. Each area implements its interface behind a factory and depends only on these types,
  * so every area can be tested with small fakes.
  */
+
 import type {
   AdminLive,
   AdminLiveEvent,
@@ -31,14 +32,17 @@ import type {
   PrepRun,
   PrepSourceDecision,
   PrepStatus,
+  ReplyCheck,
   Role,
   SiteInput,
   SiteSettings,
   StreamEvent,
   Suggestion,
+  TryAnswer,
 } from '../shared/api.ts';
 import type { FileProblem } from '../shared/files.ts';
 import type { Db } from './db/index.ts';
+import type { Extension } from './extension/index.ts';
 
 export interface Config {
   host: string;
@@ -54,7 +58,7 @@ export interface Config {
   /** Lets the crawler reach private addresses. Development only. */
   allowPrivateNetwork: boolean;
   demo: boolean;
-  /** Serves the website of this project at "/", with a trial console at /try/. Only popbell.nerss.dev needs it. */
+  /** Serves the website of this project at "/", with a trial console at /try/. Only popbell.dev needs it. */
   website: boolean;
   /** Directory with popbell.js, admin/, demo/ and website/. */
   publicDir: string;
@@ -83,7 +87,12 @@ export class HttpError extends Error {
     readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 500 | 502 | 503,
     readonly code: ErrorCode,
     message: string,
-    readonly extra: { retryAfter?: number; challenge?: PowChallenge; problem?: FileProblem } = {},
+    readonly extra: {
+      retryAfter?: number;
+      challenge?: PowChallenge;
+      problem?: FileProblem;
+      reply?: ReplyCheck;
+    } = {},
   ) {
     super(message);
   }
@@ -247,7 +256,7 @@ export interface OutsideLinks {
 
 export interface Knowledge {
   search(siteId: string, query: { text: string; pageUrl?: string; limit?: number }): Promise<Hit[]>;
-  matchFaq(siteId: string, question: string): FaqHit | null;
+  matchFaq(siteId: string, question: string, lang?: Lang): FaqHit | null;
   getPage(siteId: string, url: string): KnownPage | null;
   /** With opts.id: updates that document in place (also when only the title changed); not_found if it is not in this site. */
   upsert(
@@ -262,6 +271,8 @@ export interface Knowledge {
   ingestFile(siteId: string, filename: string, data: Uint8Array): Promise<{ id: string; changed: boolean }>;
   remove(siteId: string, docId: string): void;
   /** Call after any FAQ change. */
+  /** The page that a typed or uploaded document links to, or none. Pages keep their own address. */
+  setUrl(siteId: string, docId: string, url: string | null): void;
   bumpVersion(siteId: string): void;
   startCrawl(site: Site, opts?: { startUrl?: string; maxPages?: number }): CrawlJob;
   cancelCrawl(jobId: string): void;
@@ -303,6 +314,8 @@ export type LlmEvent =
   | { type: 'end'; tokensIn: number; tokensOut: number; stopReason: 'end' | 'length' | 'refusal' | 'other' };
 
 export interface Llm {
+  /** Visitors need the model that preparing uses, or it has just failed them: preparing holds back. */
+  crowded?(): boolean;
   /** False with provider "none". */
   readonly ready: boolean;
   /**
@@ -325,7 +338,10 @@ export interface AskInput {
   text: string;
   clientId: string;
   page: PageContext;
-  lang: Lang;
+  /** Of the window: a code from LANGUAGES, or empty when it is none of them. */
+  lang: string;
+  /** The visitor has picked `lang`, so the words of a question do not change it. */
+  chosen?: boolean;
 }
 
 export interface Chat {
@@ -334,9 +350,19 @@ export interface Chat {
   /** Live events of an answer. resume: start with a snapshot. */
   events(messageId: string, opts: { resume: boolean }, signal: AbortSignal): AsyncIterable<StreamEvent>;
   stop(session: VisitorSession, messageId: string): void;
-  suggest(site: Site, page: PageContext, lang: Lang): Suggestion[];
+  /** `tag` is the language of the window, for an add-on that translates what the owner has written. */
+  suggest(site: Site, page: PageContext, lang: Lang, tag?: string): Suggestion[];
   /** A reply for staff to check, to the latest messages of a visitor. Counts towards the visitors' token budget. */
   draft(site: Site, sessionId: string): Promise<LiveDraft>;
+  /**
+   * Answers as if a visitor had asked, but keeps nothing: no message, gap, hit, cached answer or number except the
+   * tokens. Never from the cache, so that the same question can be tried again. Ends when `signal` is aborted.
+   */
+  tryOut(
+    site: Site,
+    input: { question: string; lang: string; pageUrl: string },
+    signal: AbortSignal,
+  ): Promise<TryAnswer>;
   /** Waits for running answers, then aborts them. */
   close(): Promise<void>;
 }
@@ -384,12 +410,27 @@ export interface Live {
 
   // ---- the console's side
   overview(user: StaffUser): AdminLive;
-  /** The open stream also proves that this person is there. `after`: the last message a broken stream had delivered. */
-  watch(user: StaffUser, signal: AbortSignal, after?: string): AsyncIterable<AdminLiveEvent>;
+  /**
+   * The open stream also proves that this person is there. `after`: the last message a broken stream had delivered.
+   * `keyId`: of the API key that opens it. It has streams of its own and takes none from the person.
+   */
+  watch(user: StaffUser, signal: AbortSignal, after?: string, keyId?: string): AsyncIterable<AdminLiveEvent>;
+  /** Somebody works without an open stream, as programs with an API key do. Counts like a stream that just closed. */
+  seen(user: StaffUser): void;
   setAvailable(user: StaffUser, on: boolean): AdminLive;
   /** Also for a conversation that nobody asked to hand over: staff may step in. */
   claim(user: StaffUser, conversationId: string): void;
   reply(user: StaffUser, conversationId: string, input: { text: string; clientId: string }): ChatMessage;
+  /**
+   * The same, but an add-on may translate it first. Messages of one conversation go out in the order in which they were written.
+   * Throws HttpError(conflict) with `reply` when a person has to look first; `confirmed` is their answer, see ReplyCheck.
+   * `mayStill` is asked again after a translation, which takes seconds.
+   */
+  write(
+    user: StaffUser,
+    conversationId: string,
+    input: { text: string; clientId: string; confirmed: string | null; mayStill?: () => boolean },
+  ): Promise<ChatMessage>;
   staffTyping(user: StaffUser, conversationId: string): void;
   release(user: StaffUser, conversationId: string): void;
   /** Tells open consoles about the leads and messages of a website. */
@@ -436,4 +477,8 @@ export interface Services {
   chat: Chat;
   live: Live;
   prep: Prep;
+  /** An add-on, when there is one. */
+  extension: Extension | null;
+  /** There is one, but it stays off: it belongs to another version, or it could not be started. */
+  extensionProblem?: 'version' | 'failed';
 }

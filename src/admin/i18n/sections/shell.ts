@@ -25,6 +25,12 @@ export const shellZh = {
   you: '你的账户',
   language: '语言',
   theme: '明暗',
+  extensionFailed: '附加组件没有加载成功，它的功能暂时用不了，其他功能不受影响。刷新页面会再试一次。',
+  extensionProblem: {
+    version:
+      '附加组件和现在的 Popbell 版本不一致，所以没有启用，其他功能不受影响。装上同一版本的附加组件，再重启服务。',
+    failed: '附加组件没能启动，其他功能不受影响。原因写在服务器日志里。',
+  },
   board: {
     question: '拆封了还能退吗？',
     answer: '没有通电就可以，签收 7 天内能退。',
@@ -90,6 +96,13 @@ export const shellEn: typeof shellZh = {
   you: 'Your account',
   language: 'Language',
   theme: 'Theme',
+  extensionFailed:
+    'The add-on did not load, so what it adds is missing. Everything else works. Reload the page to try again.',
+  extensionProblem: {
+    version:
+      'The add-on belongs to another version of Popbell and is not running. Everything else works. Install the add-on of the same version and restart the server.',
+    failed: 'The add-on could not be started. Everything else works. The server log says why.',
+  },
   board: {
     question: 'Can I return it once it is opened?',
     answer: 'Yes, within 7 days, as long as it was never switched on.',

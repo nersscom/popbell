@@ -1,6 +1,7 @@
 import { baseRoutePath, matchedRoutes } from 'hono/route';
 import { DUTIES, type Duty, type Role } from '../../shared/api.ts';
 import { HttpError } from '../contracts.ts';
+import type { AddedDuty } from '../extension/index.ts';
 import type { AdminContext } from './admin-input.ts';
 
 /**
@@ -13,6 +14,8 @@ const ROUTES: Record<Duty | 'any', string[]> = {
   inbox: [
     'GET /system',
     'GET /sites',
+    // Shows each role only what it may see: see events.ts.
+    'GET /events',
     'GET /sites/:id',
     'GET /sites/:id/overview',
     'GET /sites/:id/channels',
@@ -36,6 +39,7 @@ const ROUTES: Record<Duty | 'any', string[]> = {
     'GET /documents/:id',
     'PATCH /documents/:id',
     'DELETE /documents/:id',
+    'POST /sites/:id/try',
     'POST /sites/:id/crawl',
     'GET /sites/:id/crawls',
     'POST /crawls/:id/cancel',
@@ -74,11 +78,30 @@ const ROUTES: Record<Duty | 'any', string[]> = {
     'DELETE /users/:id',
     'POST /users/:id/invite',
     'GET /audit',
+    // People only, see `needsPerson`.
+    'GET /keys',
+    'POST /keys',
+    'PATCH /keys/:id',
+    'DELETE /keys/:id',
     'GET /backup',
     'GET /system/deployment',
     'GET /system/stream-test',
   ],
 };
+
+/**
+ * What no API key may do, whatever its role: make or widen keys, and what belongs to a person's own sign-in. Owner
+ * accounts are guarded in admin-users.ts, because the path does not tell whose account it is.
+ */
+const PEOPLE_ONLY = [
+  'POST /setup',
+  'POST /login',
+  'POST /invitation',
+  'POST /join',
+  'POST /logout',
+  'POST /password',
+  'PATCH /me',
+];
 
 const EXACT = new Map<string, Duty | 'any'>();
 /** The entries that end in "/*", as [method, path without the end, duty]. */
@@ -101,6 +124,17 @@ export function dutyFor(method: string, path: string): Duty | 'any' | null {
   return area?.[2] ?? null;
 }
 
+/** The routes of an add-on as "METHOD /path", with the duty that each takes. None of them can stand for a route of ours. */
+export type AddedRoutes = ReadonlyMap<string, AddedDuty>;
+const NONE_ADDED: AddedRoutes = new Map();
+const DUTY_OF: Record<AddedDuty, Duty | 'any'> = {
+  read: 'any',
+  live: 'inbox',
+  knowledge: 'knowledge',
+  manage: 'manage',
+  owner: 'manage',
+};
+
 interface ApiRoute {
   method: string;
   /** As registered, without "/admin/api". */
@@ -118,6 +152,23 @@ function apiRoutes(c: AdminContext): ApiRoute[] {
     .map(({ method, path }) => ({ method, path: path.slice(base.length) }));
 }
 
+/** Whether there is anything at this address. A handler for all methods counts, which `apiRoutes` leaves out. */
+function isRoute(c: AdminContext): boolean {
+  const base = baseRoutePath(c);
+  return matchedRoutes(c).some(
+    ({ method, path }) => path.startsWith(`${base}/`) && !(method === 'ALL' && path.endsWith('/*')),
+  );
+}
+
+/** Whether only somebody who is signed in may do this. */
+export const needsPerson = (c: AdminContext, added = NONE_ADDED): boolean =>
+  apiRoutes(c).some(
+    ({ method, path }) =>
+      PEOPLE_ONLY.includes(`${method} ${path}`) ||
+      /^\/keys(\/|$)/.test(path) ||
+      added.get(`${method} ${path}`) === 'owner',
+  );
+
 /** Nothing but `{settings: {behavior: {autoPrep}}}`. */
 async function switchesAutoPrep(c: AdminContext, routes: ApiRoute[]): Promise<boolean> {
   if (!routes.every(({ method, path }) => method === 'PATCH' && path === '/sites/:id')) return false;
@@ -133,18 +184,32 @@ async function switchesAutoPrep(c: AdminContext, routes: ApiRoute[]): Promise<bo
  * Throws HttpError(403) unless this role may make the request. The answer is a function that says the same for a role
  * that has changed since.
  */
-export async function requirePermission(c: AdminContext, role: Role): Promise<(role: Role) => boolean> {
+export async function requirePermission(
+  c: AdminContext,
+  role: Role,
+  added = NONE_ADDED,
+): Promise<(role: Role) => boolean> {
   const routes = apiRoutes(c);
+  const dutyOf = ({ method, path }: ApiRoute) => {
+    const own = added.get(`${method} ${path}`);
+    return own ? DUTY_OF[own] : (dutyFor(method, path) ?? 'manage');
+  };
   // More than one can match; then the strictest decides.
-  const duties = routes.length
-    ? routes.map(({ method, path }) => dutyFor(method, path) ?? 'manage')
-    : ['manage' as const];
+  const duties = routes.length ? routes.map(dutyOf) : ['manage' as const];
   const allows = (r: Role) =>
     duties.every((duty) => r === 'owner' || duty === 'any' || DUTIES[r].includes(duty));
   if (allows(role)) return allows;
   const edits = (r: Role) => DUTIES[r].includes('knowledge');
   if (edits(role) && routes.length > 0 && (await switchesAutoPrep(c, routes))) return edits;
+  if (!isRoute(c)) throw new HttpError(404, 'not_found', 'Not found');
   throw notAllowed();
 }
+
+export const personOnly = () =>
+  new HttpError(
+    403,
+    'person_only',
+    'Only somebody who is signed in to the console can do this, not an API key',
+  );
 
 export const notAllowed = () => new HttpError(403, 'unauthorized', 'Your role does not allow this');

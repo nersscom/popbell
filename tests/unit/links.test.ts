@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { expect, it } from 'vitest';
 
-const GUIDES = globSync(['*.md', 'docs/*.md', 'integrations/**/*.md'], {
+const GUIDES = globSync(['*.md', 'docs/**/*.md', 'integrations/**/*.md'], {
   exclude: ['**/node_modules/**'],
 });
 

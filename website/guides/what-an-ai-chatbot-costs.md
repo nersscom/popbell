@@ -48,7 +48,7 @@ This is the part that price lists leave out:
 
 - **Installing:** someone needs to be able to log in to a server and [run a few commands](install-on-your-server.html).
 - **Content:** you decide what the right answer is where your pages contradict each other or say nothing. In the demo shop, 7 of 102 questions were left over. A website that has grown for ten years will have more.
-- **Every week:** read conversations, answer open questions and [correct mistakes](when-an-answer-is-wrong.html).
+- **Every week:** read conversations, answer open questions and [correct mistakes](when-an-answer-is-wrong.html). An [AI agent of your own](let-an-ai-agent-run-it.html) can take over much of this. Its provider charges you for the tokens it uses, and somebody still has to check its work.
 - **Now and then:** upgrades and backups. Nobody does them for you.
 
 If you'd rather not install it yourself, [we can do it for a fee](../services.html). The price depends on your website, and you get it in writing before anything starts. It doesn't cover the server or the AI model.

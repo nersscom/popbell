@@ -2,6 +2,7 @@ import type { Lang } from '../../shared/api.ts';
 import { en } from '../i18n/en.ts';
 import type { Strings } from '../i18n/zh.ts';
 import { zh } from '../i18n/zh.ts';
+import type { SettingsPlace } from './extension.ts';
 
 /** A part of a long page that the finder leads to. */
 interface Section {
@@ -121,6 +122,18 @@ const SECTIONS: Section[] = [
   },
 ];
 
+/** The part of an add-on. It brings its texts along. */
+const placeOf = ({ id, title, labels, also }: SettingsPlace): Section => {
+  const own = (s: Strings): Lang => (s === zh ? 'zh' : 'en');
+  return {
+    page: 'settings',
+    rest: [id],
+    title: (s) => title[own(s)],
+    labels: (s) => labels[own(s)],
+    also,
+  };
+};
+
 export interface FoundSection {
   page: Section['page'];
   rest: string[];
@@ -132,14 +145,14 @@ export interface FoundSection {
 const has = (text: string, needle: string) => text.toLowerCase().includes(needle);
 
 /** Sections by their title or a label in either language, shown in that of the console. Titles come first. */
-export function findSections(typed: string, lang: Lang): FoundSection[] {
+export function findSections(typed: string, lang: Lang, place?: SettingsPlace): FoundSection[] {
   const needle = typed.trim().toLowerCase();
   // One letter is in nearly every label. One Chinese character is a word.
   if (needle.length < 2 && !/\p{Script=Han}/u.test(needle)) return [];
   const own = lang === 'zh' ? zh : en;
   const byTitle: FoundSection[] = [];
   const byLabel: FoundSection[] = [];
-  for (const { page, rest, title, labels, also = '' } of SECTIONS) {
+  for (const { page, rest, title, labels, also = '' } of place ? [...SECTIONS, placeOf(place)] : SECTIONS) {
     const found = { page, rest, title: title(own) };
     if ([zh, en].some((s) => has(title(s), needle))) {
       byTitle.push(found);

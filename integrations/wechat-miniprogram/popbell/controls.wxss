@@ -70,15 +70,50 @@
 .hint {
   color: var(--ink3);
 }
-.busy {
-  background: linear-gradient(90deg, var(--ink3) 35%, var(--ink) 50%, var(--ink3) 65%) 100% 0 / 280% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sweep 1.9s linear infinite;
+/* Something is going on. */
+.dots {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 1.72em;
+  color: var(--pb-ai);
+  vertical-align: top;
 }
-@keyframes sweep {
-  to {
-    background-position: 0 0;
+.d {
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: hop 1.2s ease-in-out infinite;
+}
+.d2 {
+  animation-delay: 0.16s;
+}
+.d3 {
+  margin-right: 0;
+  animation-delay: 0.32s;
+}
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* Still a sign of life, only without movement. */
+@media (prefers-reduced-motion: reduce) {
+  .d {
+    animation: breathe 2.8s ease-in-out infinite;
   }
 }

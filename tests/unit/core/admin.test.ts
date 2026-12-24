@@ -584,6 +584,26 @@ describe('FAQ, gaps, conversations and contacts', () => {
     });
   });
 
+  it.each([
+    ['has another name in it', '满 99 元包邮，G3 除外。', false],
+    ['is put in other words', '满 99 元就包邮啦。', true],
+    ['has another figure', '满 199 元包邮。', false],
+    ['says the opposite', '满 99 元不包邮。', false],
+    ['is a new one', '请联系客服了解。', false],
+  ])('still names the source of an answer that %s: %s %s', async (_, answer, isKept) => {
+    const { client, site, run } = await withSite();
+    const quote = '全国满 99 元包邮，次日发货。';
+    const evidence = [{ docId: 'd', title: '运费', url: null, heading: null, quote }];
+    run(
+      `INSERT INTO faqs (id, site_id, question, answer, origin, evidence, updated_at)
+       VALUES ('1', ?, '包邮吗？', '满 99 元包邮。', 'ai', ?, 1)`,
+      site.id,
+      JSON.stringify(evidence),
+    );
+    const edited = await client.ok('PATCH', 'faqs/1', { answer });
+    expect(edited).toMatchObject({ answer, origin: 'person', evidence: isKept ? evidence : [] });
+  });
+
   it('gives an answer by the model to whoever changes its words', async () => {
     const { client, site, run, db } = await withSite();
     const evidence = JSON.stringify([{ docId: 'd', title: 't', url: null, heading: null, quote: 'q' }]);

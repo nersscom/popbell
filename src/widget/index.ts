@@ -53,14 +53,8 @@ function main(): void {
     if (widget) safe(fn)(widget);
     else waiting.push(fn);
   };
-  const api: Api = {
-    open: (view) => withWidget((w) => w.open(view)),
-    close: () => withWidget((w) => w.close()),
-    toggle: () => withWidget((w) => w.toggle()),
+  const api = {
     ask: (text) => withWidget((w) => w.ask(String(text))),
-    talkToHuman: () => withWidget((w) => w.talkToHuman()),
-    setContext: (vars) => withWidget((w) => w.setContext(vars)),
-    identify: (jwt) => withWidget((w) => w.identify(jwt)),
     on(name: EventName, handler) {
       let off = () => {};
       withWidget((w) => {
@@ -74,7 +68,9 @@ function main(): void {
         if (call) call(...args);
       }
     },
-  };
+  } as Api;
+  for (const name of ['open', 'close', 'toggle', 'talkToHuman', 'setContext', 'identify'] as const)
+    api[name] = (value?: unknown) => withWidget((w) => w[name](value as never));
   window.Popbell = api;
   if (queued) api.push(...queued);
 

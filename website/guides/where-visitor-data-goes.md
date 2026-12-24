@@ -51,6 +51,10 @@ The provider sees your server's address, not the visitor's. The contact field is
 
 If you have entered a notification address, leads and messages go to that chat tool too, along with the contact details.
 
+## What an AI agent with an API key receives
+
+If you [give an AI agent an API key](let-an-ai-agent-run-it.html), it can read what its role allows. With every role, that includes conversations, leads and messages with the contact details. What it reads goes to the provider of the agent's model, unless that model runs on your own machine. This provider then belongs in your privacy notice as well. Without a key, no agent can read anything.
+
 ## What is masked, and what isn't
 
 Before a question is stored or sent, Popbell replaces email addresses, card numbers, Chinese ID numbers and phone numbers in common Chinese, North American and international formats. “My number is +1 415 555 0132” is stored as “My number is [phone]”.
@@ -71,14 +75,14 @@ The text inside isn't read or sent. To leave out whole pages, list them under �
 
 ## Keep questions away from any provider
 
-Run a model on your own machine, for example [with Ollama](run-with-ollama.html), or use none at all. Questions then stay on your server, as long as you haven't set an embedding service or a notification address.
+Run a model on your own machine, for example [with Ollama](run-with-ollama.html), or use none at all. Questions then stay on your server, as long as you haven't set an embedding service or a notification address, or given an API key to an AI agent.
 
 ## What the GDPR still asks of you
 
 You decide why and how the data is used, so the duties are yours. These are the ones that come up first, with the relevant articles in the [official text](https://eur-lex.europa.eu/eli/reg/2016/679/oj):
 
 - **Tell visitors** (Article 13). Your privacy notice needs to name you, the purposes and legal basis, the recipients, the storage period and any transfers outside the EU. The tables above cover most of those facts.
-- **Have a contract with processors** (Article 28). This covers the company hosting your server and usually the provider of the model.
+- **Have a contract with processors** (Article 28). This covers the company hosting your server and usually the providers of the models, also the one behind an AI agent.
 - **Check where the model runs** (Articles 44 to 49). A provider outside the EU needs one of the grounds listed there.
 - **Answer requests** (Articles 15 and 17). You can find a lead by its contact details. Conversations are masked, so ask the person when they wrote and what they asked about.
 

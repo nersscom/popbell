@@ -324,8 +324,10 @@ describe('crawl', () => {
 
   it('reports a site that cannot be read, and refuses a start outside the site', async () => {
     const { base } = await website({ '/': { status: 403 } });
-    const { crawl, knowledge, site } = crawlSetup(base);
-    expect(await crawl()).toMatchObject({ status: 'failed', failed: 1, errors: [{ reason: 'HTTP 403' }] });
+    const { crawl, db, knowledge, site } = crawlSetup(base);
+    const job = await crawl();
+    expect(job).toMatchObject({ status: 'failed', failed: 1, errors: [{ reason: 'HTTP 403' }] });
+    expect(db.prepare('SELECT type, ref FROM events').all()).toEqual([{ type: 'crawl.failed', ref: job.id }]);
     expect(() => knowledge.startCrawl(site, { startUrl: 'http://other.example/' })).toThrow(/allowed/);
     expect(() => knowledge.startCrawl(site, { startUrl: 'file:///etc/passwd' })).toThrow();
   });

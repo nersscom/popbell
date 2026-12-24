@@ -1,4 +1,4 @@
-import type { Evidence } from '../../shared/api.ts';
+import type { Evidence, Lang } from '../../shared/api.ts';
 import type { FaqHit, Hit } from '../contracts.ts';
 import type { Db } from '../db/index.ts';
 import { createEvidenceCheck } from './evidence.ts';
@@ -37,8 +37,13 @@ type Intent =
 /** From here on two questions are the same one, and the answer to one is the answer to the other. */
 export const SAME_QUESTION = 0.9;
 
+/** Empty: none of its own, as in "FlowMic Cord?". */
+type Script = 'zh' | 'ja' | 'ko' | 'other' | '';
+
 export interface Meaning {
   text: string;
+  /** Of two different ones the questions are never the same: the answer would be in the wrong language. */
+  script: Script;
   intent: Intent;
   /** Content words in order. "!" marks a negated one. Chinese is not split: 开|发票 and 开发|票 are the same. */
   words: string;
@@ -178,6 +183,17 @@ function plainOf(question: string): string {
   return isEither && !plain.endsWith('吗') ? `${plain}吗` : plain;
 }
 
+/** Names are written with capitals. A word without one, or a question word, shows a language. */
+const SMALL_WORD = /(?<![\p{L}\p{N}])\p{Ll}{2,}(?![\p{L}\p{N}])/u;
+const QUESTION_WORD = /\b(how|what|why|when|where|who|which|is|are|can|does|do)\b/i;
+
+function scriptOf(text: string): Script {
+  if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) return 'ja';
+  if (/\p{Script=Hangul}/u.test(text)) return 'ko';
+  if (/\p{Script=Han}/u.test(text)) return 'zh';
+  return SMALL_WORD.test(text) || QUESTION_WORD.test(text) ? 'other' : '';
+}
+
 export function readMeaning(question: string): Meaning {
   const text = normalizeQuestion(question);
   const plain = plainOf(question);
@@ -192,6 +208,7 @@ export function readMeaning(question: string): Meaning {
     intent === 'how' && !ACTOR.test(topic) && !BECOMES.test(action) && contentOf(action, light).length === 1;
   return {
     text,
+    script: scriptOf(question),
     intent,
     words: together(contentOf(asked, light)),
     turned: mayTurn ? together([...contentOf(action, light), ...contentOf(topic, light)]) : '',
@@ -276,6 +293,7 @@ export function similarity(a: Meaning, b: Meaning): number {
     (LOOSE.has(a.intent) && b.intent === 'none') ||
     (a.intent === 'none' && LOOSE.has(b.intent));
   if (!sameIntent || !a.text) return 0;
+  if (a.script && b.script && a.script !== b.script) return 0;
   if ((a.who && b.who && a.who !== b.who) || (a.deal && b.deal && a.deal !== b.deal)) return 0;
   if (a.hired !== b.hired) return 0;
   if (a.intent === 'who' && a.who !== b.who) return 0;
@@ -328,7 +346,11 @@ export function createFaqs(db: Db) {
     return {
       row,
       evidence: JSON.parse(row.evidence),
-      meanings: phrasings.map(readMeaning),
+      // A phrasing that is only a name is in the language of the answer.
+      meanings: phrasings.map(readMeaning).map((meaning) => ({
+        ...meaning,
+        script: meaning.script || scriptOf(row.answer) || 'other',
+      })),
       tokens: new Set([
         ...tokenize([...phrasings, row.answer].join('\n')),
         ...amountsIn(row.answer),
@@ -349,19 +371,27 @@ export function createFaqs(db: Db) {
         const known = before.get(row.id);
         return known && isSameRow(known.row, row) ? known : read(row);
       })
-      // What the model wrote is only as good as its source: when that is gone, the answer goes with it at once.
-      .filter(({ row, evidence }) => row.origin === 'person' || evidenceHolds(siteId, evidence));
+      // What the model wrote is only as good as its source: when that is gone, the answer goes with it at once. What a person wrote
+      // stays, and only stops naming the source.
+      .flatMap((entry) => {
+        const { origin, evidence: stored } = entry.row;
+        const evidence: Evidence[] = stored === '[]' ? [] : JSON.parse(stored);
+        const holds = evidence.length > 0 && evidenceHolds(siteId, evidence);
+        return holds || origin === 'person' ? { ...entry, evidence: holds ? evidence : [] } : [];
+      });
     cache.set(siteId, { version: current, entries });
     return entries;
   }
 
   return {
-    match(siteId: string, question: string): FaqHit | null {
+    /** `lang` is the visitor's, for a question that shows none. */
+    match(siteId: string, question: string, lang?: Lang): FaqHit | null {
       // Longer texts describe a situation. A person's prepared answer to one sentence would miss the point.
       if (!question.trim() || question.length > 200) return null;
       const entries = entriesOf(siteId);
       if (entries.length === 0) return null;
       const asked = readMeaning(question);
+      asked.script ||= lang === 'zh' ? 'zh' : lang ? 'other' : '';
       const best = (origin: Row['origin']) => {
         let found: FaqHit | null = null;
         for (const { row, evidence, meanings } of entries) {

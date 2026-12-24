@@ -63,7 +63,16 @@ function countersOf(ipHash: string): { id: string; factor: number }[] {
   return network ? [own, { id: network, factor: NETWORK_FACTOR }] : [own];
 }
 
-export function createGuard({ config, usage }: { config: Pick<Config, 'secret'>; usage: Usage }): Guard {
+export function createGuard({
+  config,
+  usage,
+  limitReached = () => {},
+}: {
+  config: Pick<Config, 'secret'>;
+  usage: Usage;
+  /** From now on nothing is answered by the model today. Called again and again. */
+  limitReached?: (siteId: string, limit: 'dailyTokenBudget' | 'perSiteDailyQuestions') => void;
+}): Guard {
   const tokenKey = deriveKey(config.secret, 'visitor-token');
   const ipKey = deriveKey(config.secret, 'ip-hash');
   const pow = new ProofOfWork();
@@ -220,8 +229,15 @@ export function createGuard({ config, usage }: { config: Pick<Config, 'secret'>;
       const running = reserved.get(key) ?? 0;
       const [spent, budget] = pot === 'prep' ? [prepTokens, dailyPrepTokens] : [tokens, dailyTokenBudget];
       // The question being answered is already counted, so the last allowed one still passes.
-      if (pot === 'answers' && questions > perSiteDailyQuestions) return null;
-      if (spent + running + estimate > budget) return null;
+      if (pot === 'answers' && questions > perSiteDailyQuestions) {
+        limitReached(site.id, 'perSiteDailyQuestions');
+        return null;
+      }
+      if (spent + running + estimate > budget) {
+        // What only the running requests are in the way of has room again in a moment.
+        if (pot === 'answers' && spent + estimate > budget) limitReached(site.id, 'dailyTokenBudget');
+        return null;
+      }
       reserved.set(key, running + estimate);
       let open = true;
       return (used) => {

@@ -1,6 +1,8 @@
 import { type Signal, signal } from '@preact/signals';
-import type { ChatMessage, Source } from '../../shared/api.ts';
+import type { ChatMessage, ReplyCheck, Source } from '../../shared/api.ts';
 import { api, RequestError } from './api.ts';
+import { extension } from './extension.ts';
+import { me } from './store.ts';
 import { newId } from './visitor.ts';
 
 /** One conversation as the live page shows it: what was said, what is being sent, and what is being typed. */
@@ -15,7 +17,14 @@ export interface Outgoing {
   clientId: string;
   text: string;
   failed: boolean;
+  /** The person has to decide about the translation first. */
+  held?: { check: ReplyCheck; decide: (decision: Decision) => void };
+  /** The person has decided what goes out. */
+  confirmed?: boolean;
 }
+
+/** `null` takes the message back. Without `confirmed` it is tried again. */
+type Decision = { confirmed?: string } | null;
 
 export interface Draft {
   text: string;
@@ -51,7 +60,11 @@ export function mergeMessages(known: ChatMessage[], newer: ChatMessage[]): ChatM
   const isDone = (message: ChatMessage | undefined) =>
     message !== undefined && message.status !== 'streaming';
   for (const message of newer) {
-    if (isDone(message) || !isDone(byId.get(message.id))) byId.set(message.id, message);
+    const before = byId.get(message.id);
+    if (!isDone(message) && isDone(before)) continue;
+    // A history that was asked for before the translation was there does not take it away again.
+    const translation = message.translation ?? before?.translation;
+    byId.set(message.id, translation ? { ...message, translation } : message);
   }
   return [...byId.values()].sort((a, b) => a.createdAt - b.createdAt);
 }
@@ -70,6 +83,9 @@ function add(id: string, message: ChatMessage): boolean {
   write(talks, id, { ...talk, items: mergeMessages(talk.items, [message]) });
   return !talk.items.some((known) => known.id === message.id);
 }
+
+/** A message that was here before, now with its translation. Nobody has said anything. */
+export const amend = (id: string, message: ChatMessage): void => void add(id, message);
 
 /** A message from the stream. */
 export function receive(id: string, message: ChatMessage): void {
@@ -145,30 +161,56 @@ export function dropOutgoing(id: string, clientId: string): void {
   setOutgoing(id, (list) => list.filter((entry) => entry.clientId !== clientId));
 }
 
-const markFailed = (id: string, clientId: string, failed: boolean) =>
+const patchOutgoing = (id: string, clientId: string, change: Partial<Outgoing>) =>
   setOutgoing(id, (list) =>
-    list.map((entry) => (entry.clientId === clientId ? { ...entry, failed } : entry)),
+    list.map((entry) => (entry.clientId === clientId ? { ...entry, ...change } : entry)),
   );
+
+/** Waits for the person. What was written after this message waits behind it, so that the order stays. */
+const settle = (id: string, clientId: string, check: ReplyCheck) =>
+  new Promise<Decision>((resolve) => {
+    const decide = (decision: Decision) => {
+      patchOutgoing(id, clientId, { held: undefined, confirmed: decision?.confirmed !== undefined });
+      resolve(decision);
+    };
+    patchOutgoing(id, clientId, { held: { check, decide } });
+  });
 
 /** One message at a time, so that they arrive in the order in which they were written. */
 const queues = new Map<string, Promise<void>>();
 const PATIENCE = 20_000;
+/** An add-on may ask a model before it lets a message through, twice if need be. */
+const patience = () => (me.value?.extension ? 45_000 : PATIENCE);
 
 function deliver(id: string, { clientId, text }: Outgoing): Promise<void> {
-  const task = (queues.get(id) ?? Promise.resolve()).then(async () => {
+  /** The text goes back to where it was typed. */
+  const takeBack = () => {
+    dropOutgoing(id, clientId);
+    const { text: typed } = draftOf(id);
+    write(drafts, id, { text: typed ? `${text}\n${typed}` : text });
+  };
+  const attempt = async (decided: { confirmed?: string }): Promise<void> => {
     try {
-      const { message } = await api.reply(id, { text, clientId }, AbortSignal.timeout(PATIENCE));
+      const { message } = await api.reply(
+        id,
+        { ...decided, text, clientId },
+        AbortSignal.timeout(patience()),
+      );
       add(id, message);
       dropOutgoing(id, clientId);
     } catch (error) {
-      const over = error instanceof RequestError && error.code === 'conflict';
-      if (!over) return markFailed(id, clientId, true);
-      // The conversation is no longer with this person. The text goes back to where it was typed.
-      dropOutgoing(id, clientId);
-      const { text: typed } = draftOf(id);
-      write(drafts, id, { text: typed ? `${text}\n${typed}` : text });
+      const { code, reply } = error instanceof RequestError ? error : {};
+      if (reply && extension.value.reply) {
+        const decision = await settle(id, clientId, reply);
+        return decision ? attempt(decision) : takeBack();
+      }
+      const over = code === 'conflict' && !reply;
+      if (!over) return patchOutgoing(id, clientId, { failed: true });
+      // The conversation is no longer with this person.
+      takeBack();
     }
-  });
+  };
+  const task = (queues.get(id) ?? Promise.resolve()).then(() => attempt({}));
   queues.set(id, task);
   return task;
 }
@@ -186,7 +228,7 @@ export function send(id: string): Promise<void> {
 
 /** The same clientId: a message that did arrive is not sent twice. */
 export function resend(id: string, entry: Outgoing): Promise<void> {
-  markFailed(id, entry.clientId, false);
+  patchOutgoing(id, entry.clientId, { failed: false });
   return deliver(id, entry);
 }
 

@@ -89,7 +89,7 @@ You do not need this section if you installed with `./start.sh <domain>`: the Ca
 If a proxy of your own does HTTPS, let it forward the whole domain to `http://127.0.0.1:8787`, and get three things right:
 
 1. **Do not buffer answers.** An answer is sent while it is being written (SSE). The server already sends `X-Accel-Buffering: no`. If a proxy or a CDN buffers all the same, visitors see nothing until the answer is complete. The same is true for conversations with staff: neither side receives the other's messages while they are held back.
-2. **Pass on the visitor's address, and set `POPBELL_TRUST_PROXY`.** Its value is the number of proxies in front, and `--behind-proxy` sets it to 1. If it stays at 0, all visitors seem to have the same IP address and share one rate limit. If it is higher than the real number, visitors can forge their IP address.
+2. **Pass on the visitor's address, and set `POPBELL_TRUST_PROXY`.** Its value is the number of proxies in front, and `--behind-proxy` sets it to 1. If it stays at 0, all visitors seem to have the same IP address and share one rate limit. If it is higher than the real number, visitors can forge their IP address. The address list of an [API key](GUIDE.md) also relies on this value: if it is wrong, Popbell compares the address of the proxy instead of that of the AI agent.
 3. **Pass on the domain and the protocol that the visitor used.** Otherwise the cookie of the console is not restricted to HTTPS.
 
 Without `start.sh`, set `POPBELL_PUBLIC_URL` as well. As long as it is empty, the server believes any domain name in a request to be its own. In an internal network, a page from outside could then put questions to the assistant through a colleague's browser. The console still asks for a password.
@@ -207,7 +207,7 @@ Then start it again with `./start.sh`.
 
 If systemd runs the service under a user of its own, stop and start it with `systemctl`, write `/var/lib/popbell/` instead of `data/`, and add `-o popbell -g popbell` to both `install` commands.
 
-Do not skip deleting the old `-wal` file: if it stays, it damages the restored database. Sign in with the password from the time of the backup. If you have set `POPBELL_SECRET`, there is no file `secret`; the value is in `env`.
+Do not skip deleting the old `-wal` file: if it stays, it damages the restored database. Sign in with the password from the time of the backup. If you have set `POPBELL_SECRET`, there is no file `secret`; the value is in `env`. An older backup also brings back the API keys of that time, even those that were revoked later: look through the page “API keys” afterwards.
 
 ### Move to another server
 
@@ -429,7 +429,7 @@ Every release is also published as an image for amd64 and arm64. It does not inc
 docker run -d --name popbell --restart unless-stopped \
   -p 127.0.0.1:8787:8787 -v popbell-data:/data \
   -e POPBELL_PUBLIC_URL=https://popbell.example.com -e POPBELL_TRUST_PROXY=1 \
-  ghcr.io/nersscom/popbell:0.7.2
+  ghcr.io/nersscom/popbell:0.8.0
 docker logs popbell     # contains the link to set the password
 ```
 

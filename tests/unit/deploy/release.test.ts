@@ -38,6 +38,50 @@ describe('the image from the sources', () => {
   }, 60_000);
 });
 
+describe('an add-on', () => {
+  it('is built where its sources are, and never gets into the release bundle', () => {
+    const cwd = join(place, 'add-on');
+    mkdirSync(cwd);
+    for (const name of ['package.json', 'LICENSE', 'Dockerfile', 'scripts', 'src', 'website', 'demo'])
+      cpSync(name, join(cwd, name), { recursive: true });
+    for (const name of ['docs', 'integrations']) cpSync(name, join(cwd, name), { recursive: true });
+    symlinkSync(realpathSync('node_modules'), join(cwd, 'node_modules'));
+    const run = (code: string) =>
+      execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd, encoding: 'utf8' });
+    const build = () => run(`await (await import('./scripts/build.mjs')).build()`);
+
+    rmSync(join(cwd, 'src/enterprise'), { recursive: true, force: true });
+    build();
+    expect(existsSync(join(cwd, 'dist/server.js'))).toBe(true);
+    expect(existsSync(join(cwd, 'dist/enterprise'))).toBe(false);
+
+    const write = (path: string, text: string) => {
+      mkdirSync(join(cwd, path, '..'), { recursive: true });
+      writeFileSync(join(cwd, path), text);
+    };
+    write(
+      'src/enterprise/build.mjs',
+      `const target = (name, file) => (define) =>
+        ({ entryPoints: { [name]: 'src/enterprise/' + file }, outdir: 'dist/enterprise', bundle: true, format: 'esm', define });
+       export const serverTarget = target('server', 'server/index.ts');
+       export const consoleTarget = target('console', 'admin/index.tsx');`,
+    );
+    write('src/enterprise/server/index.ts', 'export const version: string = __POPBELL_VERSION__;');
+    write('src/enterprise/admin/index.tsx', 'export default {};');
+    write('docs/enterprise/GUIDE.md', 'Only for those who have it.');
+    build();
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(readFileSync(join(cwd, 'dist/enterprise/server.js'), 'utf8')).toContain(`"${version}"`);
+    expect(existsSync(join(cwd, 'dist/enterprise/console.js'))).toBe(true);
+    const packed: string[] = JSON.parse(
+      run(`console.log(JSON.stringify([...(await import('./scripts/release.mjs')).bundleFiles().keys()]))`),
+    );
+    expect(packed).toContain('dist/server.js');
+    expect(packed).toContain('docs/GUIDE.md');
+    expect(packed.filter((path) => path.includes('enterprise'))).toEqual([]);
+  }, 120_000);
+});
+
 describe('the release bundle', () => {
   it('has an image that needs neither the sources nor npm', () => {
     const file = runtimeDockerfile(readFileSync('Dockerfile', 'utf8'));
@@ -99,6 +143,17 @@ describe('the release bundle', () => {
     } finally {
       process.chdir(before);
     }
+  });
+
+  it('gives a file that changed without changing its size another time', () => {
+    const times = ['0.7.1', '0.7.2', '0.7.2'].map((version) => {
+      writeFileSync(join(place, 'time.tar'), tar(new Map([['package.json', Buffer.from(version)]])));
+      execFileSync('tar', ['xf', 'time.tar'], { cwd: place });
+      return statSync(join(place, 'popbell/package.json')).mtimeMs;
+    });
+    expect(times[0]).not.toBe(times[1]);
+    expect(times[1]).toBe(times[2]);
+    for (const time of times) expect(time).toBeLessThan(Date.UTC(2020, 0, 2));
   });
 
   it('unpacks with tar, and is the same archive each time', () => {

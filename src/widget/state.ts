@@ -1,4 +1,11 @@
-import type { ChatMessage, HumanState, Source, Suggestion, WidgetConfig } from '../shared/api.ts';
+import type {
+  BootResponse,
+  ChatMessage,
+  HumanState,
+  Source,
+  Suggestion,
+  WidgetConfig,
+} from '../shared/api.ts';
 import type { Bridge } from './bridge.ts';
 import type { Conversation, Turn } from './conversation.ts';
 import type { Human } from './human.ts';
@@ -33,8 +40,10 @@ export interface UiState {
 }
 
 /** Last known content, so an open panel is there on the next page before the network answers. */
-export interface Snapshot {
+export interface Snapshot extends Pick<BootResponse, 'words' | 'languages'> {
   config: WidgetConfig;
+  /** The language that `words` were asked for. */
+  tag: string;
   messages: ChatMessage[];
   human: HumanState | null;
 }
@@ -52,6 +61,10 @@ export interface App {
   readonly ui: UiState;
   save(): void;
   suggestions: Suggestion[];
+  /** What the visitor can choose from. Empty when there is no choice. */
+  readonly languages: { code: string; name: string }[];
+  /** Shows the window in this language, and has answers written in it. */
+  choose(code: string): Promise<void>;
   page: { url: string; label: string };
   /** The name of whoever is signed in on the chat page, empty when it is not known. Null for nobody. */
   readonly user: string | null;

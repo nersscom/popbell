@@ -4,6 +4,9 @@ import type { Logger } from './contracts.ts';
 const quoted = (value: unknown): string =>
   String(JSON.stringify(value)).replace(/\p{C}/gu, (char) => `\\u{${char.codePointAt(0)!.toString(16)}}`);
 
+/** Nothing here logs an API key on purpose. This is for one that somebody puts into an address, for example. */
+const withoutKeys = (line: string) => line.replace(/popbell_[0-9a-z]{16,}/gi, 'popbell_…');
+
 /** One line per event: time in UTC, level, message, then key=value pairs. */
 export function createLogger(write: (line: string) => void = (line) => console.log(line)): Logger {
   const at =
@@ -15,7 +18,7 @@ export function createLogger(write: (line: string) => void = (line) => console.l
           ([key, value]) =>
             ` ${key}=${typeof value === 'string' && !/[\s"=\p{C}]/u.test(value) ? value : quoted(value)}`,
         );
-      write(`${new Date().toISOString()} ${level.padEnd(5)} ${msg}${details.join('')}`);
+      write(withoutKeys(`${new Date().toISOString()} ${level.padEnd(5)} ${msg}${details.join('')}`));
     };
   return { info: at('info'), warn: at('warn'), error: at('error') };
 }

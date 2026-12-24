@@ -16,6 +16,7 @@ import { redactPii } from '../../shared/redact.ts';
 import { identify } from '../channels/identify.ts';
 import { recordSeen } from '../channels/seen.ts';
 import { showsInterest } from '../chat/interest.ts';
+import { langOfTag } from '../chat/language.ts';
 import {
   answerFor,
   contactLeft,
@@ -27,6 +28,9 @@ import {
 import { createWebhook } from '../chat/webhook.ts';
 import { HttpError, type Services, type Site } from '../contracts.ts';
 import { tx } from '../db/index.ts';
+import { noteEvent, noteRating } from '../events.ts';
+import { messagesFor } from '../extension/people.ts';
+import { type OwnersTexts, ownersTexts } from '../extension/texts.ts';
 import { runningAnswer } from '../live/store.ts';
 import { newId } from '../security/crypto.ts';
 import { identitySecret, readIdentity } from '../security/identity.ts';
@@ -37,13 +41,13 @@ import {
   type Alias,
   badRequest,
   createVisitorInput,
-  langOf,
   line,
   MAX_BODY,
   messageFor,
   powOf,
   readBody,
   sourcesFor,
+  tagOf,
   text,
 } from './widget-input.ts';
 import { visitorLiveRoutes } from './widget-live.ts';
@@ -89,12 +93,21 @@ export function widgetRoutes(services: Services): Hono {
     if (channel) recordSeen(db, site.id, channel);
     const page = pageOf(c, site, body.page);
     learn(site, page);
+    const tag = tagOf(body);
+    const added = services.extension?.boot?.(site, tag);
     const response: BootResponse = {
       config: {
-        ...widgetConfig(site, isHidden(site, page), [publicOrigin(c, config), aliasOf(c, site)?.visited]),
+        ...widgetConfig(
+          site,
+          isHidden(site, page),
+          [publicOrigin(c, config), aliasOf(c, site)?.visited],
+          ownersTexts(services.extension, site, tag),
+        ),
         staffOnline: live.online(site),
       },
-      suggestions: chat.suggest(site, page, langOf(body)),
+      suggestions: chat.suggest(site, page, langOfTag(tag), tag),
+      ...(added?.words && { words: added.words }),
+      ...(added?.languages && { languages: added.languages }),
     };
     const token = text(body.token, 300);
     const visitor = findVisitor(token, site.id);
@@ -104,7 +117,9 @@ export function widgetRoutes(services: Services): Hono {
       const alias = aliasOf(c, site);
       response.session = {
         token,
-        messages: messages.map((message) => messageFor(alias, message)),
+        messages: messagesFor(services, site, messages, 'visitor').map((message) =>
+          messageFor(alias, message),
+        ),
         activeMessageId: active?.id ?? null,
         human: live.state(visitor.session.id),
       };
@@ -127,7 +142,7 @@ export function widgetRoutes(services: Services): Hono {
       session.id,
       site.id,
       ip,
-      langOf(body),
+      langOfTag(tagOf(body)),
       input.storedPage(c, site, body.page).url || null,
       channelOf(c)?.channel ?? 'web',
       now,
@@ -152,7 +167,7 @@ export function widgetRoutes(services: Services): Hono {
     const page = pageOf(c, site, body.page);
     learn(site, page);
     return c.json<SuggestResponse>({
-      suggestions: chat.suggest(site, page, langOf(body)),
+      suggestions: chat.suggest(site, page, langOfTag(tagOf(body)), tagOf(body)),
       hidden: isHidden(site, page),
       staffOnline: live.online(site),
     });
@@ -180,7 +195,8 @@ export function widgetRoutes(services: Services): Hono {
       guard.admitQuestion(site, session, ip, powOf(body));
     }
     const page = pageOf(c, site, body.page);
-    const { messageId } = chat.ask({ site, session, text: question, clientId, page, lang: langOf(body) });
+    const asked = { site, session, text: question, clientId, page };
+    const { messageId } = chat.ask({ ...asked, lang: tagOf(body), chosen: body.chosen === true });
     return stream(c, site, messageId, false);
   });
 
@@ -208,18 +224,26 @@ export function widgetRoutes(services: Services): Hono {
     const rating = body.rating;
     if (rating !== 1 && rating !== -1 && rating !== null) throw badRequest('rating must be 1, -1 or null');
     const reason = text(body.reason, 500);
-    const { changes } = db
+    const kept = (site.settings.privacy.redactPii ? redactPii(reason) : reason) || null;
+    const messageId = text(body.messageId, 64);
+    const before = db
+      // What a person wrote is not rated: ratings show how well the assistant answers.
       .prepare(
-        // What a person wrote is not rated: ratings show how well the assistant answers.
-        'UPDATE messages SET rating = ?, rating_reason = ? WHERE id = ? AND session_id = ? AND reply_to IS NOT NULL',
+        'SELECT rating_reason AS reason FROM messages WHERE id = ? AND session_id = ? AND reply_to IS NOT NULL',
       )
-      .run(
+      .get(messageId, session.id);
+    if (!before) throw notFound();
+    tx(db, () => {
+      db.prepare('UPDATE messages SET rating = ?, rating_reason = ? WHERE id = ?').run(
         rating,
-        (site.settings.privacy.redactPii ? redactPii(reason) : reason) || null,
-        text(body.messageId, 64),
-        session.id,
+        kept,
+        messageId,
       );
-    if (Number(changes) === 0) throw notFound();
+      if (rating === -1) {
+        const isReasonNew = kept !== null && kept !== before.reason;
+        noteRating(db, { siteId: site.id, conversationId: session.id, messageId, isReasonNew });
+      }
+    });
     return c.json<OkResponse>({ ok: true });
   });
 
@@ -263,6 +287,8 @@ export function widgetRoutes(services: Services): Hono {
         contact.createdAt,
       );
       contactLeft(db, session.id);
+      const { id: ref, lead, conversationId } = contact;
+      noteEvent(db, lead ? 'lead.created' : 'message.created', { siteId: site.id, ref, conversationId });
     });
     live.contactsChanged(site.id, contact.lead ? 'lead' : 'message');
     webhook.contactCreated(site, contact, visitor?.lang === 'zh' ? 'zh' : 'en');
@@ -288,7 +314,15 @@ export function widgetRoutes(services: Services): Hono {
     const alias = aliasOf(c, site);
     const gone = new AbortController();
     const events = chat.events(messageId, { resume }, gone.signal);
-    return eventStream(c, log, events, gone, { frame: (event) => dataFrame(eventFor(alias, event)) });
+    const frame = (event: StreamEvent) => dataFrame(eventFor(alias, withLanguages(site, event)));
+    return eventStream(c, log, events, gone, { frame });
+  }
+
+  /** An answer that is still being written brings its languages along. One from the database does not. */
+  function withLanguages(site: Site, event: StreamEvent): StreamEvent {
+    if ((event.type !== 'done' && event.type !== 'snapshot') || event.message.lang) return event;
+    const [message = event.message] = messagesFor(services, site, [event.message], 'visitor');
+    return { ...event, message };
   }
 
   app.route('/', visitorLiveRoutes(services, input));
@@ -299,17 +333,24 @@ function widgetConfig(
   site: Site,
   hidden: boolean,
   own: (string | undefined)[],
+  owners: OwnersTexts,
 ): Omit<WidgetConfig, 'staffOnline'> {
   const { appearance, behavior, limits } = site.settings;
+  const { subtitle, welcome, launcherLabel } = appearance;
+  // Not the title, which is a name, and not the disclosure, whose wording may be prescribed.
+  const { person, lead, ...lines } = owners.lines({
+    ...{ subtitle, welcome, launcherLabel },
+    ...{ person: behavior.handoff.text, lead: behavior.leads.text },
+  });
   return {
     siteId: site.id,
     siteName: site.name,
-    appearance,
+    appearance: { ...appearance, ...lines },
     selectionAsk: behavior.selectionAsk,
     proactive: behavior.proactive,
     hidden,
-    handoff: behavior.handoff,
-    leadText: behavior.leads.text,
+    handoff: { ...behavior.handoff, text: person },
+    leadText: lead,
     maxQuestionChars: limits.maxQuestionChars,
     linkHosts: linkHosts(site, own),
   };

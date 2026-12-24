@@ -9,6 +9,7 @@ import type { Config, Services } from './contracts.ts';
 import { startCheckpoints } from './db/checkpoints.ts';
 import { type Db, openDb, sqliteIsUsable } from './db/index.ts';
 import { DEMOS } from './demo.ts';
+import { loadExtension } from './extension/load.ts';
 import { indexWords, type LongText } from './knowledge/documents.ts';
 import { type Markup, readMarkup } from './knowledge/fetcher.ts';
 import { createLogger } from './log.ts';
@@ -41,6 +42,12 @@ async function main(): Promise<void> {
   const { chat, knowledge, live, prep, sites } = services;
   const auth = createAdminAuth(db, config);
 
+  // One forgotten promise must not take every conversation down.
+  process.on('unhandledRejection', (err) => {
+    log.error('Unhandled rejection', { error: err instanceof Error ? err.stack : String(err) });
+  });
+  services.extension = await loadExtension(services);
+
   // Loaded only where it is used: hardly any installation shows the website of the project.
   const trial = config.website
     ? await (await import('./trial/index.ts')).createTrial(config, log)
@@ -62,7 +69,9 @@ async function main(): Promise<void> {
     for (const stop of stopTimers) stop();
     server.close();
     await closeAll(log, { chat, live, prep, trial });
-    // Last, because the others use it until they have ended.
+    // These last, because the others use them until they have ended.
+    const { extension } = services;
+    await closeAll(log, { extension: extension ? { close: async () => extension.close?.() } : undefined });
     await closeAll(log, { knowledge });
     server.closeAllConnections();
     await stopCheckpoints();
@@ -71,10 +80,6 @@ async function main(): Promise<void> {
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
-  // One forgotten promise must not take every conversation down.
-  process.on('unhandledRejection', (err) => {
-    log.error('Unhandled rejection', { error: err instanceof Error ? err.stack : String(err) });
-  });
 
   await listen(server, config);
   // Only now is it certain that no other copy is still writing answers.
@@ -88,7 +93,10 @@ async function main(): Promise<void> {
       'Listening on 127.0.0.1: only this machine can connect. Set POPBELL_HOST=0.0.0.0 to let others in, for example a reverse proxy on another machine.',
     );
   }
-  stopTimers.push(startMaintenance(db, sites, log), startSummaries(services));
+  stopTimers.push(
+    startMaintenance(db, sites, log, () => services.extension),
+    startSummaries(services),
+  );
 }
 
 function openDatabase(file: string): Db {

@@ -16,6 +16,8 @@ import type {
   AdminOverview,
   AdminSite,
   AdminUser,
+  ApiKeyList,
+  NewApiKey,
   PrepStatus,
 } from '../../../src/shared/api.ts';
 import { Client, registeredRoutes, status } from './client.ts';
@@ -165,6 +167,24 @@ describe('the trial console', () => {
     expect(
       await status(new Guest(app).send('POST', 'login', { login: 'admin', password: 'the real owner' })),
     ).toBe(401);
+  });
+
+  it('has no API keys and takes none', async () => {
+    const owner = await new Client(app).signIn('login', { password: 'the real owner' });
+    const { secret } = await owner.ok<NewApiKey>('POST', 'keys', {
+      name: SECRET,
+      role: 'owner',
+      allowedIps: [],
+      days: 1,
+      password: 'the real owner',
+    });
+    const client = await guest();
+    expect((await client.ok<ApiKeyList>('GET', 'keys')).items).toEqual([]);
+    const bearer = { Authorization: `Bearer ${secret}` };
+    for (const path of ['me', 'sites', 'keys']) {
+      expect(await status(client.send('GET', path, undefined, bearer)), path).toBe(401);
+    }
+    expect(await status(app.request('/admin/api/sites', { headers: bearer }))).toBe(200);
   });
 
   it('is not there without the website', async () => {

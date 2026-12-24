@@ -32,7 +32,7 @@ usage() {
 
 选项：
   --demo               加一个演示网站
-  --website            Popbell 项目自己的官网，带演示网站和试用后台，只有 popbell.nerss.dev 需要
+  --website            Popbell 项目自己的官网，带演示网站和试用后台，只有 popbell.dev 需要
   --browser            带上 Chromium，读取需要 JavaScript 的网页，镜像多几百 MB
   --port 9000          换一个本机端口，默认 8787
   --no-docker          不用 Docker，直接用这台机器上的 Node 运行
@@ -57,7 +57,7 @@ usage() {
 Options:
   --demo               Add a demo website
   --website            The website of the Popbell project itself, with the demo website and a trial console:
-                       only popbell.nerss.dev needs it
+                       only popbell.dev needs it
   --browser            Include Chromium, to read pages that need JavaScript: several hundred MB more
   --port 9000          Use another local port than 8787
   --no-docker          Run with the Node of this machine instead of Docker
@@ -131,12 +131,14 @@ compose_files() {
   files=docker-compose.yml
   [ -n "$https" ] && files=$files:docker-compose.https.yml
   [ -n "$browser" ] && files=$files:docker-compose.browser.yml
+  # An add-on brings a file that puts it into the container.
+  [ -f docker-compose.addon.yml ] && files=$files:docker-compose.addon.yml
   others=$(read_env COMPOSE_FILE)
   # Compose reads this one by itself, but only as long as nobody names the files.
   [ -z "$others" ] && [ -f docker-compose.override.yml ] && others=docker-compose.override.yml
   for file in $(echo "$others" | tr ':' ' '); do
     case $file in
-      docker-compose.yml | docker-compose.https.yml | docker-compose.browser.yml) ;;
+      docker-compose.yml | docker-compose.https.yml | docker-compose.browser.yml | docker-compose.addon.yml) ;;
       *) files=$files:$file ;;
     esac
   done

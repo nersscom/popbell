@@ -511,4 +511,26 @@ describe('two tabs', () => {
     expect(back.human.state).toBeNull();
     expect(back.lines[0]!.open).toBe(false);
   });
+
+  it('hands a late translation on to the other tabs, and does not call it news', async () => {
+    const t = await talking();
+    const told: TabMessage[] = [];
+    t.others.push((m) => told.push(m));
+    const said = message('s9', { text: '你好' });
+    const line = t.lines.at(-1)!;
+    await line.push({ type: 'message', message: said });
+    const news = t.arrived.mock.calls.length;
+    const late = {
+      ...said,
+      lang: 'en',
+      text: 'Hello',
+      translation: { lang: 'zh', text: '你好', state: 'ok' as const },
+    };
+    await line.push({ type: 'message', message: late });
+    expect(t.arrived).toHaveBeenCalledTimes(news);
+    expect(told.filter(({ type }) => type === 'said')).toEqual([
+      { type: 'said', message: said },
+      { type: 'said', message: late },
+    ]);
+  });
 });

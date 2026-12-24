@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip } from 'node:zlib';
 import { type Context, Hono } from 'hono';
 import type { Config } from '../contracts.ts';
+import type { Extension } from '../extension/index.ts';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -13,6 +14,7 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -23,7 +25,7 @@ const TYPES: Record<string, string> = {
   '.zip': 'application/zip',
 };
 /** Where the website of the project stands. Its pages name this address to search engines and in previews of links. */
-const HOME = 'https://popbell.nerss.dev';
+const HOME = 'https://popbell.dev';
 const COMPRESSIBLE = /^(text\/|application\/(?!zip)|image\/svg)/;
 
 interface Asset {
@@ -40,7 +42,10 @@ const compressGzip = promisify(gzip);
 const compressBrotli = promisify(brotliCompress);
 
 /** Serves the build output from memory. A changed file is noticed within a second, which `npm run dev` needs. */
-export function staticFiles(config: Pick<Config, 'publicDir' | 'publicUrl' | 'demo' | 'website'>): Hono {
+export function staticFiles(
+  config: Pick<Config, 'publicDir' | 'publicUrl' | 'demo' | 'website'>,
+  extension: () => Extension | null = () => null,
+): Hono {
   const app = new Hono();
   const cache = new Map<string, { asset: Promise<Asset | null>; checkedAt: number }>();
 
@@ -63,7 +68,10 @@ export function staticFiles(config: Pick<Config, 'publicDir' | 'publicUrl' | 'de
 
   async function serve(c: Context, path: string, headers: Record<string, string>): Promise<Response> {
     const asset = await find(path);
-    if (!asset) return c.notFound();
+    return asset ? send(c, asset, headers) : c.notFound();
+  }
+
+  function send(c: Context, asset: Asset, headers: Record<string, string>): Response {
     for (const [name, value] of Object.entries(headers)) c.header(name, value);
     c.header('ETag', asset.etag);
     c.header('Vary', 'Accept-Encoding');
@@ -84,6 +92,25 @@ export function staticFiles(config: Pick<Config, 'publicDir' | 'publicUrl' | 'de
       'Access-Control-Allow-Origin': '*',
     }),
   );
+
+  // How an AI agent works with the admin API. Each server has the text that fits its own version.
+  for (const [name, lang] of [
+    ['agent.md', 'en'],
+    ['agent.zh.md', 'zh'],
+  ] as const) {
+    let whole: { from: Asset; more: string; asset: Promise<Asset> } | undefined;
+    app.get(`/${name}`, async (c) => {
+      const headers = { 'Cache-Control': 'no-cache' };
+      const more = extension()?.guide?.[lang];
+      const from = more && (await find(name));
+      if (!from) return serve(c, name, headers);
+      if (whole?.from !== from || whole.more !== more) {
+        const text = Buffer.from(`${from.raw.toString().trimEnd()}\n\n${more.trim()}\n`);
+        whole = { from, more, asset: pack(text, TYPES['.md']!) };
+      }
+      return send(c, await whole.asset, headers);
+    });
+  }
 
   /** `dir`: where its files are, when that is not the prefix. */
   const page = (prefix: string, headers: Record<string, string>, dir = prefix.slice(1)) => {
@@ -106,6 +133,13 @@ export function staticFiles(config: Pick<Config, 'publicDir' | 'publicUrl' | 'de
     'Content-Security-Policy': csp("frame-ancestors 'self'"),
     'Referrer-Policy': 'strict-origin-when-cross-origin',
   };
+  let addition: { script: Buffer; asset: Promise<Asset> } | undefined;
+  app.get('/admin/extension.js', async (c) => {
+    const script = extension()?.console?.script;
+    if (!script) return c.notFound();
+    if (addition?.script !== script) addition = { script, asset: pack(script, TYPES['.js']!) };
+    return send(c, await addition.asset, consoleHeaders);
+  });
   page('/admin', consoleHeaders);
   if (config.demo) {
     // Without the slash the relative links of the Chinese pages would lead to the English ones.
@@ -168,7 +202,10 @@ async function load(
   if (old?.version === version) return old;
 
   const type = TYPES[extname(file)] ?? 'application/octet-stream';
-  const raw = adapt(await readFile(file), type);
+  return pack(adapt(await readFile(file), type), type, version);
+}
+
+async function pack(raw: Buffer, type: string, version = ''): Promise<Asset> {
   const etag = `W/"${createHash('sha256').update(raw).digest('base64url').slice(0, 20)}"`;
   const asset: Asset = { version, etag, type, raw };
   if (COMPRESSIBLE.test(type) && raw.length > 512) {

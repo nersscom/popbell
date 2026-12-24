@@ -73,7 +73,7 @@ it('leads on from a wrong address, and names the address that it has', async () 
   for (const path of ['/', '/zh.html', '/sitemap.xml', '/robots.txt']) {
     const text = await (await fetch(base + path)).text();
     expect(text).toContain(base);
-    expect(text).not.toContain('https://popbell.nerss.dev');
+    expect(text).not.toContain('https://popbell.dev');
   }
 });
 

@@ -1,6 +1,7 @@
 import { channelsEn } from './sections/channels.ts';
 import { deploymentEn } from './sections/deployment.ts';
 import { filesEn } from './sections/files.ts';
+import { keysEn } from './sections/keys.ts';
 import { leadsEn } from './sections/leads.ts';
 import { liveEn } from './sections/live.ts';
 import { notifyEn } from './sections/notify.ts';
@@ -28,6 +29,7 @@ export const en: Strings = {
     settings: 'Settings',
     model: 'AI model',
     team: 'Team',
+    keys: 'API keys',
     account: 'Account',
     addSite: 'Add a website',
     switchSite: 'Switch website',
@@ -77,6 +79,9 @@ export const en: Strings = {
     rateLimited: (seconds) =>
       seconds ? `Too many attempts. Try again in ${seconds} s.` : 'Too many attempts. Try again shortly.',
     unauthorized: 'That password is not right. Try again.',
+    addressNotAllowed:
+      'This API key may not be used from your address. An owner can allow it on the page “API keys”.',
+    personOnly: 'An API key cannot do this. Somebody has to sign in to the console for it.',
     notFound: 'This no longer exists. It may have been deleted.',
     conflict:
       'This conflicts with something that exists already. Someone may have just changed it. Refresh the page and try again.',
@@ -686,4 +691,5 @@ export const en: Strings = {
   shell: shellEn,
   channels: channelsEn,
   team: teamEn,
+  keys: keysEn,
 };

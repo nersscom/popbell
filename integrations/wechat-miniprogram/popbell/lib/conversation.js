@@ -65,9 +65,9 @@ function createConversation(opts) {
       // `contact` is what the visitor typed as a way to reach them. Only this phone has it.
       Object.assign(answer, event.message, { contact: event.contact });
       if (answer.status === 'error') fail(answer, { code: 'upstream_error' });
-      else if (answer.status !== 'streaming') {
+      else {
         answer.stage = '';
-        opts.answered(answer);
+        if (answer.status !== 'streaming') opts.answered(answer);
       }
     }
     changed();
@@ -121,6 +121,11 @@ function createConversation(opts) {
         changed();
         return;
       }
+      // That mostly works at once.
+      if (own.failures) {
+        answer.stage = 'reconnecting';
+        changed();
+      }
       await pause(RESUME_DELAYS[own.failures]);
       if (own.stopped) return;
       open = resume(answer);
@@ -159,7 +164,8 @@ function createConversation(opts) {
           answer.stage = 'verifying';
           changed();
           pow = await solve(err.challenge);
-          answer.stage = 'searching';
+          answer.stage = 'sending';
+          changed();
         } else throw err;
       }
     }
@@ -173,7 +179,7 @@ function createConversation(opts) {
       role: 'assistant',
       text: '',
       status: 'streaming',
-      stage: 'searching',
+      stage: 'sending',
     };
     turns.push(answer);
     changed();
@@ -197,7 +203,7 @@ function createConversation(opts) {
 
     /** Shows what was kept on the phone until load() brings the server's view. */
     restore(messages) {
-      turns = messages.map((message) => ({ ...message, key: message.id }));
+      turns = messages.map((message) => ({ ...message, key: message.id, stage: '' }));
     },
 
     /** Returns false when the visitor was faster, so that the server's list does not have the question yet. */
@@ -236,6 +242,7 @@ function createConversation(opts) {
       if (writing() || !user) return;
       if (answer.id && answer.failure.code === 'network') {
         answer.status = 'streaming';
+        answer.stage = 'reconnecting';
         changed();
         follow();
         return;
@@ -266,7 +273,15 @@ function createConversation(opts) {
 
     /** Takes in a message that was not asked for here, such as one from staff. Returns false when it is known. */
     add(message) {
-      if (turns.some((turn) => turn.id === message.id)) return false;
+      const same = turns.find((turn) => turn.id === message.id);
+      if (same) {
+        // The translation of a message can come later than the message.
+        if (message.translation) {
+          Object.assign(same, message);
+          changed();
+        }
+        return false;
+      }
       // Unsent messages stay last. Others keep the server's order, also when they arrive late.
       let at = turns.length;
       for (; at > 0; at--) {

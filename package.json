@@ -1,6 +1,6 @@
 {
   "name": "popbell",
-  "version": "0.7.2",
+  "version": "0.9.0",
   "private": true,
   "description": "A chat window for your website that answers visitors from your own pages. Open source, on your own server.",
   "keywords": [
@@ -12,7 +12,7 @@
     "self-hosted",
     "sqlite"
   ],
-  "homepage": "https://popbell.nerss.dev",
+  "homepage": "https://popbell.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nersscom/popbell.git"

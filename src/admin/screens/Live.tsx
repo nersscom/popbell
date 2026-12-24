@@ -2,6 +2,7 @@ import { useEffect } from 'preact/hooks';
 import type { AdminSite, LiveConversation } from '../../shared/api.ts';
 import { pageName, t } from '../i18n/index.ts';
 import { askPermission, muted, permission, setMuted } from '../lib/alerts.ts';
+import { inBrief } from '../lib/extension.ts';
 import { formatRelative } from '../lib/format.ts';
 import { useNow } from '../lib/hooks.ts';
 import { groups, isMine, isOffered, link, live, livePath, take, unread, viewing } from '../lib/live.ts';
@@ -185,7 +186,11 @@ function Row({ item, active }: { item: LiveConversation; active: boolean }) {
       >
         <span class="live-row-top">
           <strong>
-            {typing.value.has(item.id) ? <em>{w.typing}</em> : plainAnswer(item.lastText) || '–'}
+            {typing.value.has(item.id) ? (
+              <em>{w.typing}</em>
+            ) : (
+              plainAnswer(inBrief(item.lastText, item.translation)) || '–'
+            )}
           </strong>
           {!waiting && <Ago at={item.lastAt} />}
         </span>

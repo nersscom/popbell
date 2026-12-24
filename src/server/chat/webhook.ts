@@ -1,11 +1,16 @@
-import type { Lang, NotifyTestResult, SummaryNumbers } from '../../shared/api.ts';
+import type { AdminContact, Lang, NotifyTestResult, SummaryNumbers } from '../../shared/api.ts';
+import type { Translation } from '../../shared/languages.ts';
 import type { Services, Site } from '../contracts.ts';
+import { awaitPeople, type PeopleHost, within } from '../extension/people.ts';
 import { SlidingWindow } from '../security/limiter.ts';
 import { safeFetch } from '../security/ssrf.ts';
+import { teamLanguage } from '../team-language.ts';
 
 const TIMEOUT_MS = 5_000;
 /** Of each kind and site. WeCom and DingTalk take 20 messages a minute, and DingTalk then blocks for ten minutes. */
 const PER_MINUTE = 8;
+/** A notification goes out without a translation that takes longer. */
+export const TRANSLATION_MS = 8_000;
 
 export interface ContactMessage {
   id: string;
@@ -22,7 +27,10 @@ export interface ContactMessage {
 export interface WaitingVisitor {
   conversationId: string;
   question: string;
+  /** Of the question. From an add-on. */
+  translation?: Translation | undefined;
   pageUrl: string | null;
+  /** Of the visitor. It decides only while nobody knows what the team reads. */
   lang: Lang;
 }
 
@@ -30,6 +38,7 @@ export interface WaitingVisitor {
 export type Delivery = NotifyTestResult | null;
 
 export interface Webhook {
+  /** `lang`: see WaitingVisitor. */
   contactCreated(site: Site, contact: ContactMessage, lang: Lang): void;
   humanWaiting(site: Site, visitor: WaitingVisitor): void;
   summary(site: Site, numbers: SummaryNumbers, lang: Lang, kind: 'weekly' | 'trial'): Promise<Delivery>;
@@ -106,6 +115,7 @@ const TEXTS = {
     waiting: '有访客在等人工客服',
     page: '页面：',
     open: '打开：',
+    original: '原文：',
     weekly: (days: string) => `上周小结（${days}）`,
     trial: (days: string) => `最近 7 天小结（${days}）`,
     quiet: '这几天没有访客提问。',
@@ -124,6 +134,7 @@ const TEXTS = {
     waiting: 'A visitor is waiting for a person',
     page: 'Page: ',
     open: 'Open: ',
+    original: 'Original: ',
     weekly: (days: string) => `Last week (${days})`,
     trial: (days: string) => `The last 7 days (${days})`,
     quiet: 'No visitor asked a question in this period.',
@@ -150,7 +161,14 @@ function dayRange(from: string, to: string, lang: Lang): string {
 }
 
 /** Announces events to the address in the site's settings. Failures are logged; visitors never wait for it. */
-export function createWebhook({ config, log }: Pick<Services, 'config' | 'log'>): Webhook {
+export function createWebhook(
+  services: Pick<Services, 'config' | 'db'> & PeopleHost & Partial<Pick<Services, 'live'>>,
+): Webhook {
+  const { config, log } = services;
+  const wordsFor = (site: Site, lang: Lang) => TEXTS[teamLanguage(services, site) ?? lang];
+  /** What a visitor wrote: for people who read another language, the translation and then the original. */
+  const linesOf = (text: string, translation: Translation | undefined, words: (typeof TEXTS)[Lang]) =>
+    translation?.text ? [quoted(translation.text), text && words.original + quoted(text)] : [quoted(text)];
   const sent = new SlidingWindow(60_000, 5_000);
 
   async function send(
@@ -200,26 +218,37 @@ export function createWebhook({ config, log }: Pick<Services, 'config' | 'log'>)
 
   return {
     contactCreated(site, contact, lang) {
-      const words = TEXTS[lang];
+      const words = wordsFor(site, lang);
       const url = contact.lead && config.publicUrl && `${config.publicUrl}/admin/#/sites/${site.id}/leads`;
-      const lines = [
-        `${site.name}${words.colon}${contact.lead ? `${words.lead} ` : ''}${quoted(contact.contact)}`,
-        quoted(contact.name),
-        quoted(contact.message),
-        contact.lead && words.guess,
-        contact.pageUrl,
-        url && words.open + url,
-      ];
-      void send(site, 'contact.created', lines, { contact });
+      const announce = (translated: AdminContact | null) => {
+        const { translation, lang: written } = translated ?? {};
+        const lines = [
+          `${site.name}${words.colon}${contact.lead ? `${words.lead} ` : ''}${quoted(contact.contact)}`,
+          quoted(contact.name),
+          ...linesOf(contact.message, translation, words),
+          contact.lead && words.guess,
+          contact.pageUrl,
+          url && words.open + url,
+        ];
+        const more = translation && { lang: written, translation };
+        void send(site, 'contact.created', lines, { contact: { ...contact, ...more } });
+      };
+      const translating = awaitPeople(services, (people) =>
+        people.contactLeft?.(site, { ...contact, read: false }),
+      );
+      if (!translating) return announce(null);
+      void within(TRANSLATION_MS, translating).then(announce);
+      // The consoles have shown it already, without the translation.
+      void translating.then((translated) => translated && services.live?.contactsChanged(site.id));
     },
     humanWaiting(site, { lang, ...visitor }) {
-      const words = TEXTS[lang];
+      const words = wordsFor(site, lang);
       // Never from the Host header: a visitor could make it lead to a false sign-in page.
       const url =
         config.publicUrl && `${config.publicUrl}/admin/#/sites/${site.id}/live/${visitor.conversationId}`;
       const lines = [
         `${site.name}${words.colon}${words.waiting}`,
-        quoted(visitor.question),
+        ...linesOf(visitor.question, visitor.translation, words),
         visitor.pageUrl && words.page + visitor.pageUrl,
         url && words.open + url,
       ];

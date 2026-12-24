@@ -99,6 +99,8 @@ function fakeKnowledge(db: Db) {
       db.prepare('UPDATE sites SET kb_version = kb_version + 1 WHERE id = ?').run(siteId);
     },
     startCrawl(site, opts) {
+      const running = jobs.get(site.id)?.find(({ status }) => status === 'running');
+      if (running) return running;
       const job: CrawlJob = {
         id: newId('crawl'),
         status: 'running',
@@ -167,6 +169,7 @@ export function testServices(over: Partial<Config> = {}) {
   const chat = {} as Chat;
   const prep = createPrep({ db, log, sites, guard, usage, knowledge, llm });
   const services: Services = {
+    extension: null,
     config,
     log,
     db,

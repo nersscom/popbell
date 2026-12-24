@@ -4,6 +4,7 @@ import type { AdminOverview, AdminSite, LiveConversation } from '../../shared/ap
 import { pageName, t } from '../i18n/index.ts';
 import { api } from '../lib/api.ts';
 import { type Attention, attention, invites, TASK_DUTIES } from '../lib/attention.ts';
+import { extension, inBrief } from '../lib/extension.ts';
 import { formatDuration, formatNumber, formatPercent } from '../lib/format.ts';
 import { useLoad } from '../lib/hooks.ts';
 import { groups, inboxChanges, livePath } from '../lib/live.ts';
@@ -37,6 +38,7 @@ export function Overview({ site }: { site: AdminSite }) {
   );
   const data = overview.data;
   const waiting = groups.value.waiting;
+  const { overview: Added } = extension.value;
   const tasks =
     data && context.data && crawl.data !== undefined
       ? attention({
@@ -69,6 +71,7 @@ export function Overview({ site }: { site: AdminSite }) {
         retry={overview.error ? overview.reload : context.reload}
       />
       {crawl.data?.status === 'running' && <CrawlStatus job={crawl.data} />}
+      {Added && <Added site={site} />}
       {context.data && invites(context.data.prep) && <PrepInvitation site={site} />}
       {context.data?.conversations === 0 && data?.totals.questions === 0 ? (
         <>
@@ -205,7 +208,7 @@ function describe(
         icon: 'headset',
         count: n(task.count),
         title: o.waiting(task.count),
-        body: first?.lastText,
+        body: first && inBrief(first.lastText, first.translation),
         action: o.waitingAction,
         href: livePath(),
       };

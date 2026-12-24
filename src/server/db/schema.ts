@@ -328,4 +328,41 @@ export const MIGRATIONS: string[] = [
   /* 6: words are removed from the index in small steps, see knowledge/documents.ts */ `
   DROP TRIGGER chunks_fts_delete;
   `,
+  /* 7: API keys */ `
+  CREATE TABLE api_keys (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    key_hash TEXT NOT NULL UNIQUE,          -- sha256 of the key, which is random and not stored
+    hint TEXT NOT NULL,                     -- the last characters of the key
+    role TEXT NOT NULL CHECK (role IN ('owner','editor','agent')),
+    -- Who made it. It never may more than this account.
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    allowed_ips TEXT NOT NULL DEFAULT '[]', -- JSON string[], see cleanNetwork(); empty: any address
+    expires_at INTEGER,                     -- NULL: until it is deleted
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER,
+    last_used_ip TEXT
+  ) STRICT;
+  -- The name of the key that did it, as it was then. '' when the person did.
+  ALTER TABLE audit ADD COLUMN key_name TEXT NOT NULL DEFAULT '';
+  -- Names of keys can change and need not differ, and each key has its own share of the record. '' when a person did it.
+  ALTER TABLE audit ADD COLUMN key_id TEXT NOT NULL DEFAULT '';
+  CREATE INDEX audit_key ON audit(key_id, action, target, at);
+  `,
+  /* 8: what needs attention, for programs that look in now and then */ `
+  -- See events.ts. Numbers are never used twice, so a place in this list stays right when old rows are deleted.
+  CREATE TABLE events (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    site_id TEXT REFERENCES sites(id) ON DELETE CASCADE, -- NULL: the whole server
+    -- The event stays when a visitor or the retention period removes the conversation.
+    session_id TEXT REFERENCES sessions(id) ON DELETE SET NULL,
+    ref TEXT,                               -- the contact, message, question, run, crawl or document
+    data TEXT NOT NULL DEFAULT '{}'         -- JSON, only what is kept nowhere else, never a visitor's words
+  ) STRICT;
+  CREATE INDEX events_site ON events(site_id, type, at);
+  CREATE INDEX events_session ON events(session_id) WHERE session_id IS NOT NULL;
+  CREATE INDEX events_ref ON events(ref) WHERE ref IS NOT NULL;
+  `,
 ];

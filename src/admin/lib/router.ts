@@ -17,13 +17,18 @@ export const SITE_PAGES = [
 ] as const;
 export type SitePage = (typeof SITE_PAGES)[number];
 
+/** Pages that belong to no website. */
+const GLOBAL_PAGES = ['new-site', 'model', 'team', 'keys', 'account'] as const;
+
 export type Route =
   | { page: SitePage; siteId: string; rest: string[] }
   /** With a token: the link that the server prints when it starts for the first time. */
   | { page: 'home'; setupToken?: string }
-  | { page: 'new-site' | 'model' | 'team' | 'account' }
+  | { page: (typeof GLOBAL_PAGES)[number] }
   /** An invitation. The code stays behind the "#", so it never reaches a server log. */
-  | { page: 'join'; code: string };
+  | { page: 'join'; code: string }
+  /** A page of an add-on. */
+  | { page: 'extension'; name: string };
 
 const decode = (part: string) => {
   try {
@@ -45,10 +50,10 @@ export function parseRoute(hash: string): Route {
     return { page: known ?? 'overview', siteId, rest: known ? rest : [] };
   }
   if (first === 'join' && siteId) return { page: 'join', code: siteId };
+  if (first === 'extension' && siteId) return { page: 'extension', name: siteId };
   if (first === 'setup' && siteId) return { page: 'home', setupToken: siteId };
-  if (first === 'new-site' || first === 'model' || first === 'team' || first === 'account') {
-    return { page: first };
-  }
+  const known = GLOBAL_PAGES.find((name) => name === first);
+  if (known) return { page: known };
   return { page: 'home' };
 }
 

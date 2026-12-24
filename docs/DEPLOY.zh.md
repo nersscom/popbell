@@ -89,7 +89,7 @@ tar xzf popbell-*.tar.gz && cd popbell
 由你自己的代理提供 HTTPS 时，把整个域名转发到 `http://127.0.0.1:8787`，并做对三件事：
 
 1. **不缓冲回答。** 回答是一边写一边发出的（SSE）。服务端已经发送 `X-Accel-Buffering: no`，如果代理或 CDN 仍然缓冲，访客要等到写完才看见。与客服的对话也一样，被缓冲时双方都收不到对方的消息。
-2. **转告访客的地址，并设置 `POPBELL_TRUST_PROXY`。** 它等于前面代理的层数，`--behind-proxy` 会设成 1。保持 0 时，所有访客看起来是同一个 IP，会一起被限流。设得比实际层数大时，访客可以伪造 IP。
+2. **转告访客的地址，并设置 `POPBELL_TRUST_PROXY`。** 它等于前面代理的层数，`--behind-proxy` 会设成 1。保持 0 时，所有访客看起来是同一个 IP，会一起被限流。设得比实际层数大时，访客可以伪造 IP。[API 密钥](GUIDE.zh.md)的地址限制也靠它：设得不对，拿来比对的就是代理的地址，不是智能体的。
 3. **转告访客用的域名和协议**，否则登录后台的 Cookie 不会限定在 HTTPS 下。
 
 不用 `start.sh` 时，还要设置 `POPBELL_PUBLIC_URL`。留空的话，请求里写什么域名，服务器都当成自己的。装在内网时，外面的网页可能借同事的浏览器向助手提问。后台仍然要密码才能进。
@@ -207,7 +207,7 @@ install -m 600 $from/secret data/secret
 
 由 systemd 用单独的用户运行时，用 `systemctl` 停止和启动，把 `data/` 换成 `/var/lib/popbell/`，并给两条 `install` 加上 `-o popbell -g popbell`。
 
-旧的 `-wal` 文件一定要删掉，留着会损坏恢复出来的数据库。用备份时的密码登录。设置了 `POPBELL_SECRET` 的话没有 `secret` 文件，它的值在 `env` 里。
+旧的 `-wal` 文件一定要删掉，留着会损坏恢复出来的数据库。用备份时的密码登录。设置了 `POPBELL_SECRET` 的话没有 `secret` 文件，它的值在 `env` 里。较早的备份会把当时的 API 密钥也带回来，包括后来撤销的，恢复后请到“API 密钥”页检查一遍。
 
 ### 搬到另一台服务器
 
@@ -429,7 +429,7 @@ docker compose logs     # 首次启动时，里面有设置密码的链接
 docker run -d --name popbell --restart unless-stopped \
   -p 127.0.0.1:8787:8787 -v popbell-data:/data \
   -e POPBELL_PUBLIC_URL=https://popbell.example.com -e POPBELL_TRUST_PROXY=1 \
-  ghcr.io/nersscom/popbell:0.7.2
+  ghcr.io/nersscom/popbell:0.8.0
 docker logs popbell     # 里面有设置密码的链接
 ```
 

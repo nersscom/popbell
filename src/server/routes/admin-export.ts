@@ -5,34 +5,33 @@ import { join } from 'node:path';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import { Worker } from 'node:worker_threads';
 import { type Context, Hono } from 'hono';
-import type { BackupCheck, Channel, Source } from '../../shared/api.ts';
+import type { AdminContact, BackupCheck, Channel, Source } from '../../shared/api.ts';
 import { HttpError, type Services, type Site } from '../contracts.ts';
 import type { Db } from '../db/index.ts';
+import { askPeople, peopleOf, translationsOf } from '../extension/people.ts';
 import { CONTACT_KINDS, CONVERSATION_FILTERS, CONVERSATIONS_WITH } from './admin-conversations.ts';
 import { csvLine, FAQ_CSV_HEADER, faqCsvLine } from './admin-csv.ts';
-import { type AdminContext, type AdminEnv, choice, siteParam } from './admin-input.ts';
+import { type AdminContext, type AdminEnv, choice, daysQuery, siteParam } from './admin-input.ts';
 
 const BATCH = 200;
 const CHUNK_CHARS = 64 * 1024;
 /** Longest stretch of reading before other requests get their turn. */
 const SLICE_MS = 10;
-const DAY_MS = 86_400_000;
 const BOM = '\uFEFF';
 const TYPES = { csv: 'text/csv; charset=utf-8', json: 'application/json; charset=utf-8' };
 type Format = keyof typeof TYPES;
 
 export function exportRoutes(services: Services): Hono<AdminEnv> {
-  const { db } = services;
   const app = new Hono<AdminEnv>();
 
   app.get('/sites/:id/conversations/export', (c) => {
     const site = siteParam(c, services);
     const format = formatQuery(c);
     const filter = choice(c.req.query('filter') || 'all', 'filter', CONVERSATION_FILTERS);
-    const from = dayQuery(c, 'from') ?? 0;
-    const to = dayQuery(c, 'to');
-    const range = { from, until: to === null ? Number.MAX_SAFE_INTEGER : to + DAY_MS, filter };
-    const chunks = format === 'csv' ? conversationsCsv(db, site, range) : conversationsJson(db, site, range);
+    const { since: from, until } = daysQuery(c);
+    const range = { from, until, filter };
+    const chunks =
+      format === 'csv' ? conversationsCsv(services, site, range) : conversationsJson(services, site, range);
     return send(c, services, site, 'conversations', format, chunks);
   });
 
@@ -40,13 +39,13 @@ export function exportRoutes(services: Services): Hono<AdminEnv> {
     const site = siteParam(c, services);
     const format = formatQuery(c);
     const kind = choice(c.req.query('kind') || 'all', 'kind', CONTACT_KINDS);
-    const chunks = format === 'csv' ? contactsCsv(db, site, kind) : contactsJson(db, site, kind);
+    const chunks = format === 'csv' ? contactsCsv(services, site, kind) : contactsJson(services, site, kind);
     return send(c, services, site, kind === 'leads' ? kind : 'messages', format, chunks);
   });
 
   app.get('/sites/:id/faqs/export', (c) => {
     const site = siteParam(c, services);
-    return send(c, services, site, 'faqs', 'csv', faqsCsv(db, site));
+    return send(c, services, site, 'faqs', 'csv', faqsCsv(services.db, site));
   });
 
   backupRoute(app, services);
@@ -57,18 +56,6 @@ export function exportRoutes(services: Services): Hono<AdminEnv> {
 
 function formatQuery(c: Context): Format {
   return choice(c.req.query('format') || 'csv', 'format', ['csv', 'json']);
-}
-
-/** Midnight UTC of a YYYY-MM-DD parameter, null without one. */
-function dayQuery(c: Context, name: string): number | null {
-  const day = c.req.query(name);
-  if (!day) return null;
-  const at = Date.parse(`${day}T00:00:00Z`);
-  // Date.parse turns 30 February into March.
-  if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day) {
-    throw new HttpError(400, 'bad_request', `${name} must be a day, like 2026-01-31`);
-  }
-  return at;
 }
 
 function attachment(filename: string, fallback = filename): string {
@@ -291,7 +278,14 @@ function exported(row: MessageRow) {
   };
 }
 
-function* conversationsCsv(db: Db, site: Site, range: Range): Generator<string> {
+/** Both texts of each message, for sites with an add-on that is active. Null without one: then the file is as always. */
+function translator(services: Services): ((ids: string[]) => ReturnType<typeof translationsOf>) | null {
+  return peopleOf(services)?.messages ? (ids) => translationsOf(services, ids) : null;
+}
+
+function* conversationsCsv(services: Services, site: Site, range: Range): Generator<string> {
+  const { db } = services;
+  const translate = translator(services);
   const clock = clockOf(site);
   const last = lastRow(db, 'messages');
   yield BOM +
@@ -311,6 +305,7 @@ function* conversationsCsv(db: Db, site: Site, range: Range): Generator<string> 
       'channel',
       'user_id',
       'user_name',
+      ...(translate ? ['lang', 'translation'] : []),
     ]);
   for (const session of conversations(db, site, range, last)) {
     if (!session) {
@@ -318,9 +313,11 @@ function* conversationsCsv(db: Db, site: Site, range: Range): Generator<string> 
       continue;
     }
     for (const rows of messagesOf(db, session.id, last)) {
+      const translated = translate?.(rows.map(({ id }) => id));
       yield rows
         .map((row) => {
           const m = exported(row);
+          const { lang = null, translation } = translated?.get(row.id) ?? {};
           return csvLine([
             session.id,
             clock(row.at),
@@ -337,6 +334,7 @@ function* conversationsCsv(db: Db, site: Site, range: Range): Generator<string> 
             session.channel,
             session.userId,
             session.userName,
+            ...(translate ? [lang, translation?.text || null] : []),
           ]);
         })
         .join('');
@@ -344,7 +342,9 @@ function* conversationsCsv(db: Db, site: Site, range: Range): Generator<string> 
   }
 }
 
-function* conversationsJson(db: Db, site: Site, range: Range): Generator<string> {
+function* conversationsJson(services: Services, site: Site, range: Range): Generator<string> {
+  const { db } = services;
+  const translate = translator(services);
   const last = lastRow(db, 'messages');
   yield `${jsonStart(site)},"conversations":[`;
   let between = '';
@@ -367,7 +367,9 @@ function* conversationsJson(db: Db, site: Site, range: Range): Generator<string>
     between = ',';
     let separator = '';
     for (const rows of messagesOf(db, session.id, last)) {
-      yield separator + rows.map((row) => JSON.stringify(exported(row))).join(',');
+      const translated = translate?.(rows.map(({ id }) => id));
+      yield separator +
+        rows.map((row) => JSON.stringify({ ...exported(row), ...translated?.get(row.id) })).join(',');
       separator = ',';
     }
     yield ']}';
@@ -379,6 +381,7 @@ function* conversationsJson(db: Db, site: Site, range: Range): Generator<string>
 
 interface ContactRow {
   rowid: number;
+  id: string;
   name: string;
   contact: string;
   message: string;
@@ -393,7 +396,7 @@ type ContactKind = (typeof CONTACT_KINDS)[number];
 
 function* contacts(db: Db, siteId: string, kind: ContactKind): Generator<ContactRow[]> {
   const page = db.prepare(
-    `SELECT rowid, name, contact, message, page_url AS pageUrl, session_id AS conversationId, lead, read,
+    `SELECT rowid, id, name, contact, message, page_url AS pageUrl, session_id AS conversationId, lead, read,
        created_at AS at
      FROM contacts WHERE site_id = ? ${{ all: '', leads: 'AND lead = 1', messages: 'AND lead = 0' }[kind]} AND (created_at, rowid) > (?, ?) AND rowid <= ?
      ORDER BY created_at, rowid LIMIT ${BATCH}`,
@@ -409,13 +412,39 @@ function* contacts(db: Db, siteId: string, kind: ContactKind): Generator<Contact
   }
 }
 
-function* contactsCsv(db: Db, site: Site, kind: ContactKind): Generator<string> {
+/** The same for contacts. */
+function contactTranslator(services: Services, site: Site) {
+  if (!peopleOf(services)?.contacts) return null;
+  return (rows: ContactRow[]): Map<string, Pick<AdminContact, 'lang' | 'translation'>> => {
+    const contacts = rows.map(
+      ({ rowid: _, at, lead, read, ...row }): AdminContact => ({
+        ...row,
+        lead: lead === 1,
+        read: read === 1,
+        createdAt: at,
+      }),
+    );
+    const found = askPeople(services, (people) => people.contacts?.(site, contacts), contacts);
+    return new Map(
+      found.map(({ id, lang, translation }) => [
+        id,
+        { ...(lang && { lang }), ...(translation && { translation }) },
+      ]),
+    );
+  };
+}
+
+function* contactsCsv(services: Services, site: Site, kind: ContactKind): Generator<string> {
   const clock = clockOf(site);
-  yield BOM + csvLine(['time', 'name', 'contact', 'message', 'page_url', 'conversation_id', 'lead', 'read']);
-  for (const rows of contacts(db, site.id, kind)) {
+  const translate = contactTranslator(services, site);
+  const head = ['time', 'name', 'contact', 'message', 'page_url', 'conversation_id', 'lead', 'read'];
+  yield BOM + csvLine([...head, ...(translate ? ['lang', 'translation'] : [])]);
+  for (const rows of contacts(services.db, site.id, kind)) {
+    const translated = translate?.(rows);
     yield rows
-      .map((r) =>
-        csvLine([
+      .map((r) => {
+        const { lang = null, translation } = translated?.get(r.id) ?? {};
+        return csvLine([
           clock(r.at),
           r.name,
           r.contact,
@@ -424,20 +453,29 @@ function* contactsCsv(db: Db, site: Site, kind: ContactKind): Generator<string> 
           r.conversationId,
           r.lead ? 'yes' : 'no',
           r.read ? 'yes' : 'no',
-        ]),
-      )
+          ...(translate ? [lang, translation?.text || null] : []),
+        ]);
+      })
       .join('');
   }
 }
 
-function* contactsJson(db: Db, site: Site, kind: ContactKind): Generator<string> {
+function* contactsJson(services: Services, site: Site, kind: ContactKind): Generator<string> {
+  const translate = contactTranslator(services, site);
   yield `${jsonStart(site)},"messages":[`;
   let separator = '';
-  for (const rows of contacts(db, site.id, kind)) {
+  for (const rows of contacts(services.db, site.id, kind)) {
+    const translated = translate?.(rows);
     yield separator +
       rows
-        .map(({ rowid: _, at, lead, read, ...row }) =>
-          JSON.stringify({ time: iso(at), ...row, lead: lead === 1, read: read === 1 }),
+        .map(({ rowid: _, id, at, lead, read, ...row }) =>
+          JSON.stringify({
+            time: iso(at),
+            ...row,
+            lead: lead === 1,
+            read: read === 1,
+            ...translated?.get(id),
+          }),
         )
         .join(',');
     separator = ',';

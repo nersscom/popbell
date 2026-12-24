@@ -65,8 +65,9 @@ export function Team() {
             <li key={entry.id}>
               <time dateTime={new Date(entry.at).toISOString()}>{formatDateTime(entry.at, lang.value)}</time>
               <p>
-                <strong>{entry.user || w.someone}</strong>{' '}
-                {entry.login && entry.login !== entry.user && `(${entry.login}) `}
+                <strong>{entry.user || w.someone}</strong>
+                {entry.login && entry.login !== entry.user && ` (${entry.login})`}
+                {entry.key ? w.byKey(entry.key) : ' '}
                 {w.actions[entry.action] ?? entry.action}{' '}
                 <span class="activity-target">{targetOf(entry)}</span>
               </p>
@@ -126,7 +127,16 @@ function People({ users, onOpen }: { users: AdminUser[]; onOpen: (user: AdminUse
   );
 }
 
-function RolePicker({ value, onChange }: { value: Role; onChange: (role: Role) => void }) {
+export function RolePicker({
+  value,
+  onChange,
+  notes,
+}: {
+  value: Role;
+  onChange: (role: Role) => void;
+  /** What each role allows, where it differs from what a person may do. */
+  notes?: Record<Role, string>;
+}) {
   const w = t.value.team;
   return (
     <fieldset class="presets roles">
@@ -135,21 +145,24 @@ function RolePicker({ value, onChange }: { value: Role; onChange: (role: Role) =
         <label key={role}>
           <input type="radio" name="role" checked={role === value} onChange={() => onChange(role)} />
           <strong>{w.roles[role]}</strong>
-          <span>{w.roleNotes[role]}</span>
+          <span>{(notes ?? w.roleNotes)[role]}</span>
         </label>
       ))}
     </fieldset>
   );
 }
 
-function OwnPassword({
+export function OwnPassword({
   value,
   onInput,
   error,
+  hint,
 }: {
   value: string;
   onInput: (value: string) => void;
   error: unknown;
+  /** Why it is asked for. */
+  hint?: string;
 }) {
   const w = t.value.team;
   return (
@@ -157,7 +170,7 @@ function OwnPassword({
       label={w.ownPassword}
       type="password"
       autoComplete="current-password"
-      hint={w.ownPasswordHint}
+      hint={hint ?? w.ownPasswordHint}
       error={isWrongPassword(error) ? t.value.errors.unauthorized : null}
       value={value}
       onInput={onInput}
@@ -165,8 +178,8 @@ function OwnPassword({
   );
 }
 
-const isWrongPassword = (error: unknown) => error instanceof RequestError && error.status === 401;
-const isConflict = (error: unknown) => error instanceof RequestError && error.status === 409;
+export const isWrongPassword = (error: unknown) => error instanceof RequestError && error.status === 401;
+export const isConflict = (error: unknown) => error instanceof RequestError && error.status === 409;
 
 interface DialogProps {
   /** Nobody else can sign in yet. */

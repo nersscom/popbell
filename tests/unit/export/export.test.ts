@@ -8,7 +8,7 @@ import { type Db, openDb } from '../../../src/server/db/index.ts';
 import { csvLine, faqCsvLine, parseCsv, parseFaqCsv } from '../../../src/server/routes/admin-csv.ts';
 import { removeBackupLeftovers } from '../../../src/server/routes/admin-export.ts';
 import { createAdminAuth } from '../../../src/server/security/admin-auth.ts';
-import type { AdminFaq, AdminMe, AdminSite, BackupCheck } from '../../../src/shared/api.ts';
+import type { AdminFaq, AdminMe, AdminSite, BackupCheck, NewApiKey } from '../../../src/shared/api.ts';
 import { testServices } from '../core/helpers.ts';
 
 const disk = vi.hoisted(() => ({ full: false }));
@@ -304,6 +304,28 @@ describe('an export that takes long', () => {
       s.db.exec('UPDATE users SET disabled = 1');
       await expect(rest ? rest() : backup!.arrayBuffer(), path).rejects.toThrow('may not');
       s.db.exec('UPDATE users SET disabled = 0');
+    }
+  });
+
+  it('breaks off when the API key is revoked', async () => {
+    const s = await big();
+    const made = await s.post('keys', {
+      name: 'Bot',
+      role: 'owner',
+      allowedIps: [],
+      days: null,
+      password: PASSWORD,
+    });
+    const { secret } = (await made.json()) as NewApiKey;
+    for (const path of [...PATHS, 'backup']) {
+      const res = await s.get(path === 'backup' ? path : `sites/${s.site.id}/${path}`, {
+        Cookie: '',
+        Authorization: `Bearer ${secret}`,
+      });
+      expect(res.status, path).toBe(200);
+      s.db.exec('UPDATE api_keys SET expires_at = 1');
+      await expect(res.arrayBuffer(), path).rejects.toThrow('may not');
+      s.db.exec('UPDATE api_keys SET expires_at = NULL');
     }
   });
 

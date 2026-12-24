@@ -18,7 +18,7 @@ const console_ = [...leaves(zh, 'zh'), ...leaves(en, 'en')];
 const pages = globSync(
   [
     '*.md',
-    'docs/*.md',
+    'docs/**/*.md',
     'integrations/*/*.md',
     'demo/**/*.html',
     'website/*.html',

@@ -35,8 +35,9 @@ export function Dialog({
     return () => {
       mounted.current = false;
       dialog.close();
-      // The browser only does this while the dialog is still in the page.
-      if (opener instanceof HTMLElement) opener.focus();
+      // The browser only does this while the dialog is still in the page. What opened it may be gone by now.
+      const next = opener?.isConnected ? opener : document.getElementById('main');
+      if (next instanceof HTMLElement) next.focus({ preventScroll: next !== opener });
     };
   }, []);
   return (
