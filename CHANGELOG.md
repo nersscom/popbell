@@ -2,6 +2,8 @@
 
 ## 0.9.0
 
+0.8.0 was not published on its own, so this release brings its changes as well: API keys and a guide for AI agents, events for monitoring, reports for any period, and a chat window that shows it is working. [The changelog](https://github.com/nersscom/popbell/blob/main/CHANGELOG.md) lists them under 0.8.0.
+
 - **Better answers for visitors who write in another language**: a question is first put into the language of your website and then looked up. Before, a French or German visitor of a Chinese shop could be told the price of the bundle instead of that of the product. Answers name the currency and keep limits such as “mainland China only”.
 - Answers come in the language of the question more reliably. Portuguese is no longer taken for Italian, Arabic no longer answered in English, and traditional Chinese no longer in simplified characters.
 - Search finds words in Vietnamese, Thai and Hindi. Thai pages have to be read again for this.
