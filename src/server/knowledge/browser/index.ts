@@ -33,6 +33,8 @@ export function createBrowser(deps: {
   let cache = createFileCache();
   let pages = 0;
   let turn: Promise<unknown> = Promise.resolve();
+  /** Ends when the last browser is gone, with its files. */
+  let stopping: Promise<void> = Promise.resolve();
   let idle: NodeJS.Timeout | undefined;
   /** Set after a failed start. */
   let retryAt = 0;
@@ -80,7 +82,9 @@ export function createBrowser(deps: {
     clearTimeout(idle);
     const running = chrome;
     chrome = null;
-    await running?.kill();
+    // After a crash it may be on its way already.
+    if (running) stopping = running.kill();
+    await stopping;
   }
 
   function stopInTurn(): void {

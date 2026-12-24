@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setImmediate as nextTurn } from 'node:timers/promises';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { startCheckpoints } from '../../../src/server/db/checkpoints.ts';
 import { type Db, openDb } from '../../../src/server/db/index.ts';
 import { setup, silent, until } from './helpers.ts';
@@ -21,9 +21,14 @@ const text = (word: string, paragraphs: number) => ({
 const count = (db: Db, table: string) =>
   (db.prepare(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n;
 
+afterEach(() => vi.restoreAllMocks());
+
 describe('storing a long page', () => {
   it('spreads the work over many turns, and shows the old text until the new one is complete', async () => {
     const { knowledge, site, db } = setup();
+    // A turn is limited by time. With a clock that moves on by itself, the speed of the machine does not matter.
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now++);
     /** The most index entries that came or went in one turn, and which texts were there. */
     const watch = async (saving: Promise<unknown>) => {
       let isDone = false;
@@ -35,9 +40,9 @@ describe('storing a long page', () => {
       const seen = new Set<string>();
       while (!isDone) {
         await nextTurn();
-        const now = count(db, 'chunks_fts');
-        largest = Math.max(largest, Math.abs(now - words));
-        words = now;
+        const current = count(db, 'chunks_fts');
+        largest = Math.max(largest, Math.abs(current - words));
+        words = current;
         const { old, fresh } = db
           .prepare(
             `SELECT count(*) FILTER (WHERE text LIKE '%grinder%') AS old,
@@ -50,7 +55,7 @@ describe('storing a long page', () => {
     };
     const first = await watch(knowledge.upsert(site.id, text('grinder', 250)));
     expect(first.seen).toEqual(['0 0', '250 0']);
-    expect(first.largest).toBeLessThan(200);
+    expect(first.largest).toBeLessThan(20);
     const second = await watch(knowledge.upsert(site.id, text('roaster', 250)));
     expect(second.seen).toEqual(['250 0', '0 250']);
     expect(count(db, 'chunks_fts')).toBe(250);

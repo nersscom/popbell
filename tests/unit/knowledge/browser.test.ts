@@ -158,6 +158,20 @@ describe('starting the browser', () => {
     expect(profiles()).toEqual([]);
   });
 
+  it('has cleaned up after a crash before the next page gets its turn', async () => {
+    // The child keeps the pipes open, so the end of the program is known before the page fails.
+    const { browser } = browserWith(`
+      commands(({ id, method }) => {
+        if (method === 'Target.createBrowserContext') {
+          require('node:child_process').spawn('sleep', ['60'], { stdio: ['ignore', 'ignore', 'ignore', 3, 4] });
+          process.exit(1);
+        }
+        answer(id, { userAgent: 'HeadlessChrome/1' });
+      });`);
+    await expect(visit(browser)).rejects.toThrow(/crashed|ended/);
+    expect(profiles()).toEqual([]);
+  });
+
   it('gives up on a page when the visit is cancelled, and skips one that still waits', async () => {
     const { browser } = browserWith(`
       commands(({ id, method }) => {
