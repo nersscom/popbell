@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1
+
+- When every AI model is down, questions that the search finds nothing for now appear under Unanswered questions.
+- A question that failed and was asked again no longer appears twice after the page is reloaded.
+- Stopping or restarting the server waits at most 3 seconds, instead of 8, for an AI model that has not begun to answer.
+- When the Chrome that reads pages crashes, the next page waits until it has been cleaned up.
+- In Prep, the number keys of a question work as soon as the numbers are shown.
+
 ## 0.7.0
 
 The first public release.

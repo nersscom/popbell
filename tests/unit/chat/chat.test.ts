@@ -903,4 +903,31 @@ describe('conversation', () => {
     expect((await world.watch(id)).at(-1)).toMatchObject({ type: 'done', message: { text: '可以。' } });
     expect(() => world.ask('还有吗')).toThrow(expect.objectContaining({ status: 503 }));
   });
+
+  it('waits less on close for a model that has not said a word than for one that is writing', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const [silent, writing] = [manual(), manual()];
+      const ask = (id: string, script: typeof silent.script) => {
+        world.llm.script = script;
+        return world.ask('可以退货吗', { session: world.newSession(id) });
+      };
+      const quiet = ask('quiet', silent.script);
+      await vi.waitFor(() => expect(world.llm.requests).toHaveLength(1));
+      ask('busy', writing.script);
+      writing.write('可以。');
+      await vi.waitFor(() => expect(world.llm.requests).toHaveLength(2));
+      let isClosed = false;
+      const closed = world.chat.close().then(() => {
+        isClosed = true;
+      });
+      await vi.advanceTimersByTimeAsync(3_100);
+      expect((await world.watch(quiet)).at(-1)).toMatchObject({ type: 'error' });
+      expect(isClosed).toBe(false);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await closed;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

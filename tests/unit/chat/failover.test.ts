@@ -59,13 +59,22 @@ describe('with every model down', () => {
     world.knowledge.hits = hits;
     const { message } = await world.answer('外形塞得下吗');
     expect(message).toMatchObject({ answered: false, status: 'done', text: PHRASES.zh.unavailable });
-    expect(gaps()).toEqual([]);
+    // The search came back empty as well, so the owner should see it, as on a website without a model.
+    expect(gaps()).toEqual([{ question: '外形塞得下吗' }]);
 
-    // Once a model is back, the same question is one that the owner should see.
     providers.scripts.gemini = { says: ['<<NO_ANSWER>>资料里没有。'] };
     providers.scripts.deepSeek = providers.scripts.gemini;
     expect((await world.answer('外形塞得下吗')).message).toMatchObject({ answered: false });
     expect(gaps()).toEqual([{ question: '外形塞得下吗' }]);
+  });
+
+  it('does not report a question that a page seems to answer', async () => {
+    providers.scripts.deepSeek = DOWN;
+    providers.scripts.gemini = DOWN;
+    world.knowledge.hits = [hit({ title: '安装', text: '柜子要放平，四周留空。' })];
+    const { message } = await world.answer('我家厨房转角那个旧柜子能不能装进这台新机器');
+    expect(message).toMatchObject({ answered: false, text: PHRASES.zh.unavailable });
+    expect(gaps()).toEqual([]);
   });
 });
 

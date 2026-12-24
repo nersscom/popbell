@@ -16,7 +16,14 @@ import { redactPii } from '../../shared/redact.ts';
 import { identify } from '../channels/identify.ts';
 import { recordSeen } from '../channels/seen.ts';
 import { showsInterest } from '../chat/interest.ts';
-import { answerFor, contactLeft, contactReason, listMessages, ownMessage } from '../chat/store.ts';
+import {
+  answerFor,
+  contactLeft,
+  contactReason,
+  listMessages,
+  ownMessage,
+  withoutRetried,
+} from '../chat/store.ts';
 import { createWebhook } from '../chat/webhook.ts';
 import { HttpError, type Services, type Site } from '../contracts.ts';
 import { tx } from '../db/index.ts';
@@ -92,7 +99,7 @@ export function widgetRoutes(services: Services): Hono {
     const token = text(body.token, 300);
     const visitor = findVisitor(token, site.id);
     if (visitor) {
-      const messages = listMessages(db, visitor.session.id, HISTORY);
+      const messages = withoutRetried(listMessages(db, visitor.session.id, HISTORY));
       const active = messages.find((message) => message.status === 'streaming');
       const alias = aliasOf(c, site);
       response.session = {

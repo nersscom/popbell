@@ -23,6 +23,14 @@ const EVENTS = [
 const BODY = EVENTS.map(frame).join('');
 const refusal = (code: string, more: object = {}) => ({ error: { code, message: code, ...more } });
 
+/** How many numbers do not solve it before one does. */
+function triesFor({ c, bits }: { c: string; bits: number }): number {
+  for (let n = 0; ; n++) {
+    const hash = createHash('sha256').update(`${c}.${n}`).digest();
+    if (Math.clz32(hash.readUInt32BE(0)) >= bits) return n;
+  }
+}
+
 describe('proof of work', () => {
   it('hashes like the real SHA-256, whatever the length', () => {
     const { prefixHasher } = phone.require('lib/pow');
@@ -36,7 +44,9 @@ describe('proof of work', () => {
 
   it('solves what the server asks for, and leaves room for other work meanwhile', async () => {
     const server = new ProofOfWork();
-    const challenge = server.issue('site_1', 'ip', 15);
+    // The first solution must not come by luck within the first slice, when nothing else could have had its turn.
+    let challenge = server.issue('site_1', 'ip', 15);
+    while (triesFor(challenge) < 40_000) challenge = server.issue('site_1', 'ip', 15);
     let turns = 0;
     const other = setInterval(() => turns++, 1);
     const solution = await phone.require('lib/pow').solve(challenge);

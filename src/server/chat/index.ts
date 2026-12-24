@@ -63,6 +63,8 @@ const MAX_RUNNING = 300;
 const MAX_WATCHERS = 10;
 const SAVE_EVERY_MS = 1_000;
 const CLOSE_WAIT_MS = 8_000;
+/** For answers without a first word. A model that hangs must not hold up a restart. */
+const CLOSE_WAIT_SILENT_MS = 3_000;
 /** Visitors are waiting: a slow second search is given up. */
 const REPHRASE_MS = 6_000;
 const MAX_FOLLOWUPS = 3;
@@ -104,6 +106,8 @@ interface Outcome {
   wantsPerson?: boolean;
   /** The model could not be asked, or did not answer. The website may well say it. */
   unavailable?: boolean;
+  /** No passage has much in common with the question. */
+  isUnmatched?: boolean;
   /** A second search found better material before anything was shown: write again with it. */
   better?: Material;
   status?: 'error' | 'stopped';
@@ -329,7 +333,7 @@ export function createChat(deps: ChatDeps): Chat {
     const quote = extract(material, question, lang);
     return quote
       ? { mode: 'extractive', answered: true, ...quote }
-      : { mode: 'none', answered: false, unavailable };
+      : { mode: 'none', answered: false, unavailable, isUnmatched: material.isWeak };
   }
 
   /** One request. Its cost is reserved before it starts and settled however it ends. */
@@ -509,7 +513,9 @@ export function createChat(deps: ChatDeps): Chat {
         outcome.wantsPerson || context.gave?.only ? [] : followupsFor(live, context, outcome);
       usage.add(site.id, { ...(answered && { answered: 1 }), ...(mode !== 'none' && { [mode]: 1 }) });
       const norm = normalizeQuestion(question.text);
-      if (!answered && !outcome.unavailable && weight(norm) >= 2) {
+      // Without a model, what no page seems to be about is still worth a look. The rest may well be answered there.
+      const isGap = !answered && (!outcome.unavailable || outcome.isUnmatched);
+      if (isGap && weight(norm) >= 2) {
         const pageUrl = page.url || null;
         gap = {
           id: newId('gap'),
@@ -600,14 +606,21 @@ export function createChat(deps: ChatDeps): Chat {
     closing = true;
     drafting.abort(SHUTDOWN);
     const all = Promise.allSettled(tasks);
-    let timer: NodeJS.Timeout | undefined;
-    const deadline = new Promise((resolve) => {
-      timer = setTimeout(resolve, CLOSE_WAIT_MS);
-    });
-    await Promise.race([all, deadline]);
-    clearTimeout(timer);
-    for (const live of running.values()) live.controller.abort(SHUTDOWN);
+    const giveUp = (which: (live: LiveAnswer) => boolean) => () => {
+      for (const live of running.values()) if (which(live)) live.controller.abort(SHUTDOWN);
+    };
+    const timers = [
+      setTimeout(
+        giveUp((live) => !live.message.text),
+        CLOSE_WAIT_SILENT_MS,
+      ),
+      setTimeout(
+        giveUp(() => true),
+        CLOSE_WAIT_MS,
+      ),
+    ];
     await all;
+    for (const timer of timers) clearTimeout(timer);
     retries.close();
   }
 

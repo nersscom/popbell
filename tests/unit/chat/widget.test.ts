@@ -341,6 +341,32 @@ describe('what belongs to one visitor', () => {
     expect(lastMessage(events)).toMatchObject({ status: 'done', rating: null });
   });
 
+  it('shows a question once that was asked again after a failure, and keeps both for the owner', async () => {
+    const token = await world.visit();
+    const history = async () => {
+      const boot = await world.call('boot', { site: world.site.id, token, page: {} });
+      return boot.body.session.messages.map(({ text, status }: ChatMessage) => [text, status]);
+    };
+    const broken = manual();
+    broken.write('7 天');
+    broken.fail();
+    world.llm.script = broken.script;
+    expect((await read(await world.ask(token, '可以退货吗'))).at(-1)).toMatchObject({ type: 'error' });
+    const failed = [
+      ['可以退货吗', 'done'],
+      ['7 天', 'error'],
+    ];
+    expect(await history()).toEqual(failed);
+
+    world.llm.script = says('7 天内可以退货 [1]。');
+    await read(await world.ask(token, '可以退货吗'));
+    expect(await history()).toEqual([
+      ['可以退货吗', 'done'],
+      ['7 天内可以退货 [1]。', 'done'],
+    ]);
+    expect(world.messages()).toHaveLength(4);
+  });
+
   it('is deleted on reset, also in the middle of an answer', async () => {
     const token = await world.visit();
     const model = manual();

@@ -56,6 +56,17 @@ export function listMessages(db: Db, sessionId: string, limit: number): ChatMess
   return rows.reverse().map(toMessage);
 }
 
+/** Without failed answers whose question was asked again: the widget took them away when the visitor tried again. */
+export function withoutRetried(messages: ChatMessage[]): ChatMessage[] {
+  const lastAsked = new Map(messages.map(({ role, text }, i) => [role === 'user' ? text : null, i]));
+  const isRetried = (i: number) =>
+    messages[i]?.role === 'user' &&
+    messages[i + 1]?.role === 'assistant' &&
+    messages[i + 1]!.status === 'error' &&
+    lastAsked.get(messages[i]!.text)! > i;
+  return messages.filter((_, i) => !isRetried(i) && !isRetried(i - 1));
+}
+
 /** Null unless the message belongs to this session. */
 export function ownMessage(db: Db, sessionId: string, messageId: string): ChatMessage | null {
   const row = db.prepare('SELECT * FROM messages WHERE id = ? AND session_id = ?').get(messageId, sessionId);

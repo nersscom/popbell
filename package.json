@@ -1,6 +1,6 @@
 {
   "name": "popbell",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "description": "A chat window for your website that answers visitors from your own pages. Open source, on your own server.",
   "keywords": [

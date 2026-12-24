@@ -429,7 +429,7 @@ docker compose logs     # 首次启动时，里面有设置密码的链接
 docker run -d --name popbell --restart unless-stopped \
   -p 127.0.0.1:8787:8787 -v popbell-data:/data \
   -e POPBELL_PUBLIC_URL=https://popbell.example.com -e POPBELL_TRUST_PROXY=1 \
-  ghcr.io/nersscom/popbell:0.7.0
+  ghcr.io/nersscom/popbell:0.7.1
 docker logs popbell     # 里面有设置密码的链接
 ```
 
