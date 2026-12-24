@@ -1,0 +1,102 @@
+<!-- One line: inside <text>, line breaks and spaces would be shown. -->
+<template name="spans"><text wx:for="{{spans}}" wx:for-item="span" wx:for-index="at" wx:key="at" class="{{span.style}}" data-url="{{span.url}}" bind:tap="tapSpan">{{span.text}}</text></template>
+
+<template name="rows">
+  <view wx:for="{{items}}" wx:key="*this" class="ask" hover-class="on" data-text="{{item}}" bind:tap="tapQuestion" aria-role="button"><view class="ask-t">{{item}}</view><view class="i i-right"></view></view>
+</template>
+
+<view wx:if="{{button && level === 'closed'}}" class="popbell {{dark ? 'dark' : ''}} dock {{side}}" style="{{look}}; margin-bottom: {{bottom}}px;">
+  <view wx:if="{{tip}}" class="tip" hover-class="on" bind:tap="open" aria-role="button"><view class="note">{{tip.title}}</view><view class="tip-t">{{tip.text}}</view></view>
+  <view wx:if="{{button === 'bar'}}" class="bar {{unread ? 'new' : ''}}" hover-class="press" bind:tap="open" aria-role="button" aria-label="{{buttonLabel}}"><view class="bar-t">{{buttonLabel}}</view><view class="go"><view class="i i-send"></view></view></view>
+  <view wx:else class="launch {{unread ? 'new' : ''}}" hover-class="press" bind:tap="open" aria-role="button" aria-label="{{buttonLabel}}"><view class="i i-ask"></view></view>
+</view>
+
+<popbell-sheet wx:if="{{mounted}}" level="{{level}}" keyboard="{{keyboard}}" look="{{look}}" theme="{{dark ? 'dark' : 'light'}}" label="{{title}}" resize-label="{{t.resize}}" bind:level="onLevel" bind:shown="onShown" bind:settled="onSettled">
+  <view slot="head">
+    <view class="head">
+      <view wx:if="{{form}}" class="ib first" hover-class="on" bind:tap="closeForm" aria-role="button" aria-label="{{t.back}}"><view class="i i-back"></view></view>
+      <view class="head-t">
+        <view class="title">{{form ? t.leaveMessage : title}}</view>
+        <view wx:if="{{now && !form && !problem}}" class="now"><view class="i i-page"></view>{{t.onPage}}<view class="now-t">{{now}}</view></view>
+      </view>
+      <view wx:if="{{!form && !problem}}" class="ib" hover-class="on" bind:tap="openMenu" aria-role="button" aria-label="{{t.menu}}"><view class="i i-more"></view></view>
+      <view class="ib" hover-class="on" bind:tap="close" aria-role="button" aria-label="{{t.close}}"><view class="i i-close"></view></view>
+    </view>
+    <view wx:if="{{strip && !form}}" class="strip">
+      <view wx:if="{{strip.face}}" class="face">{{strip.face}}</view>
+      <view class="strip-t"><text wx:if="{{strip.name}}" class="name">{{strip.name}} </text><text class="{{strip.busy ? 'busy' : ''}}">{{strip.text}}</text></view>
+      <view wx:if="{{strip.failed}}" class="btn" hover-class="on" bind:tap="talkToHuman" aria-role="button">{{t.retry}}</view>
+      <view wx:if="{{strip.leave}}" class="btn" hover-class="on" bind:tap="leave" aria-role="button">{{strip.leave}}</view>
+    </view>
+  </view>
+
+  <scroll-view class="list" hidden="{{form}}" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{into}}" scroll-top="{{end}}" scroll-with-animation="{{glide}}" bind:touchstart="unpin" bind:scroll="onScroll" bind:tap="hideKeyboard">
+    <view class="list-in">
+      <view wx:if="{{problem}}" class="problem">
+        <view>{{problem}}</view>
+        <view class="btn" hover-class="on" bind:tap="retryStart" aria-role="button">{{t.retry}}</view>
+      </view>
+      <view wx:if="{{hello}}" class="hello">
+        <view class="hello-h">{{hello.title}}</view>
+        <view class="hello-t">{{hello.text}}</view>
+        <view wx:if="{{hello.page.length}}" class="group-h">{{t.aboutPage}}</view>
+        <template is="rows" data="{{items: hello.page}}" />
+        <view wx:if="{{hello.starters.length}}" class="group-h">{{t.popular}}</view>
+        <template is="rows" data="{{items: hello.starters}}" />
+      </view>
+      <view wx:for="{{groups}}" wx:for-item="group" wx:for-index="g" wx:key="key" id="g-{{group.key}}" class="group" style="min-height: {{g === groups.length - 1 ? reserve : 0}}px;">
+        <view wx:if="{{group.where}}" class="where"><view class="where-t">{{group.where}}</view></view>
+        <block wx:for="{{group.turns}}" wx:key="key">
+          <view wx:if="{{item.kind === 'question'}}" class="q">
+            <text user-select>{{item.text}}</text>
+            <view wx:if="{{item.note}}" class="note">{{item.note}}<text wx:if="{{item.again}}" class="link" data-key="{{item.key}}" bind:tap="resend">{{t.retry}}</text></view>
+          </view>
+          <popbell-answer wx:elif="{{item.kind === 'answer'}}" id="a-{{item.key}}" class="answer" data-key="{{item.key}}" home="{{home}}" turn="{{item.key}}" awake="{{awake}}" bind:settled="onAnswered" bind:reveal="onReveal" bind:talk="talkToHuman" bind:contact="openForm" bind:keyboard="onKeyboard"></popbell-answer>
+          <view wx:elif="{{item.kind === 'staff'}}" class="p {{item.author ? '' : 'more'}}">
+            <view class="face">{{item.face}}</view>
+            <view class="p-b">
+              <view wx:if="{{item.author}}" class="name">{{item.author}}</view>
+              <view class="p-t"><text user-select><template is="spans" data="{{spans: item.spans}}" /></text></view>
+            </view>
+          </view>
+          <view wx:elif="{{item.kind === 'missed'}}" class="card event">
+            <view class="p">{{item.text}}</view>
+            <view class="btn" hover-class="on" bind:tap="openForm" aria-role="button"><view class="i i-mail"></view>{{t.leaveMessage}}</view>
+          </view>
+          <view wx:elif="{{item.text}}" class="note event center">{{item.text}}</view>
+        </block>
+        <block wx:if="{{g === groups.length - 1 && next.length}}"><template is="rows" data="{{items: next}}" /></block>
+      </view>
+    </view>
+  </scroll-view>
+
+  <scroll-view wx:if="{{form}}" class="list" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{formInto}}" scroll-with-animation>
+    <view wx:if="{{sent}}" class="sent">
+      <view class="sent-i"><view class="i i-check"></view></view>
+      <view class="sent-h">{{t.contactDone}}</view>
+      <view class="hint">{{t.contactDoneText}}</view>
+      <view class="btn" hover-class="on" bind:tap="closeForm" aria-role="button">{{t.back}}</view>
+    </view>
+    <view wx:else class="form">
+      <view class="hello-t">{{intro}}</view>
+      <view id="f-contact" class="label">{{t.contact}}</view>
+      <input data-label="f-contact" class="field" model:value="{{contact}}" maxlength="120" adjust-position="{{false}}" confirm-type="next" bind:focus="onFocus" bind:blur="onBlur" bind:keyboardheightchange="onKeyboard" aria-label="{{t.contact}}" />
+      <view id="f-message" class="label">{{t.message}}</view>
+      <textarea data-label="f-message" class="field tall" model:value="{{message}}" maxlength="2000" fixed disable-default-padding adjust-position="{{false}}" show-confirm-bar="{{false}}" bind:focus="onFocus" bind:blur="onBlur" bind:keyboardheightchange="onKeyboard" aria-label="{{t.message}}"></textarea>
+      <view id="f-name" class="label">{{t.name}}</view>
+      <input data-label="f-name" class="field" model:value="{{name}}" maxlength="80" adjust-position="{{false}}" bind:focus="onFocus" bind:blur="onBlur" bind:keyboardheightchange="onKeyboard" aria-label="{{t.name}}" />
+      <view wx:if="{{formError}}" class="error">{{formError}}</view>
+      <view class="btn main {{sending ? 'off' : ''}}" hover-class="on" bind:tap="submitForm" aria-role="button">{{t.submit}}</view>
+    </view>
+  </scroll-view>
+
+  <view slot="foot" class="foot {{keyboard ? 'keys' : ''}}" hidden="{{form || problem}}">
+    <view wx:if="{{far}}" class="jump" hover-class="on" bind:tap="toEnd" aria-role="button" aria-label="{{t.latest}}"><view class="i i-down"></view></view>
+    <view class="box">
+      <textarea class="write" model:value="{{draft}}" placeholder="{{placeholder}}" placeholder-class="hint" maxlength="-1" auto-height fixed disable-default-padding adjust-position="{{false}}" show-confirm-bar="{{false}}" confirm-type="send" confirm-hold hold-keyboard="{{human}}" bind:input="onInput" bind:confirm="submit" bind:keyboardheightchange="onKeyboard" aria-label="{{placeholder}}"></textarea>
+      <text wx:if="{{left}}" class="left {{over ? 'error' : ''}}">{{left}}</text>
+      <view class="go {{busy || ready ? '' : 'idle'}}" hover-class="press" bind:tap="submit" aria-role="button" aria-label="{{busy ? t.stop : t.send}}"><view class="i {{busy ? 'i-stop' : 'i-send'}}"></view></view>
+    </view>
+    <view class="fine"><view class="fine-t">{{t.notice}}<block wx:if="{{disclosure}}"> · {{disclosure}}</block></view><view wx:if="{{branding}}">Popbell</view></view>
+  </view>
+</popbell-sheet>

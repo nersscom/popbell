@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popbell 代装部署和企业定制：做什么、怎么验收</title>
+<meta name="description" content="请我们代装 Popbell 都包括什么，你要准备什么，怎样算装好了，企业定制能做哪些、不做哪些，以及从联系到交付怎么走。">
+<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/services.html">
+<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/services.zh.html">
+<link rel="canonical" href="https://popbell.nerss.dev/services.zh.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Popbell 代装部署和企业定制：做什么、怎么验收">
+<meta property="og:description" content="请我们代装 Popbell 都包括什么，你要准备什么，怎样算装好了，企业定制能做哪些、不做哪些，以及从联系到交付怎么走。">
+<meta property="og:image" content="https://popbell.nerss.dev/images/zh/share.png">
+<meta property="og:url" content="https://popbell.nerss.dev/services.zh.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<div class="wrap">
+<a class="name" href="zh.html"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell <small>泡贝</small></a>
+<nav aria-label="主导航"><a href="zh.html#try" title="打开演示商店和它的后台">试用</a><a href="zh.html#install" title="怎么安装和接入">安装</a><a href="zh.html#cost" title="服务器和大模型要花多少钱">费用</a><a href="details.zh.html" title="安装、费用、数据和限制">细节</a><a href="guides/index.zh.html" title="安装、接入、知识库和日常使用的分步说明">指南</a><a class="wide" href="https://github.com/nersscom/popbell" title="源代码和文档">GitHub</a><a href="services.html" lang="en" hreflang="en">English</a></nav>
+</div>
+</header>
+<main id="main" class="wrap page">
+<div class="page-top">
+<h1>代装部署和<wbr>企业定制</h1>
+<p>Popbell 免费，<a href="guides/index.zh.html">指南</a>里写了安装的每一步。不想自己动手，或者公司有特别的要求，可以请写 Popbell 的人来做。</p>
+<p class="go"><button type="button" class="button" data-person>留下网址和联系方式</button><button type="button" class="link" data-ask="我想请你们代装，费用怎么算？">先问问费用怎么算</button></p>
+</div>
+<nav class="page-nav" aria-label="本页目录"><a href="#setup">代装包括什么</a><a href="#prepare">你要准备什么</a><a href="#done">怎样算装好</a><a href="#custom">企业定制</a><a href="#not">不包括什么</a><a href="#steps">怎么开始</a></nav>
+<div class="text">
+
+<section id="setup">
+<h2>从服务器装到能接待访客，第一版知识库也一起建好</h2>
+<ol class="scope">
+<li><b>服务器</b>在你的服务器上装好 Popbell，配好域名和 HTTPS 证书，设好每晚自动备份</li>
+<li><b>网站</b>把代码加进网站，调好颜色和开场白，在电脑和手机上各走一遍</li>
+<li><b>App 和小程序</b>有的话一起接。需要源代码，或者由你们的开发同事配合</li>
+<li><b>知识库</b>读取网站和文件，做完第一次备课，把缺的、前后矛盾的内容列成一张单子给你</li>
+<li><b>大模型</b>接入你选的模型，设好每天的用量上限，需要的话再加一个备用模型</li>
+<li><b>团队</b>开好账户，把线索和留言通知到企业微信、钉钉或飞书群，带大家用一遍后台</li>
+</ol>
+</section>
+
+<section id="prepare">
+<h2>你准备服务器、域名，还有一个能拍板的人</h2>
+<ul>
+<li>一台 Linux 服务器，至少 1 GB 内存、2 GB 空闲磁盘。如果提问一句都不能出公司，还要一台能跑大模型的机器，要多大的，我们事先告诉你。</li>
+<li>给 Popbell 用的域名或子域名，例如 <code>chat.example.com</code>，以及能改解析的人。服务器在中国大陆时，域名要先备案。</li>
+<li>能改网站的人，或者网站模板的权限。</li>
+<li>用云端大模型的话，要一个服务商账号。账号在你名下，费用由你直接付给服务商。</li>
+<li>一位熟悉业务的同事。两个页面写得不一样时，哪个对，只有你们自己能定。</li>
+</ul>
+</section>
+
+<section id="done">
+<h2>拿你们客户真会问的问题来验收</h2>
+<p>开工前，请你写下大约 20 个客户常问的问题。装好以后一起逐个问：要么根据你的内容答出来，并且带着出处；要么直说不知道。还要当场看到一条测试线索发进群里，由同事接手一段对话，再拿备份恢复一次，确认备份能用。</p>
+<p>最后交给你一页说明，写着各个地址、数据和备份在哪里、以后怎么升级。密码全部换成只有你知道的。</p>
+</section>
+
+<section id="custom">
+<h2>要接公司自己的系统，先看清楚再动手</h2>
+<p>有些本来就有：线索和留言可以通过 Webhook 发给别的程序，网站上已登录的访客可以认出来，模型可以跑在自己的机器上。把它们和你们的系统接起来，工作量不大。下面这些要另外开发，我们先了解情况，不值得做的会直说：</p>
+<ul>
+<li>线索和留言写进你们的 CRM 或工单系统，字段照你们的来。</li>
+<li>员工用公司账号登录后台。</li>
+<li>知识库从内部的 wiki、商品库或别的系统里读内容。</li>
+<li>让助手去系统里查东西，比如订单到哪了。现在的 Popbell 做不到，而且你们那边要有一个接口，保证每位访客只查得到自己的数据。</li>
+<li>数据留多久、记录哪些操作、窗口长什么样，按公司的规定改。</li>
+</ul>
+<p>Popbell 是 MIT 许可的开源软件。为你写的部分是只归你用，还是可以放进公开版本，动手之前书面说好。</p>
+</section>
+
+<section id="not">
+<h2>服务器和大模型的费用不在里面</h2>
+<p>服务器、域名和大模型的费用，由你直接付给服务商。代装到交付为止，之后的升级、监控和内容修改由你自己来；想交给我们的话，另外约定。</p>
+<p>有几件事我们也做不到。Popbell 只在一台服务器上运行，不适合要几台机器分担的访问量。大模型设置得再仔细也可能答错，所以价格和承诺先要在网站上写对。隐私合规方面的法律意见，请咨询律师。</p>
+</section>
+
+<section id="steps">
+<h2>做哪些、多少钱，开工前写清楚</h2>
+<ol class="steps down">
+<li>留下网站地址和联系方式，用一两句话说说想做什么。</li>
+<li>我们先看你的网站：有多少页，用什么做的，要接哪些地方。</li>
+<li>把做哪些、多少钱、先后顺序写下来发给你。价格要看上面这几样，所以这里没有价目表。</li>
+<li>你同意以后，给我们开一个随时能收回的权限。我们做，你验收，然后交接。</li>
+</ol>
+<p class="go"><button type="button" class="button" data-person>留下网址和联系方式</button><button type="button" class="link" data-ask="我想请你们代装，费用怎么算？">先问问费用怎么算</button></p>
+<p>也可以写信到 <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>。</p>
+</section>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<p class="foot-name"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell 的 bell，是柜台上叫人的那只铃。</p>
+<div class="foot-links">
+<p>想请我们<a href="services.zh.html">代装或定制</a>，或者有别的问题，可以<button type="button" class="link" data-person>留个联系方式</button>。</p>
+<p><a href="https://github.com/nersscom/popbell">源代码</a>在 GitHub 上，MIT 许可。由 Nerss Digital Intelligence 维护。</p>
+<p><a href="details.zh.html">安装、费用、数据和限制的细节</a>。</p>
+<p><a href="guides/index.zh.html">安装、接入和日常使用的指南</a>。</p>
+<p><a href="privacy.zh.html">这个网站怎样处理你的数据</a>。</p>
+<p>发现安全问题，请写信到 <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>。</p>
+</div>
+</div>
+</footer>
+<script src="/popbell.js" data-site="popbell" data-lang="zh" async></script>
+</body>
+</html>

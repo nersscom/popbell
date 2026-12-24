@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your website</title>
+<style>
+  #chat { position: fixed; right: 20px; bottom: 20px; width: 400px; max-width: calc(100vw - 40px); height: 640px; max-height: calc(100vh - 40px); border: 1px solid #ddd; border-radius: 12px; }
+</style>
+</head>
+<body>
+<button id="open">Ask a question</button>
+<!-- Without sandbox="". The website this page is on has to be one of the allowed addresses in the console. -->
+<iframe id="chat" title="Assistant" allow="clipboard-write" hidden></iframe>
+<script>
+  const SERVER = 'https://popbell.example.com';
+  const SITE = 'site_xxx';
+  const chat = document.getElementById('chat');
+
+  document.getElementById('open').onclick = () => {
+    chat.hidden = false;
+    // Loaded on the first click, so that the page itself does not wait for it.
+    if (!chat.src) chat.src = `${SERVER}/chat/${SITE}?title=${encodeURIComponent(document.title)}`;
+  };
+
+  addEventListener('message', (event) => {
+    if (event.origin !== SERVER || event.source !== chat.contentWindow) return;
+    let data = null;
+    try {
+      data = JSON.parse(event.data);
+    } catch {}
+    if (data?.source !== 'popbell') return;
+    if (data.type === 'close') chat.hidden = true;
+    if (data.type === 'open' && String(data.url).startsWith('https://')) window.open(data.url, '_blank', 'noopener');
+  });
+</script>
+</body>
+</html>

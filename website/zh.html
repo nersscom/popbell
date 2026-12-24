@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popbell（泡贝）：开源的网站 AI 客服，自己部署</title>
+<meta name="description" content="开源免费的网站 AI 客服，装在自己的服务器上，按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。支持 DeepSeek、千问和本地模型，也能转人工。">
+<link rel="canonical" href="https://popbell.nerss.dev/zh.html">
+<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/">
+<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://popbell.nerss.dev/">
+<meta property="og:title" content="Popbell（泡贝）：开源的网站 AI 客服，自己部署">
+<meta property="og:description" content="按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。开源免费，装在自己的服务器上。">
+<meta property="og:image" content="https://popbell.nerss.dev/images/zh/share.png">
+<meta property="og:url" content="https://popbell.nerss.dev/zh.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="images/points.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<div class="wrap">
+<a class="name" href="zh.html"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell <small>泡贝</small></a>
+<nav aria-label="主导航"><a href="#try" title="打开演示商店和它的后台">试用</a><a href="#install" title="怎么安装和接入">安装</a><a href="#cost" title="服务器和大模型要花多少钱">费用</a><a href="details.zh.html" title="安装、费用、数据和限制">细节</a><a href="guides/index.zh.html" title="安装、接入、知识库和日常使用的分步说明">指南</a><a class="wide" href="https://github.com/nersscom/popbell" title="源代码和文档">GitHub</a><a href="./" lang="en" hreflang="en">English</a></nav>
+</div>
+</header>
+<main id="main">
+
+<section class="hero">
+<div class="wrap hero-grid">
+<div class="hero-say">
+<h1>一行代码就能<wbr>给网站加上客服，<wbr>回答直接把<wbr><mark>网页原话标黄</mark></h1>
+</div>
+<div class="hero-more">
+<p class="lead">Popbell 装在你自己的服务器上。它读完你的网页和文档，把访客可能会问的问题列出来，对照原文写好答案，拿不准的留给你定。访客想找人，同事可以在同一个窗口里接着聊。</p>
+<p class="go"><a class="button" href="/demo/zh/">打开演示商店</a><a href="#install">看怎么装到自己服务器</a></p>
+</div>
+<figure class="show">
+<div class="stage" data-stage aria-hidden="true">
+<div class="st-chrome"><i></i><i></i><i></i><span>gulu.example/zh/guide</span></div>
+<div class="st-view">
+<div class="st-roll">
+<p class="st-nav"><b>咕噜焙</b><span>机型与参数</span><span>价格与订阅</span><span class="on">烘焙指南</span></p>
+<p class="st-k">指南</p>
+<p class="st-h1">第一锅，照着这张单子做</p>
+<p class="st-lead">从称豆到装罐，加上一张时间表和一份出问题时的排查清单。</p>
+<p class="st-h2">六步烘好一锅</p>
+<div class="st-steps">
+<p><b>01</b> 按机型称好生豆，挑掉碎豆、黑豆和小石子。</p>
+<p><b>02</b> G1 没有滤烟，放在油烟机旁或窗边。</p>
+<p><b>03</b> G2 空筒预热 5 分钟到 180 ℃ 再投豆。</p>
+<p><b>04</b> 按下浅、中或深。前几锅用预设即可。</p>
+<p><b>05</b> 听到清脆的“啪啪”声就是一爆。浅烘在一爆开始约 1 分钟后下豆。</p>
+<p><b>06</b> 冷却完全后装入单向排气罐。</p>
+</div>
+<p class="st-k">时间表</p>
+<p class="st-h2">烘多久</p>
+<p class="st-text">一锅要几分钟，取决于机型、生豆量和烘焙度。<span class="st-mark">例如用 G2 烘 200 克生豆：浅烘约 9 分 30 秒，中烘约 11 分钟，深烘约 13 分钟</span>。<i class="st-n">1</i></p>
+<div class="st-rest">
+<p class="st-row st-th"><span>机型 · 生豆量</span><span>浅烘</span><span>中烘</span><span>深烘</span></p>
+<p class="st-row"><span>G1 · 60 g</span><span>6:00</span><span>7:00</span><span>8:00</span></p>
+<p class="st-row"><span>G1 · 100 g</span><span>7:00</span><span>8:30</span><span>10:00</span></p>
+<p class="st-row"><span>G1 · 120 g</span><span>8:00</span><span>9:30</span><span>11:00</span></p>
+<p class="st-row"><span>G2 · 100 g</span><span>8:00</span><span>9:00</span><span>11:00</span></p>
+<p class="st-row"><span>G2 · 200 g</span><span>9:30</span><span>11:00</span><span>13:00</span></p>
+<p class="st-row"><span>G2 · 250 g</span><span>11:00</span><span>12:30</span><span>15:00</span></p>
+<p>G1 每锅最多 120 g，想要 200 g 熟豆请分两锅烘。</p>
+<p class="st-k">清洁保养</p>
+<p class="st-h2">清洁与保养</p>
+</div>
+</div>
+<div class="st-win"><div class="st-card">
+<p class="st-head"><b>咕噜焙助手</b><span>正在看 <em>烘焙指南与故障排查</em></span><i class="st-more"></i><i class="st-wide"></i><i class="st-sidebar"></i><i class="st-close"></i></p>
+<div class="st-list">
+<p class="st-hello"><b>想了解什么？</b>演示站点，内容虚构</p>
+<p class="st-q"><span>烘 200 克要几分钟？</span></p>
+<p class="st-a">用 G2 烘 200 克：浅烘约 9 分 30 秒，中烘约 11 分钟，深烘约 13 分钟。G1 每锅最多 120 克，200 克要分两锅。<i class="st-n">1</i></p>
+<p class="st-src"><i class="st-n">1</i><span>烘多久</span><b>本页</b></p>
+<p class="st-acts"><i class="st-copy"></i><i class="st-up"></i><i class="st-down"></i></p>
+</div>
+<div class="st-foot">
+<p class="st-in"><span>问问这一页，或整个网站</span><b></b><i></i></p>
+<p class="st-fine"><span>内容由 AI 生成，可能有误</span><span>Popbell</span></p>
+</div>
+</div></div>
+<span class="st-bell"></span>
+<span class="st-hand"></span>
+</div>
+</div>
+<figcaption>演示画面：访客在烘焙指南页问“烘 200 克要几分钟”，点击答案下方的出处 1，网页自动滚到对应段落并标黄。<button type="button" class="link" data-replay hidden>重播演示</button></figcaption>
+</figure>
+</div>
+<div class="ring">
+<div class="wrap">
+<div class="counter">
+<p class="counter-say" id="ask"><strong>拿这个网站试一试</strong> 点一个问题，或者自己输入。它按这个网站上写的回答，点出处就跳到原文那句话。</p>
+<div class="counter-ask">
+<div data-popbell-ask data-placeholder="输入任何关于 Popbell 的问题，回车提问" data-suggestions="off" aria-describedby="ask"></div>
+<p class="asks"><button type="button" data-ask="一共要花多少钱？">一共要花多少钱？</button><button type="button" data-ask="怎么装到我的网站上？">怎么装到我的网站上？</button><button type="button" data-ask="网页上没写的问题怎么办？">网页上没写的怎么办？</button></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap facts" aria-label="几句话说完">
+<p><b>MIT</b> 开源免费，允许商用</p>
+<p><b>1 GB</b> 内存的服务器就够用</p>
+<p><b>45 KB</b> 脚本，网页不用等它</p>
+<p><b>SQLite</b> 数据就一个文件，不用装数据库</p>
+</section>
+
+
+
+
+
+
+
+
+<section id="honest" class="wrap sec">
+<div class="say pair">
+<div>
+<h2>网页上没写的问题，<wbr>可以转给<wbr>你的同事</h2>
+</div>
+<div>
+<p>它只按你的网页、文档和常见问答回答，里面没有的，就告诉访客没有找到，请他留言。后台有同事设成“接待中”时，访客还可以点“转人工”，同事听到提示音，点一下就接过来。超过 3 分钟没人接手，就请访客留言。</p>
+<p class="more"><a href="details.zh.html#live">转人工的细节</a></p>
+</div>
+</div>
+<div class="duo">
+<div class="phone"><div class="pic" data-shot="unknown-s"><img src="images/zh/unknown-s.webp" width="840" height="772" loading="lazy" alt="手机上的问答窗口。访客问可以礼品包装吗，助手回答本站现有内容里没有找到答案，下面的卡片请访客留言。"><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div>
+<div class="win"><div class="pic" data-shot="live"><picture><source media="(max-width: 640px)" srcset="images/zh/live-s.webp" width="840" height="1200"><img src="images/zh/live.webp" srcset="images/zh/live-1200.webp 1200w, images/zh/live.webp 2000w" sizes="(max-width: 760px) 92vw, (max-width: 1300px) 80vw, 1030px" width="2000" height="1280" loading="lazy" alt="后台的接待页面：一位访客在等人工，列表旁边，同事正在回答另一位访客。"></picture><b class="dot d1" aria-hidden="true">3</b><b class="dot d2" aria-hidden="true">4</b></div></div>
+</div>
+<ol class="notes">
+<li>演示商店的网页上没写能不能礼品包装，助手就说没有找到。</li>
+<li>下面可以留言，也写着店里什么时候回复。</li>
+<li>想找人的访客列在后台的“等待中”里。</li>
+<li>同事接手以后，前面聊过的都看得到。</li>
+</ol>
+</section>
+
+<section id="room" class="band">
+<div class="wrap sec">
+<div class="split start">
+<div class="say">
+<h2>展开成侧边栏，<wbr>对话就不会<wbr>挡住网页</h2>
+<p>侧边栏打开时，网页会变窄，价格表和下单按钮都还看得见、点得到。不改设置的话，对话先以角落里的小窗口打开。窗口的颜色和深浅跟着你的网站走，底部的 Popbell 字样可以关掉，不收费。</p>
+<p class="only-narrow">在手机上，窗口占满屏幕，访客点出处时会自动收起。</p>
+</div>
+<div class="plan">
+<figure><svg viewBox="0 0 200 124" aria-hidden="true"><rect class="frame" x=".5" y=".5" width="199" height="123" rx="3"/><path class="card" d="M.5 12.5h199"/><rect class="bar" x="10" y="20" width="34" height="4"/><rect class="bar" x="156" y="20" width="34" height="4"/><rect class="bar" x="10" y="33" width="84" height="7"/><rect class="card" x="10.5" y="48.5" width="85" height="64"/><rect class="price" x="17" y="56" width="30" height="9"/><rect class="bar" x="17" y="72" width="62" height="3"/><rect class="bar" x="17" y="80" width="50" height="3"/><rect class="bar" x="17" y="96" width="34" height="8"/><rect class="card" x="104.5" y="48.5" width="85" height="64"/><rect class="chat" x="112" y="38" width="82" height="80" rx="3"/><rect class="ghost" x="112.5" y="48.5" width="77" height="64"/><rect class="lost" x="119" y="56" width="30" height="9"/><rect class="lost" x="119" y="72" width="60" height="3"/><rect class="lost" x="119" y="80" width="50" height="3"/><rect class="lost" x="119" y="96" width="34" height="8"/></svg><figcaption><b>小窗口（默认）</b> 在页面角落里，会挡住标黄的那句话时，它自己变矮。</figcaption></figure>
+<figure><svg viewBox="0 0 200 124" aria-hidden="true"><rect class="frame" x=".5" y=".5" width="199" height="123" rx="3"/><path class="card" d="M.5 12.5h199"/><path class="chat" d="M128 13h71.5v107.500a3 3 0 0 1-3 3H128Z"/><rect class="chat-line" x="136" y="22" width="40" height="4"/><rect class="chat-line" x="150" y="38" width="42" height="9"/><rect class="chat-line" x="136" y="56" width="52" height="3"/><rect class="chat-line" x="136" y="64" width="44" height="3"/><rect class="chat-line" x="136" y="106" width="56" height="9"/><rect class="bar" x="10" y="20" width="28" height="4"/><rect class="bar" x="90" y="20" width="28" height="4"/><rect class="bar" x="10" y="33" width="70" height="7"/><rect class="card" x="10.500" y="46.5" width="107" height="33"/><rect class="price" x="17" y="53" width="30" height="9"/><rect class="bar" x="17" y="68" width="62" height="3"/><rect class="bar" x="84" y="53" width="26" height="8"/><rect class="card" x="10.500" y="85.5" width="107" height="33"/><rect class="price" x="17" y="92" width="30" height="9"/><rect class="bar" x="17" y="107" width="62" height="3"/><rect class="bar" x="84" y="92" width="26" height="8"/></svg><figcaption><b>侧边栏</b> 网页变窄，排在对话旁边照常能看。</figcaption></figure>
+</div>
+</div>
+<div class="room" data-room>
+<input type="radio" name="room" id="room-small" class="room-in">
+<input type="radio" name="room" id="room-wide" class="room-in">
+<input type="radio" name="room" id="room-side" class="room-in" checked>
+<p class="room-pick"><label for="room-small">小窗口</label><label for="room-wide">大窗口</label><label for="room-side">侧边栏</label></p>
+<div class="win"><div class="pic room-pics" data-shot="room-small">
+<img class="room-a" src="images/zh/room-small.webp" srcset="images/zh/room-small-1200.webp 1200w, images/zh/room-small.webp 2000w" sizes="(max-width: 1100px) 92vw, 1040px" width="2000" height="1280" loading="lazy" alt="演示商店的价格页，助手是右下角的小窗口，挡住了第二个套装。">
+<img class="room-b" src="images/zh/room-wide.webp" srcset="images/zh/room-wide-1200.webp 1200w, images/zh/room-wide.webp 2000w" sizes="(max-width: 1100px) 92vw, 1040px" width="2000" height="1280" loading="lazy" alt="同一页换成大窗口，挡住了大半个网页。">
+<img class="room-c" src="images/zh/room-side.webp" srcset="images/zh/room-side-1200.webp 1200w, images/zh/room-side.webp 2000w" sizes="(max-width: 1100px) 92vw, 1040px" width="2000" height="1280" loading="lazy" alt="同一页换成侧边栏：网页变窄，两个套装上下排。">
+</div></div>
+<p class="room-go"><button type="button" class="button plain" data-open="side">在这个网页上打开侧边栏</button></p>
+</div>
+</div>
+</section>
+
+<section id="prep" class="wrap sec">
+<div class="say wide">
+<h2>填上网址，<wbr>传几份文档，<wbr>常见问答<wbr>由它来写</h2>
+</div>
+<ol class="flow">
+<li><b>读内容</b>填上网址，它去读公开的网页。有 Word、Excel、PDF 或图片，也可以传上来。</li>
+<li><b>列问题</b>大模型列出访客可能会问的问题，意思相同的并成一条。</li>
+<li><b>写答案</b>每条答案都要引用原文，引不出来的就不写。</li>
+<li><b>核对</b>先由程序比对引文和数字，再让大模型逐句检查一遍。</li>
+</ol>
+<div class="flow-end">
+<p class="flow-ok"><b>92</b> 条通过了两道核对，可以直接用来回答。演示商店有 6 个页面，98 个问题，一共用了 10 分钟。</p>
+<p class="flow-you"><b>6</b> 条留给人来定：原文没写，或者前后说法不一。</p>
+</div>
+<div class="tally" role="img" aria-label="98 个方块：92 个绿色的是已经备好答案的问题，6 个黄色的是留给人定的问题">
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i>
+</div>
+<div class="split start prep-more">
+<div class="say">
+<p>这一步叫备课。上面的数字来自我们的演示商店，用的是自己服务器上的千问4&nbsp;35B。上线以后，网站新增了公开页面，访客打开时就会读进来；网页改了，依据旧原文写的答案马上停用，改动的部分重读一遍。没答上的问题和同事的回复，也可以在后台加进常见问答。</p>
+<p class="more"><a href="details.zh.html#prep">备课怎么做，网页改了会怎样</a></p>
+<ol class="notes">
+<li>最上面写着多少个问题已经有答案、多少个等你定。</li>
+<li>“需要你定”里，每个问题旁边都附着相关的原文。</li>
+</ol>
+</div>
+<figure class="shot"><div class="win"><div class="pic" data-shot="prep"><picture><source media="(max-width: 640px)" srcset="images/zh/prep-s.webp" width="840" height="1160"><img src="images/zh/prep.webp" srcset="images/zh/prep-1200.webp 1200w, images/zh/prep.webp 2000w" sizes="(max-width: 1100px) 92vw, 700px" width="2000" height="1280" loading="lazy" alt="后台的备课页面：访客可能会问的 98 个问题里，92 个已经有答案，6 个列在“需要你定”里。右边是知识地图。"></picture><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div></figure>
+</div>
+</section>
+
+<section id="leads" class="band">
+<div class="wrap sec">
+<div class="say pair">
+<div>
+<h2>非工作时间<wbr>有人问价格、<wbr>问库存，<wbr>答完就请他<wbr>留个联系方式</h2>
+</div>
+<div>
+<p>白天也一样。答案下面有个输入框，可以留电话、微信或邮箱，不填也能接着问。接上企业微信、飞书、钉钉或 Slack 群，新线索会马上发到群里，周一上午还有一份上周的小结：问了多少个问题，答上了多少，留下了多少条线索。</p>
+<p class="more"><a href="details.zh.html#leads">线索和每周小结的细节</a></p>
+</div>
+</div>
+<div class="duo right">
+<div class="phone"><div class="pic" data-shot="lead-s"><img src="images/zh/lead-s.webp" width="840" height="1008" loading="lazy" alt="手机上的问答窗口。访客问 G2 进阶套装多少钱，答案下面有一个留联系方式的输入框。"><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div>
+<div class="win"><div class="pic" data-shot="leads"><picture><source media="(max-width: 640px)" srcset="images/zh/leads-s.webp" width="840" height="1040"><img src="images/zh/leads.webp" srcset="images/zh/leads-1200.webp 1200w, images/zh/leads.webp 2000w" sizes="(max-width: 760px) 92vw, (max-width: 1300px) 80vw, 1030px" width="2000" height="1040" loading="lazy" alt="后台的线索列表：五位访客留了联系方式，每一条旁边是他当时问的那句话。"></picture><b class="dot d1" aria-hidden="true">3</b></div></div>
+</div>
+<ol class="notes">
+<li>访客问 G2 进阶套装多少钱，先把价格告诉他。</li>
+<li>答案下面有个输入框，留电话、微信或邮箱都行。</li>
+<li>后台的“线索”里，联系方式旁边就是访客当时问的那句话。</li>
+</ol>
+</div>
+</section>
+
+<section id="cost" class="board">
+<div class="wrap sec split flip">
+<div class="say">
+<h2>软件免费，<wbr>加多少个客服、<wbr>答多少个问题<wbr>都不收钱</h2>
+<p>代码按 MIT 许可公开，可以商用。要花钱的是服务器和大模型，用常见问答回答的不消耗 token。每天最多用多少 token 由你来定，用完以后，当天改用常见问答和网页原文回答。</p>
+<p class="more"><a href="details.zh.html#cost">各项费用和每天的上限</a></p>
+</div>
+<div class="bill">
+<p class="bill-top">Popbell<span>钱付给谁</span></p>
+<dl>
+<div><dt>软件（MIT 许可）</dt><dd>免费</dd></div>
+<div><dt>后台的客服账号</dt><dd>免费</dd></div>
+<div><dt>访客人数和回答条数</dt><dd>不收费</dd></div>
+<div><dt>服务器（Linux，1 GB 内存）</dt><dd>用你自己的</dd></div>
+<div><dt>大模型（我们测试时，每个回答 2,000 到 4,500 token）</dt><dd>付给你选的服务商</dd></div>
+<div><dt>每天的 token 上限</dt><dd>你来定</dd></div>
+</dl>
+<p class="bill-end">不接大模型也能用，这时靠常见问答和网页原文回答。</p>
+</div>
+</div>
+</section>
+
+<section id="install" class="wrap sec">
+<div class="split">
+<div class="say">
+<h2>服务器上<wbr>一条命令装好，<wbr>网站上<wbr>贴一行代码</h2>
+<p>你要有一台装了 Docker 的 Linux 服务器，1 GB 内存就够，再把一个域名解析过去。服务器在中国大陆的，域名要先备案。HTTPS 证书由脚本申请和续期，大模型的密钥可以以后再填。那行代码在 HTML、WordPress、Shopify、Vue 和 React 做的网站上都能用。没有网站，可以单独开一个聊天页，发链接或二维码；也可以接进微信小程序和 iOS、Android、鸿蒙 App。</p>
+<p class="more"><a href="details.zh.html#install">怎么安装，怎么先在自己电脑上试</a></p>
+</div>
+<div class="code">
+<p>第一步：在服务器上</p>
+<pre><code>git clone https://github.com/nersscom/popbell.git
+cd popbell
+./start.sh popbell.example.com</code></pre>
+<p>第二步：在网站的公共页脚里</p>
+<pre><code>&lt;script src="https://popbell.example.com/popbell.js"
+  data-site="你的站点ID" async&gt;&lt;/script&gt;</code></pre>
+</div>
+</div>
+<figure class="shot mid"><div class="win"><div class="pic" data-shot="channels"><picture><source media="(max-width: 640px)" srcset="images/zh/channels-s.webp" width="840" height="1128"><img src="images/zh/channels.webp" srcset="images/zh/channels-1200.webp 1200w, images/zh/channels.webp 2000w" sizes="(max-width: 1000px) 92vw, 920px" width="2000" height="992" loading="lazy" alt="后台的接入页面。“把助手放到网站上”下面是这个站点的那一行代码，旁边有复制按钮。"></picture><b class="dot d1" aria-hidden="true">1</b></div></div>
+<figcaption><ol class="notes">
+<li>后台的“接入”页里有你这个站点的代码，复制以后贴在 <code>&lt;/body&gt;</code> 前面。</li>
+</ol></figcaption></figure>
+</section>
+
+<section id="how" class="band">
+<div class="wrap sec">
+<div class="say pair">
+<div>
+<h2>对话存在<wbr>你自己的服务器上，<wbr>手机号和邮箱<wbr>先遮住，<wbr>再发给大模型</h2>
+</div>
+<div>
+<p>知识库、对话和线索都在你服务器上的一个 SQLite 文件里。接了服务商的大模型以后，常见问答里没有的问题会连同相关的几段原文、最近几句对话一起发给它。接自己机器上的模型，或者不接，提问就不会发给大模型服务商。</p>
+<p class="more"><a href="details.zh.html#data">会发送什么、遮住什么，哪些页面可以不读</a></p>
+</div>
+</div>
+<div class="arch">
+<div class="arch-box arch-page">
+<p class="arch-tab">访客浏览器</p>
+<p class="arch-h">你的网页</p>
+<p><code>&lt;script src="…/popbell.js" async&gt;</code><br>压缩后 45 KB，网页不用等它。</p>
+<p class="last"><b>6</b>点一下出处，网页滚到<mark>原文那句话</mark>，标成黄色。</p>
+</div>
+<div class="arch-link one">
+<p class="to"><b>1</b>访客的问题</p>
+<p class="from"><b>5</b>答案和出处</p>
+</div>
+<div class="arch-box arch-server">
+<p class="arch-tab">你的服务器</p>
+<p class="arch-h">Popbell（一个 Node 进程）</p>
+<ol>
+<li><b>2</b>先看常见问答里有没有，有就用那条答案，不问大模型。</li>
+<li><b>3</b>没有的话，在你的网页和文档里找相关的段落。</li>
+<li><b>4</b>大模型按这些段落写出回答。没接大模型，或者当天额度用完了，就直接给访客看原文。</li>
+</ol>
+<p class="arch-file">一个 SQLite 文件：知识库、对话、线索</p>
+</div>
+<div class="arch-link two opt">
+<p class="to">问题、相关原文、最近几句对话（手机号等已遮住）</p>
+<p class="from">写好的回答</p>
+</div>
+<div class="arch-box arch-out">
+<p class="arch-tab">可选：别人的大模型</p>
+<p class="arch-h">你选的大模型服务商</p>
+<p>手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。另外最多可以加两个备用模型。</p>
+<p>用自己机器上的模型（比如 Ollama 里的），或者不接大模型，就没有这一步。</p>
+</div>
+<div class="arch-box small arch-in">
+<p class="arch-tab">访客在哪里问</p>
+<p>网站上的小窗口、侧边栏和提问框，单独的聊天页（有链接和二维码），微信小程序，iOS、Android 和鸿蒙 App。</p>
+</div>
+<div class="arch-box small arch-staff">
+<p class="arch-tab">管理后台（浏览器打开）</p>
+<p>备课、接待访客、跟进线索、翻看对话都在这里，和上面是同一个进程。</p>
+</div>
+<div class="arch-link three">
+<p class="to">新线索、新留言、有访客找人，还有每周小结</p>
+</div>
+<div class="arch-box small arch-group">
+<p class="arch-tab">团队工作群</p>
+<p>企业微信、飞书、钉钉或 Slack 群，填上群机器人的地址。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="try" class="wrap sec">
+<div class="say wide">
+<h2>不用注册，<wbr>演示商店和它的后台<wbr>都可以打开看</h2>
+</div>
+<div class="doors">
+<a class="door" href="/demo/zh/">
+<span class="win"><span class="pic" data-shot="answer"><picture><source media="(max-width: 640px)" srcset="images/zh/answer-s.webp" width="840" height="1200"><img src="images/zh/answer.webp" srcset="images/zh/answer-1200.webp 1200w, images/zh/answer.webp 1576w" sizes="(max-width: 760px) 92vw, 600px" width="1576" height="1008" loading="lazy" alt="演示商店的烘焙指南，“烘多久”里有一句话标成黄色；右下角的小窗口里，助手刚回答了烘 200 克要几分钟。"></picture></span></span>
+<span class="door-name">演示商店（咕噜焙）</span>
+<span class="door-say">一家虚构的店，卖家用咖啡烘焙机。问它“G2 烘 200 克要几分钟”，再点答案下面的出处看看。</span>
+</a>
+<a class="door" href="/try/?lang=zh#/sites/demo/overview">
+<span class="win"><span class="pic" data-shot="overview"><picture><source media="(max-width: 640px)" srcset="images/zh/overview-s.webp" width="840" height="1200"><img src="images/zh/overview.webp" srcset="images/zh/overview-1200.webp 1200w, images/zh/overview.webp 2000w" sizes="(max-width: 760px) 92vw, 600px" width="2000" height="1280" loading="lazy" alt="后台的概览页面：最近 30 天访客问了多少个问题，答上了多少，留下了多少条线索。"></picture></span></span>
+<span class="door-name">店主后台（只读试用）</span>
+<span class="door-say">这家店的店主看到的后台。登录名 <code>guest</code>，密码 <code>popbell-guest</code>，里面都可以看，但改不了。</span>
+</a>
+</div>
+</section>
+
+<section id="limits" class="band">
+<div class="wrap sec split start">
+<div class="say">
+<h2>再多了解一点</h2>
+<ul class="nots">
+<li>它不能替访客下单、改订单，也不能查物流。</li>
+<li>它只能在一台服务器上运行，访问量大到要几台机器分担的网站不适合用。</li>
+<li>大模型会有答错的时候，访客可以点出处核对。你把正确的答案写成常见问答，以后同样的问题就按你写的回答。</li>
+<li>对话窗口和后台有中文、英文两套界面。访客用别的语言提问，答得好不好要看你接的大模型。</li>
+</ul>
+<p class="more"><a href="details.zh.html#limits">答错了怎么办、数据去哪里、有人恶意刷怎么办</a></p>
+</div>
+<figure class="shot"><div class="win"><div class="pic" data-shot="gaps"><picture><source media="(max-width: 640px)" srcset="images/zh/gaps-s.webp" width="840" height="842"><img src="images/zh/gaps.webp" srcset="images/zh/gaps-1200.webp 1200w, images/zh/gaps.webp 2000w" sizes="(max-width: 1100px) 92vw, 700px" width="2000" height="1040" loading="lazy" alt="后台的“未答问题”页面：访客问过、知识库没答上的六个问题，每个旁边有“写答案”的按钮。"></picture><b class="dot d1" aria-hidden="true">1</b></div></div>
+<figcaption><ol class="notes">
+<li>没答上的问题都列在这里，点“写答案”就能加进常见问答。</li>
+</ol></figcaption></figure>
+</div>
+</section>
+
+<section id="setup" class="wrap sec">
+<div class="split start">
+<div class="say">
+<h2>不想自己动手，<wbr>可以请我们代装</h2>
+</div>
+<div class="say">
+<p>代装由开发 Popbell 的人来做，分下面五步。留下网址和联系方式，我们先看你的网站，再告诉你要做哪些事、收多少钱，你同意了才开始。服务器和数据都是你自己的。</p>
+<p class="go"><button type="button" class="button" data-person>留下网址和联系方式</button><button type="button" class="link" data-ask="我想请你们代装，费用怎么算？">先问问代装怎么收费</button></p>
+<p class="more"><a href="services.zh.html">代装包括哪些事</a></p>
+</div>
+</div>
+<ol class="steps">
+<li><b>装服务器</b>在你的服务器上装好 Popbell，配好域名和 HTTPS 证书。</li>
+<li><b>接网站</b>把代码放进你的网站。有 App 或微信小程序，也一起接上。</li>
+<li><b>第一次备课</b>我们来备课，写出来的答案一条一条看过。</li>
+<li><b>交给你定</b>原文没写的、前后不一的，列成一张单子给你。</li>
+<li><b>教会同事</b>接好群通知，教你的同事用后台。</li>
+</ol>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<p class="foot-name"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell（泡贝）里的 bell，是商店柜台上叫人帮忙的那只铃。</p>
+<div class="foot-links">
+<p>想问<a href="services.zh.html">代装和定制</a>，或者有别的问题，可以<button type="button" class="link" data-person>留下联系方式</button>。</p>
+<p><a href="https://github.com/nersscom/popbell">源代码</a>在 GitHub 上，按 MIT 许可公开。由 Nerss Digital Intelligence 维护。</p>
+<p>安装、费用、数据和限制，见<a href="details.zh.html">细节</a>。</p>
+<p><a href="guides/index.zh.html">安装、接入和日常使用的指南</a>。</p>
+<p><a href="privacy.zh.html">这个网站怎样处理你的数据</a>。</p>
+<p>发现安全漏洞，请写信到 <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>。</p>
+</div>
+</div>
+</footer>
+<script src="/popbell.js" data-site="popbell" data-lang="zh" async></script>
+</body>
+</html>

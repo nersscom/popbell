@@ -1,0 +1,12 @@
+{
+  "files": { "includes": ["**", "!dist", "!data", "!release", "!node_modules", "!**/*.html", "!**/*.md"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "linter": { "rules": { "style": { "noNonNullAssertion": "off", "noDescendingSpecificity": "off" } } },
+  "overrides": [
+    {
+      "includes": ["integrations/wechat-miniprogram/popbell/**"],
+      "linter": { "rules": { "complexity": { "useOptionalChain": "off" } } }
+    }
+  ]
+}

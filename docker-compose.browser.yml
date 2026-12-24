@@ -1,0 +1,13 @@
+# Adds Chromium, for pages that show their content only with JavaScript:
+#   docker compose -f docker-compose.yml -f docker-compose.browser.yml up -d --build
+services:
+  popbell:
+    build:
+      target: browser
+    image: popbell:browser
+    # Collects what is left of a browser that was stopped.
+    init: true
+    security_opt:
+      # Chromium locks up the scripts of websites with user namespaces, which Docker's default filter forbids.
+      # Without this line it does not start. POPBELL_CHROME_NO_SANDBOX=1 would do instead, but protects less.
+      - seccomp:unconfined

@@ -1,0 +1,135 @@
+/* ---------------------------------------------------------------- the knowledge base at a glance */
+
+.map {
+  margin-top: var(--s-5);
+}
+
+.map-now {
+  flex: 1 1 200px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As wide as its words, but on a phone it breaks instead of leaving the card. */
+.map .legend {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.map-ramp {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.map-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px 26px;
+  margin-top: 16px;
+}
+
+.map-topic h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: var(--fs-s);
+  font-weight: 550;
+}
+
+.map-topic small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cell {
+  display: block;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+}
+
+.map-cells .cell {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-s);
+  transition: transform 0.12s var(--ease);
+}
+
+.is-dense .map-cells .cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.map-cells .cell:hover,
+.map-cells .cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.heat-0 {
+  background: var(--heat-0);
+}
+
+.heat-1 {
+  background: var(--heat-1);
+}
+
+.heat-2 {
+  background: var(--heat-2);
+}
+
+.heat-3 {
+  background: var(--heat-3);
+}
+
+.cell-open {
+  background: var(--mark);
+  box-shadow: inset 0 0 0 1.5px var(--series-2);
+}
+
+.map-aside {
+  margin-top: 0;
+}
+
+.map-aside .panel-head {
+  display: grid;
+  gap: 8px;
+}
+
+.map-aside .legend {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  order: 1;
+  justify-self: start;
+}
+
+/* Room for two lines, so that nothing moves while the pointer goes over the squares. */
+.map-aside .map-now {
+  order: 2;
+  min-height: 40px;
+  white-space: normal;
+}
+
+.map-aside .map-topics {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 10px;
+}

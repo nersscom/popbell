@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="title">在家烘一锅豆子</view>
+  <view class="soft">两台家用烘焙机。演示小程序，内容虚构，不能下单。</view>
+  <navigator wx:for="{{machines}}" wx:key="id" class="machine" hover-class="on" url="/example/pages/machine/machine?id={{item.id}}">
+    <view class="row"><view class="name">{{item.name}}</view><view>{{item.price}}</view></view>
+    <view class="soft">{{item.line}}</view>
+  </navigator>
+</view>
+
+<popbell server="{{server}}" site="{{site}}" page-title="首页" />

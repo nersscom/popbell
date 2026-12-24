@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popbell 的细节：安装、费用、数据和限制</title>
+<meta name="description" content="Popbell 怎么回答、备课怎么建知识库、怎么安装接入、要花多少钱、数据传到哪里，以及它做不了什么。">
+<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/details.html">
+<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/details.zh.html">
+<link rel="canonical" href="https://popbell.nerss.dev/details.zh.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Popbell 的细节：安装、费用、数据和限制">
+<meta property="og:description" content="Popbell 怎么回答、备课怎么建知识库、怎么安装接入、要花多少钱、数据传到哪里，以及它做不了什么。">
+<meta property="og:image" content="https://popbell.nerss.dev/images/zh/share.png">
+<meta property="og:url" content="https://popbell.nerss.dev/details.zh.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<div class="wrap">
+<a class="name" href="zh.html"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell <small>泡贝</small></a>
+<nav aria-label="主导航"><a href="zh.html#try" title="打开演示商店和它的后台">试用</a><a href="zh.html#install" title="怎么安装和接入">安装</a><a href="zh.html#cost" title="服务器和大模型要花多少钱">费用</a><a href="details.zh.html" title="安装、费用、数据和限制" aria-current="page">细节</a><a href="guides/index.zh.html" title="安装、接入、知识库和日常使用的分步说明">指南</a><a class="wide" href="https://github.com/nersscom/popbell" title="源代码和文档">GitHub</a><a href="details.html" lang="en" hreflang="en">English</a></nav>
+</div>
+</header>
+<main id="main" class="wrap page">
+<div class="page-top">
+<h1>Popbell&nbsp;的细节：<wbr>安装、费用、<wbr>数据和限制</h1>
+<p><a href="zh.html">首页</a>只讲了大概。安装之前想弄清楚的，可以在这一页查。</p>
+</div>
+<nav class="page-nav" aria-label="本页目录"><a href="#answers">它怎么回答</a><a href="#prep">备课和知识库</a><a href="#leads">线索</a><a href="#live">接待</a><a href="#install">安装和接入</a><a href="#cost">费用</a><a href="#limits">数据、限制和语言</a><a href="#setup">代装</a></nav>
+<div class="text">
+
+<section id="answers">
+<h2>点一下出处，<wbr>就跳到原文那句话</h2>
+<p>回答下面列着出处。点一下，网页滚到那一段或者表格的那一行，把依据的那句话标成黄色。访客换了页面、刷新了，或者同时开着几个标签页，对话都接着。在商品页上问“这个多少钱”，它知道问的是眼前这一款。你的内容里没写的，它会说没有找到，访客可以留言或者找真人。</p>
+<p>对话先以角落里的小窗口打开。换成侧边栏时，网页会变窄，不会被挡住。你也可以把提问框直接放进页面。在手机上窗口占满屏幕，访客点出处时会自动收起。颜色和深浅跟着你的网站走，底部的 Popbell 字样可以关掉。</p>
+</section>
+
+<section id="prep">
+<h2>备课：照着网页和文档，<wbr>把常见问答写好</h2>
+<p>填上网址，它会去读网站上公开的页面，Word、Excel、PDF 和图片在后台上传。点“开始备课”，大模型就列出访客可能会问的问题，对照原文写好答案。每条答案要过两道核对：先由程序比对引文和数字，再让大模型逐句检查一遍。6 个页面的演示商店，用我们自己服务器上的千问4 35B 备课用了 10 分钟，98 个问题里有 92 个写好了答案，剩下 6 个原文没写或者前后不一，列在“需要你定”里。</p>
+<p>上线以后，网站新增了公开页面，访客打开时就会读进来。网页改了，依据旧原文写的答案马上停用，只重读改动的部分。没答上的问题，还有同事接待时答过的新问题，都列在后台，要不要收进知识库由你决定。</p>
+</section>
+
+<section id="leads">
+<h2>有人问价格或库存，<wbr>答完请他留个联系方式</h2>
+<p>问价格、定制、库存和试用的访客，往往是想买的。Popbell 照常回答，再在答案下面放一个输入框，请他留下电话、微信或邮箱。一段对话里只主动问一次，后面遇到这类问题又答不上来时，才会再问。不填也能接着问别的。</p>
+<p>留下的联系方式在后台的“线索”里，旁边是他当时问的那句话。接上企业微信、飞书、钉钉或 Slack 群以后，新线索会马上发到群里。每周一上午，群里还会收到上周的小结：问了多少个问题，答上了多少，来了几条线索，没答上的问题里哪个问得最多。</p>
+</section>
+
+<section id="live">
+<h2>访客想找人，<wbr>同事可以接过来聊</h2>
+<p>访客点“转人工”以后，后台里设成“接待中”的同事会听到提示音，点一下就能接过对话，前面聊过的都看得到。回复可以自己写，也可以让 Popbell 先按知识库拟一份，改好再发。没有人在线，或者超过 3 分钟没人接手，就请访客留言。</p>
+<p>同事答过的新问题，Popbell 会整理成问答给你看，你确认以后才收进知识库。</p>
+</section>
+
+<section id="install">
+<h2>服务器上一条命令，<wbr>网站上一行代码</h2>
+<p>先准备一台装了 Docker 的 Linux 服务器，放行 80 和 443 端口，把域名解析过去。服务器在中国大陆的，域名要先备案。然后运行下面“在服务器上”那三行命令。脚本会检查机器，申请 HTTPS 证书，以后也由它续期，最后打印一个一次性的链接，用来设后台密码。安装时不用先准备大模型密钥。没接大模型之前，它用常见问答和网页原文回答。</p>
+<p class="label">在服务器上</p>
+<pre><code>git clone https://github.com/nersscom/popbell.git
+cd popbell
+./start.sh popbell.example.com</code></pre>
+<p>进后台填上你的网址，把它给出的代码贴到网站的公共页脚里，每个页面就都有了。用什么做的网站贴在哪里，见<a href="guides/add-ai-chat-to-your-website.zh.html">这篇指南</a>。没有网站，可以单独开一个聊天页，发链接或二维码。也可以接进微信小程序和 iOS、Android、鸿蒙 App。访客如果是登录的，换一台设备也能接着聊。</p>
+<p class="label">在你的网站里</p>
+<pre><code>&lt;script src="https://popbell.example.com/popbell.js"
+  data-site="你的站点ID" async&gt;&lt;/script&gt;</code></pre>
+<p>没有服务器和域名，也可以先在自己电脑上试：装好 Node 22（22.20 以上）、24（24.7 以上）或 26，下载源代码，在它的目录里运行 <code>npm ci &amp;&amp; npm run demo</code>。服务器上已经有 nginx 或宝塔面板，或者不想用 Docker，看<a href="https://github.com/nersscom/popbell/blob/main/docs/DEPLOY.zh.md">部署指南</a>，备份和升级也在里面。各种框架和 App 的代码在<a href="https://github.com/nersscom/popbell/blob/main/docs/INTEGRATE.zh.md">接入指南</a>里。</p>
+</section>
+
+<section id="cost">
+<h2>软件免费，要花钱的是服务器和大模型</h2>
+<dl class="costs">
+<div><dt>软件</dt><dd>免费。MIT 许可，可以商用，不按访客数或客服人数收费。</dd></div>
+<div><dt>服务器</dt><dd>用你自己的，1 GB 内存的 Linux 云主机就够。所有数据存在一个 SQLite 文件里，不用另外装数据库。</dd></div>
+<div><dt>大模型</dt><dd>费用直接付给你选的服务商。在我们的测试里，大模型回答一个问题用 2,000 到 4,500 个 token，用写好的问答来回答则不用 token。也可以接自己机器上的模型。不接大模型时，它用常见问答和网页原文回答。</dd></div>
+<div><dt>每天的上限</dt><dd>大模型每天最多用多少 token 由你在后台设定，回答访客和后台备课各算各的上限。回答的额度用完后，当天改用常见问答和网页原文回答。</dd></div>
+</dl>
+</section>
+
+<section id="limits">
+<h2>数据去哪里，<wbr>哪些事它做不了</h2>
+<h3 id="wrong">答错了怎么办？</h3>
+<p>大模型会有答错的时候，所以答案都附出处，输入框下面也写着“内容由 AI 生成，可能有误”。你在后台能看到每一段对话，发现答错了，就把正确的答案写成一条常见问答，以后同样的问题都按你写的回答。</p>
+<h3 id="data">访客的数据会传到哪里？</h3>
+<p>对话、线索和知识库都存在你自己的服务器上。接了大模型以后，访客的问题、相关的几段原文和最近几句对话会发给你选的服务商。如果访客正在看的页面 Popbell 没有读过（比如订单页），页面上的一部分文字也可能一起发过去；给那块区域加上 <code>data-popbell-ignore</code> 属性就不会读取和发送。手机号、邮箱、银行卡号和身份证号会先遮住，姓名和地址不会。不想把提问发给外部服务商，可以接自己机器上的模型。</p>
+<h3 id="abuse">有人恶意刷怎么办？</h3>
+<p>用脚本来提问很难完全挡住，不过每段对话、每个 IP 和整个网站都有次数限制，大模型每天的用量也有上限。最坏的情况是当天的额度被刷完，当天不会再为回答花钱，但真正的访客在第二天（按 UTC 日期重置）之前也只能看到写好的问答和网页原文。</p>
+<h3 id="speed">会拖慢我的网站吗？</h3>
+<p>网页照常显示，不用等这段脚本，它压缩后有 45 KB。整页加载完会晚多少、自己怎么测，见<a href="guides/chat-widget-and-page-speed.zh.html">讲网页速度的指南</a>。</p>
+<h3 id="fit">什么情况不适合用？</h3>
+<p>它只回答问题，不能替访客下单、改订单或者查物流。它目前只能在一台服务器上运行，访问量大到要几台机器分担的网站不适合。</p>
+<h3 id="languages">支持哪些语言？</h3>
+<p>对话窗口和后台有中文、英文两套界面。访客用别的语言提问，它会尽量用那种语言回答，答得好不好要看你接的大模型。</p>
+<h3 id="name">Popbell 怎么读？</h3>
+<p>中文叫“泡贝”，英文读 POP-bell。pop 指弹出来的对话窗口，bell 是柜台上叫人的那只铃。</p>
+</section>
+
+<section id="setup">
+<h2>不想自己动手，<wbr>可以请我们代装</h2>
+<p>开发 Popbell 的人来做：在你的服务器上装好，接到你的网站，做完第一次备课，再教你的同事用后台。包括哪些事、你要准备什么、企业定制能做什么，都写在<a href="services.zh.html">代装和定制</a>那一页。留下网址和联系方式，我们先看你的网站，再告诉你收多少钱，你同意了才开始。</p>
+<p class="go"><button type="button" class="button" data-person>留下网址和联系方式</button><button type="button" class="link" data-ask="我想请你们代装，费用怎么算？">先问问费用怎么算</button></p>
+</section>
+</div>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<p class="foot-name"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell 的 bell，是柜台上叫人的那只铃。</p>
+<div class="foot-links">
+<p>想请我们<a href="services.zh.html">代装或定制</a>，或者有别的问题，可以<button type="button" class="link" data-person>留个联系方式</button>。</p>
+<p><a href="https://github.com/nersscom/popbell">源代码</a>在 GitHub 上，MIT 许可。由 Nerss Digital Intelligence 维护。</p>
+<p><a href="details.zh.html" aria-current="page">安装、费用、数据和限制的细节</a>。</p>
+<p><a href="guides/index.zh.html">安装、接入和日常使用的指南</a>。</p>
+<p><a href="privacy.zh.html">这个网站怎样处理你的数据</a>。</p>
+<p>发现安全问题，请写信到 <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>。</p>
+</div>
+</div>
+</footer>
+<script src="/popbell.js" data-site="popbell" data-lang="zh" async></script>
+</body>
+</html>

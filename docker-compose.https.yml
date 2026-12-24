@@ -1,0 +1,50 @@
+# Adds Caddy, which gets and renews the certificate by itself. Set POPBELL_PUBLIC_URL=https://your.domain and
+# POPBELL_TRUST_PROXY=1 in .env, or let ./start.sh your.domain do it. By hand:
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  popbell:
+    # Only Caddy reaches it. "!reset" needs Compose 2.24.4 or newer.
+    ports: !reset []
+
+  caddy:
+    image: ${POPBELL_IMAGE_PREFIX:-}caddy:2
+    restart: unless-stopped
+    depends_on:
+      popbell:
+        condition: service_healthy
+    ports:
+      # 80 proves to the certificate authority that the domain is yours, and sends visitors on to HTTPS.
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      POPBELL_PUBLIC_URL: ${POPBELL_PUBLIC_URL:?Set it to the address of this server, for example https://popbell.example.com}
+      POPBELL_PORT: ${POPBELL_PORT:-8787}
+    # Not in a file of its own: Caddy would not notice that an upgrade has changed it.
+    command:
+      - sh
+      - -c
+      - |
+        exec caddy run --adapter caddyfile --config - <<'END'
+        {$$POPBELL_PUBLIC_URL} {
+          reverse_proxy popbell:{$$POPBELL_PORT} {
+            # Answers arrive word by word.
+            flush_interval -1
+          }
+        }
+        END
+    volumes:
+      # The certificates. Whoever loses them often runs into the limits of the certificate authority.
+      - caddy-data:/data
+      - caddy-config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy-data:
+  caddy-config:

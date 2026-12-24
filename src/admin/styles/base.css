@@ -1,0 +1,301 @@
+/*
+ * A blackboard and a highlighter. The board is the navigation; the paper is where the work lies. Yellow is kept for one
+ * thing: "look here", which is a passage an answer rests on, or something that waits for a person.
+ */
+:root {
+  --plane: #f5f7f3;
+  --surface: #ffffff;
+  --well: #ecf0ea;
+  --line: #e0e6de;
+  --line-strong: #c3cdc3;
+  --ink: #16201b;
+  --ink-2: #50605a;
+  --ink-3: #616e67;
+  --accent: #17664b;
+  --accent-hover: #0f4f39;
+  --accent-wash: #e2f0e8;
+  --on-accent: #ffffff;
+  --mark: #ffe17a;
+  --mark-wash: #fff6d6;
+  --on-mark: #2b2300;
+  --board: #17382d;
+  --board-raised: #23493c;
+  --board-line: rgba(241, 246, 241, 0.13);
+  --chalk: #f1f6f1;
+  --chalk-2: #b3c9bd;
+  --chalk-3: #93afa1;
+  --danger: #b3372a;
+  --danger-hover: #97291d;
+  --danger-wash: #fbecea;
+  --warn: #7a5200;
+  --warn-wash: #fff4d0;
+  --ok: #1a7a3c;
+  --series-1: #2a8a68;
+  --series-2: #c78300;
+  --track: #d9e6dd;
+  /* From never asked to asked often. */
+  --heat-0: #d6e7dd;
+  --heat-1: #9ccab3;
+  --heat-2: #4c9f7e;
+  --heat-3: #17664b;
+  --lift: none;
+  --shadow:
+    0 0 0 1px rgba(16, 32, 24, 0.07), 0 4px 12px -4px rgba(16, 32, 24, 0.12),
+    0 20px 48px -12px rgba(16, 32, 24, 0.26);
+  --scrim: rgba(13, 28, 21, 0.44);
+  /* Corners: tags; buttons and fields; cards, lists and dialogs. */
+  --r-s: 4px;
+  --r: 6px;
+  --r-l: 8px;
+  /* One scale of type: labels; hints; text; section titles and questions; figures; page titles; the one big number. */
+  --fs-xs: 12px;
+  --fs-s: 13px;
+  --fs-m: 14px;
+  --fs-l: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 32px;
+  /* One scale of space. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  /* The interface font of each system by name, then one for Latin text on Linux, then those for Chinese. */
+  --sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --plane: #0f1412;
+  --surface: #171e1b;
+  --well: #212a26;
+  --line: #28322d;
+  --line-strong: #46534c;
+  --ink: #e7ede9;
+  --ink-2: #a8b5ae;
+  --ink-3: #8b9992;
+  --accent: #74cba8;
+  --accent-hover: #90dabb;
+  --accent-wash: #1a332a;
+  --on-accent: #07211a;
+  --mark: #6b5512;
+  --mark-wash: #2f2811;
+  --on-mark: #fff2bf;
+  --board: #12211b;
+  --board-raised: #1e3229;
+  --board-line: rgba(233, 241, 236, 0.1);
+  --chalk: #e9f1ec;
+  --chalk-2: #a3bab0;
+  --chalk-3: #86a094;
+  --danger: #f08a7c;
+  --danger-hover: #f6a499;
+  --danger-wash: #38201d;
+  --warn: #e3b153;
+  --warn-wash: #32290f;
+  --ok: #62c67f;
+  --series-1: #2f9a74;
+  --series-2: #b98a1c;
+  --track: #24332c;
+  --heat-0: #24382f;
+  --heat-1: #2d5b48;
+  --heat-2: #3f8f70;
+  --heat-3: #74cba8;
+  --lift: none;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 20px 52px -10px rgba(0, 0, 0, 0.72);
+  --scrim: rgba(0, 0, 0, 0.62);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Focused fields stay clear of the save bar, and of the top bar on phones. */
+html {
+  scroll-padding: 68px 0 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font: 400 var(--fs-m) / 1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset,
+legend,
+pre,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  line-height: 32px;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 24px;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+/* The highlighter: a passage that an answer rests on. */
+mark {
+  padding: 1px 0;
+  border-radius: 2px;
+  background: var(--mark);
+  color: var(--on-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-size: var(--fs-s);
+}
+
+svg {
+  flex: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: 0;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+/* Clips the hidden text of a shortened link, which would otherwise widen the page. */
+.out {
+  position: relative;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.is-ok {
+  color: var(--ok);
+}
+
+.is-warn {
+  color: var(--warn);
+}
+
+.is-urgent {
+  color: var(--danger);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.push {
+  margin-left: auto;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.refetching {
+  opacity: 0.55;
+  transition: opacity 0.15s 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every component */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every component */
+    transition: none !important;
+  }
+}

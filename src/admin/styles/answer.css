@@ -1,0 +1,173 @@
+/* ---------------------------------------------------------------- questions and answers */
+
+.bubble {
+  width: fit-content;
+  max-width: 86%;
+  margin-left: auto;
+  padding: 7px 13px;
+  border-radius: 8px 8px 2px 8px;
+  background: var(--accent-wash);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.md {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.md > * + * {
+  margin-top: 9px;
+}
+
+.md ul,
+.md ol {
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li + li {
+  margin-top: 3px;
+}
+
+.md h3,
+.md h4 {
+  font-size: var(--fs-m);
+  font-weight: 600;
+}
+
+.md a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.md code {
+  padding: 1px 5px;
+  border-radius: var(--r-s);
+  background: var(--well);
+  font-size: var(--fs-s);
+}
+
+.md pre {
+  padding: 10px 12px;
+  border-radius: var(--r-l);
+  background: var(--well);
+  overflow-x: auto;
+}
+
+.md pre code {
+  padding: 0;
+  background: none;
+}
+
+.md blockquote {
+  margin: 9px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-2);
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.md-table {
+  overflow-x: auto;
+}
+
+.md-table table {
+  border-collapse: collapse;
+}
+
+.md-table th,
+.md-table td {
+  padding: 5px 14px 5px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.cite {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: var(--r-s);
+  background: var(--well);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  vertical-align: 1px;
+}
+
+.sources {
+  margin-top: 10px;
+  font-size: var(--fs-s);
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover {
+  color: var(--ink);
+}
+
+details[open] > summary .icon {
+  transform: rotate(180deg);
+}
+
+.sources ol {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.sources li::marker {
+  color: var(--ink-3);
+}
+
+.sources p {
+  display: -webkit-box;
+  color: var(--ink-2);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.answer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-down {
+  color: var(--warn);
+}

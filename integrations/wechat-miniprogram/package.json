@@ -1,0 +1,10 @@
+{
+  "name": "popbell-miniprogram",
+  "version": "0.7.0",
+  "description": "The Popbell assistant as a component for WeChat mini programs.",
+  "license": "MIT",
+  "miniprogram": "popbell",
+  "files": [
+    "popbell"
+  ]
+}

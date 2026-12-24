@@ -1,0 +1,13 @@
+<root-portal>
+  <view class="popbell {{theme}} {{moving ? 'moving' : ''}}" style="{{look}}" hidden="{{!visible}}">
+    <view class="veil" style="opacity: {{veil}};" catch:tap="close" catch:touchmove="noop"></view>
+    <view class="sheet" style="height: {{height}}px; transform: translateY({{y}}px);" aria-role="dialog" aria-label="{{label}}">
+      <view class="top" bind:touchstart="grab" catch:touchmove="pull" bind:touchend="release" bind:touchcancel="release">
+        <view class="grip" catch:tap="resize" aria-role="button" aria-label="{{resizeLabel}}"></view>
+        <slot name="head"></slot>
+      </view>
+      <view class="body" style="margin-bottom: {{gap}}px;"><slot></slot></view>
+      <view class="foot" style="transform: translateY({{-lift}}px);" catch:touchmove="noop"><slot name="foot"></slot></view>
+    </view>
+  </view>
+</root-portal>

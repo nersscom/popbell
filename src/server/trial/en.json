@@ -1,0 +1,2882 @@
+{
+  "faqs": [
+    {
+      "question": "How much does shipping cost within the United States and Canada?",
+      "variants": [
+        "What's the shipping fee for a Gulu Roast order in the US?",
+        "Do I have to pay for shipping to Canada?",
+        "How much do I need to order for free shipping?",
+        "Is shipping free on all orders?"
+      ],
+      "answer": "Shipping within the United States and Canada is free on orders of $50 or more, otherwise it costs $6. Alaska and Hawaii cost $10 extra, also on orders that otherwise ship free.",
+      "topic": "Shipping",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Destination | Shipping cost | Delivery after dispatch"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Most of the US and Canada | Free on orders of $50 or more, otherwise $6 | 2–4 days"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Alaska and Hawaii | $10 extra (also on orders that otherwise ship free) | 5–7 days"
+        }
+      ]
+    },
+    {
+      "question": "How long does delivery take in the US and Canada?",
+      "variants": [
+        "How many days until my roaster arrives?",
+        "What is the delivery time after dispatch?",
+        "How long does shipping to Alaska and Hawaii take?",
+        "How fast will my Gulu Roast order reach me?"
+      ],
+      "answer": "Delivery after dispatch takes 2–4 days to most of the US and Canada, and 5–7 days to Alaska and Hawaii.",
+      "topic": "Shipping",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Destination | Shipping cost | Delivery after dispatch"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Most of the US and Canada | Free on orders of $50 or more, otherwise $6 | 2–4 days"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Alaska and Hawaii | $10 extra (also on orders that otherwise ship free) | 5–7 days"
+        }
+      ]
+    },
+    {
+      "question": "How quickly are in-stock orders dispatched and which carrier is used?",
+      "variants": [
+        "Do orders ship within 48 hours of payment?",
+        "Does Gulu Roast ship with UPS or USPS?",
+        "When is my machine sent out after I pay?"
+      ],
+      "answer": "In-stock orders leave within 48 hours of payment and travel by UPS or USPS.",
+      "topic": "Shipping",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "In-stock orders leave within 48 hours of payment and travel by UPS or USPS."
+        }
+      ]
+    },
+    {
+      "question": "Can I return a roaster that was never powered on?",
+      "variants": [
+        "What if I change my mind about the machine?",
+        "Do I pay return shipping if I never switched the machine on?",
+        "Must I send back all parts and packaging for a return?"
+      ],
+      "answer": "Yes. A machine that was unboxed but never powered on, with all parts and packaging, can be returned for any reason within 7 days of delivery, and you pay the return shipping. Contact support for a return number before sending anything back.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Machine unboxed but never powered on, with all parts and packaging | Return for any reason within 7 days of delivery | Paid by you"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Before sending anything back, contact support for a return number."
+        }
+      ]
+    },
+    {
+      "question": "Can I return a machine that has already been powered on and roasted beans?",
+      "variants": [
+        "Is a used roaster returnable?",
+        "What is the return rule after using the machine?",
+        "Do you accept returns from a machine that has been used?"
+      ],
+      "answer": "A machine that has been powered on and has roasted beans cannot be returned without a fault. With a functional fault within 30 days of delivery you get a replacement or refund, and Gulu Roast pays the return shipping.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Machine has been powered on and has roasted beans | No return without a fault | —"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Functional fault within 30 days of delivery | Replacement or refund | Paid by Gulu Roast"
+        }
+      ]
+    },
+    {
+      "question": "What do I get if the machine has a functional fault within 30 days of delivery?",
+      "variants": [
+        "Is there a fault period of 30 days?",
+        "Do you replace or refund a faulty machine?",
+        "Who pays return shipping for a fault?",
+        "What if my roaster breaks down right after delivery?"
+      ],
+      "answer": "With a functional fault within 30 days of delivery you get a replacement or a refund, and Gulu Roast pays the return shipping.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Functional fault within 30 days of delivery | Replacement or refund | Paid by Gulu Roast"
+        }
+      ]
+    },
+    {
+      "question": "Do I need a return number before sending an item back?",
+      "variants": [
+        "How do I start a return with Gulu Roast?",
+        "What should I do before mailing my machine back?",
+        "Who do I contact for a return?",
+        "Is a return authorization required?"
+      ],
+      "answer": "Yes. Before sending anything back, contact support and get a return number.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Before sending anything back, contact support for a return number."
+        }
+      ]
+    },
+    {
+      "question": "How long does a refund take after I return something?",
+      "variants": [
+        "When will my money be back in my account?",
+        "Is the refund paid to my original payment method?",
+        "How fast is the refund once the warehouse inspects the return?",
+        "Do I get store credit or a refund to my card?"
+      ],
+      "answer": "You are refunded to your original payment method within 3 business days after the warehouse receives and inspects the returned item.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Once the warehouse receives and inspects the item, we refund your original payment method within 3 business days."
+        }
+      ]
+    },
+    {
+      "question": "How long is the warranty on the G1 and G2 roasters?",
+      "variants": [
+        "What is the warranty period for the G1 hot air roaster?",
+        "How long is the G2 drum roaster covered?"
+      ],
+      "answer": "The warranty runs from the day of delivery. The G1 hot air is covered for 1 year for the whole machine and for 1 year for the heating element and motor; the G2 drum is covered for 2 years for the whole machine and for 3 years for the heating element and motor.",
+      "topic": "Cleaning & repairs",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "Warranty period, from the day of delivery"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "Roaster | Whole machine | Heating element and motor"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "G1 hot air | 1 year | 1 year"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "G2 drum | 2 years | 3 years"
+        },
+        {
+          "page": "index.html",
+          "heading": "Roast at home, drink it next week. › Three things people check › Warranty",
+          "quote": "G1: 1 year. G2: 2 years, and 3 years for its heating element and motor."
+        }
+      ]
+    },
+    {
+      "question": "Is a repair under warranty free?",
+      "variants": [
+        "Who pays shipping for a warranty repair?",
+        "Do I pay return shipping if the machine is still under warranty?"
+      ],
+      "answer": "Yes, repairs under warranty are free and Gulu Roast pays shipping both ways. Repairs outside the warranty cost parts plus a $25 inspection fee, and you get a quote before any work is done.",
+      "topic": "Cleaning & repairs",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Repairs under warranty are free, and Gulu Roast pays shipping both ways. For repairs outside the warranty, we charge for parts plus a $25 inspection fee, and we send you a quote before doing any work."
+        }
+      ]
+    },
+    {
+      "question": "How do I request a repair for my roaster?",
+      "variants": [
+        "Where do I send a repair request?",
+        "What information do I need for a repair?",
+        "Do I have to film the problem?",
+        "How fast does support reply to a repair request?"
+      ],
+      "answer": "Send your request to help@gulu.example with:\n- Your order number and the serial number on the bottom of the machine.\n- A video of the problem, 30 seconds or shorter.\nSupport replies within 1 business day.",
+      "topic": "Cleaning & repairs",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "How to request a repair",
+          "quote": "1. Note your order number and the serial number on the bottom of the machine."
+        },
+        {
+          "page": "shipping.html",
+          "heading": "How to request a repair",
+          "quote": "2. Record a video of the problem, 30 seconds or shorter."
+        },
+        {
+          "page": "shipping.html",
+          "heading": "How to request a repair",
+          "quote": "3. Send both to help@gulu.example. Support replies within 1 business day."
+        }
+      ]
+    },
+    {
+      "question": "How much do the Gulu G1 and G2 coffee roasters cost?",
+      "variants": [
+        "What's the price of the G1 and the G2?",
+        "How much is the G1 roaster?",
+        "How much is the G2 roaster?"
+      ],
+      "answer": "The G1 hot air roaster costs $129 and the G2 drum roaster costs $349.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Price | $129 | $349"
+        }
+      ]
+    },
+    {
+      "question": "How much green coffee can the G1 and the G2 roast in one batch?",
+      "variants": [
+        "What's the batch capacity of the G1?",
+        "How many grams of beans does the G2 roast per batch?",
+        "How much coffee fits in the G1 at once?",
+        "Can the G2 roast up to 250 g in one batch?"
+      ],
+      "answer": "The G1 takes 60–120 g (2.1–4.2 oz) of green beans per batch and the G2 takes 100–250 g (3.5–8.8 oz) per batch. The G1 takes at most 120 g per batch, so if you want 200 g of roasted coffee, roast it in two batches.",
+      "topic": "Specifications",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Green beans per batch | 60–120 g (2.1–4.2 oz) | 100–250 g (3.5–8.8 oz)"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "The G1 takes at most 120 g per batch, so if you want 200 g of roasted coffee, roast it in two batches."
+        }
+      ]
+    },
+    {
+      "question": "Do the G1 and the G2 roast with hot air or with a drum?",
+      "variants": [
+        "Is the G1 a hot air roaster?",
+        "How does the G2 heat the beans?",
+        "Does the G2 use a drum?",
+        "How does roasting work on the G1 and the G2?"
+      ],
+      "answer": "The G1 roasts with hot air, where the beans float as they heat, and the G2 roasts in a drum heated by an element directly beneath it.",
+      "topic": "Specifications",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Heating | Hot air (the beans float as they heat) | Drum (heated by an element directly beneath)"
+        }
+      ]
+    },
+    {
+      "question": "Do the G1 and the G2 have a smoke filter?",
+      "variants": [
+        "Is there an activated carbon filter in the G2?",
+        "Does the G1 have a smoke filter?",
+        "What should I do about smoke when roasting with the G1?",
+        "Is a carbon filter already installed in the G2?"
+      ],
+      "answer": "The G1 has no smoke filter — open a window or roast near the range hood — while the G2 has a built-in activated carbon filter.",
+      "topic": "Specifications",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Smoke filter | None; open a window or roast near the range hood | Built-in activated carbon filter"
+        }
+      ]
+    },
+    {
+      "question": "How much space do I need around the G1 and the G2?",
+      "variants": [
+        "How much clearance does the G1 need?",
+        "Do I need a ventilated room for the G1 or the G2?"
+      ],
+      "answer": "Leave at least 6 inches (15 cm) of clear space on every side, for both the G1 and the G2. Set the roaster on a level, heat-resistant surface and keep the room ventilated.",
+      "topic": "Specifications",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Where to put it",
+          "quote": "Set the roaster on a level, heat-resistant surface with at least 6 inches (15 cm) of clear space on every side. Keep the room ventilated and stay with the machine while it roasts."
+        }
+      ]
+    },
+    {
+      "question": "Are Gulu Roast prices tax included?",
+      "variants": [
+        "Do the listed prices already include tax?",
+        "Are prices shown in US dollars with tax included?"
+      ],
+      "answer": "Yes, Gulu Roast prices are in US dollars and include tax.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "Prices are in US dollars and include tax."
+        }
+      ]
+    },
+    {
+      "question": "How much is the G1 starter bundle?",
+      "variants": [
+        "What does the G1 starter bundle cost?",
+        "Price of the G1 roaster plus green beans bundle?",
+        "How much do I pay for the G1 bundle?"
+      ],
+      "answer": "The G1 starter bundle costs $149, and prices are in US dollars and include tax.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G1 starter bundle",
+          "quote": "$149"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "Prices are in US dollars and include tax."
+        }
+      ]
+    },
+    {
+      "question": "What is included in the G1 starter bundle?",
+      "variants": [
+        "What comes with the G1 starter bundle?",
+        "Does the G1 bundle come with canisters and green beans?",
+        "How much green bean weight is in the G1 starter bundle?"
+      ],
+      "answer": "The G1 starter bundle includes one G1 roaster, 1 kg (2.2 lb) of green beans in four kinds of 250 g each, and two canisters with one-way valves.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G1 starter bundle",
+          "quote": "- One G1 roaster"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G1 starter bundle",
+          "quote": "- 1 kg (2.2 lb) of green beans, four kinds of 250 g each"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G1 starter bundle",
+          "quote": "- Two canisters with one-way valves"
+        }
+      ]
+    },
+    {
+      "question": "How much is the G2 enthusiast bundle?",
+      "variants": [
+        "What does the G2 enthusiast bundle cost?",
+        "Price of the G2 roaster with beans bundle?",
+        "How much is the G2 bundle?"
+      ],
+      "answer": "The G2 enthusiast bundle costs $399, and prices are in US dollars and include tax.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G2 enthusiast bundle",
+          "quote": "$399"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "Prices are in US dollars and include tax."
+        }
+      ]
+    },
+    {
+      "question": "What is included in the G2 enthusiast bundle?",
+      "variants": [
+        "Does the G2 bundle come with a kitchen scale and spare filters?",
+        "What do you get with the G2 enthusiast bundle?",
+        "How much green bean weight is in the G2 bundle?"
+      ],
+      "answer": "The G2 enthusiast bundle includes one G2 roaster, 2 kg (4.4 lb) of green beans in four kinds of 500 g each, two spare activated carbon filters and one kitchen scale.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G2 enthusiast bundle",
+          "quote": "- One G2 roaster"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G2 enthusiast bundle",
+          "quote": "- 2 kg (4.4 lb) of green beans, four kinds of 500 g each"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G2 enthusiast bundle",
+          "quote": "- Two spare activated carbon filters and one kitchen scale"
+        }
+      ]
+    },
+    {
+      "question": "How much do the green bean subscription plans cost?",
+      "variants": [
+        "How much is the monthly green bean subscription?",
+        "What does the quarterly green bean plan cost?",
+        "Price of the yearly green bean subscription?"
+      ],
+      "answer": "The green bean subscription has three plans: Monthly at $24 a month, Quarterly at $66 a quarter and Yearly at $240 a year. Each monthly payment covers 1 shipment (500 g), each quarterly payment covers 3 shipments, and each yearly payment covers 12 shipments. Shipments go out on the 10th of every month, and subscription shipments ship free.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Plan | Price | Each payment covers | Good for"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Monthly | $24 a month | 1 shipment (500 g) | Trying it out"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Quarterly | $66 a quarter | 3 shipments | Steady drinkers"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Yearly | $240 a year | 12 shipments | Roasting every week"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Each shipment holds two seasonal coffees, 250 g (8.8 oz) of each, with an origin card and a suggested roast curve. We ship on the 10th of every month, and subscriptions ship free."
+        }
+      ]
+    },
+    {
+      "question": "What is in each green bean subscription shipment?",
+      "variants": [
+        "How many coffees and how much weight does each subscription shipment contain?",
+        "Does the subscription shipment include an origin card and a suggested roast curve?",
+        "How much green bean do I get per shipment?"
+      ],
+      "answer": "Each green bean subscription shipment holds two seasonal coffees, 250 g (8.8 oz) of each, with an origin card and a suggested roast curve. The two coffees in each shipment come from different growing regions.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Each shipment holds two seasonal coffees, 250 g (8.8 oz) of each, with an origin card and a suggested roast curve."
+        },
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › How we choose green beans",
+          "quote": "- The two coffees in each subscription shipment come from different growing regions."
+        }
+      ]
+    },
+    {
+      "question": "When does the green bean subscription ship?",
+      "variants": [
+        "What day of the month do subscription shipments go out?",
+        "Do subscription shipments always go out on the 10th?",
+        "Is the subscription delivered on a fixed date each month?"
+      ],
+      "answer": "Green bean subscription shipments go out on the 10th of every month.",
+      "topic": "Shipping",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "We ship on the 10th of every month, and subscriptions ship free."
+        }
+      ]
+    },
+    {
+      "question": "Is shipping free on the green bean subscription?",
+      "variants": [
+        "Do I pay extra for delivery of subscription shipments?",
+        "Are there shipping fees for the green bean subscription?",
+        "Does the bean subscription cost extra to ship?"
+      ],
+      "answer": "Yes, subscription shipments ship free.",
+      "topic": "Shipping",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "We ship on the 10th of every month, and subscriptions ship free."
+        }
+      ]
+    },
+    {
+      "question": "When does a pause or cancellation of the green bean subscription take effect?",
+      "variants": [
+        "If I cancel after the 5th, is the next shipment still sent?",
+        "Until which day of the month can I cancel the bean subscription?"
+      ],
+      "answer": "You can pause a subscription at any time. If you pause or cancel by the 5th of the month, it takes effect that month; after the 5th, it takes effect the following month.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "You can pause a subscription at any time."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription › Pausing, canceling and refunds",
+          "quote": "- Pause or cancel by the 5th of the month and it takes effect that month. After the 5th, it takes effect the following month."
+        }
+      ]
+    },
+    {
+      "question": "Do I get a refund if I cancel a quarterly or yearly plan early?",
+      "variants": [
+        "How is the refund calculated when I cancel the yearly subscription early?",
+        "Are shipments not yet sent refunded on a quarterly plan?",
+        "What happens to my money if I cancel the yearly bean plan?"
+      ],
+      "answer": "Yes. If you cancel a quarterly or yearly plan early, we refund the share for the shipments not yet sent. A monthly plan is not charged again once you cancel it.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription › Pausing, canceling and refunds",
+          "quote": "- If you cancel a quarterly or yearly plan early, we refund the share for the shipments not yet sent."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription › Pausing, canceling and refunds",
+          "quote": "- A monthly plan is not charged again once you cancel it."
+        }
+      ]
+    },
+    {
+      "question": "How much are the 250 g bags of green beans?",
+      "variants": [
+        "What does the Ethiopia natural 250 g bag cost?",
+        "How much is the Colombia washed 250 g bag?",
+        "Price of the Yunnan washed 250 g green bean bag?"
+      ],
+      "answer": "The 250 g (8.8 oz) bags cost $12 for the Ethiopia natural, $11 for the Colombia washed and $9 for the Yunnan washed. Prices are in US dollars and include tax.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "250 g (8.8 oz) bags"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "Origin and process | Price | Flavor | Suggested roast"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "Ethiopia, natural | $12 | Berries, red wine | Light"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "Colombia, washed | $11 | Caramel, nuts | Medium"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "Yunnan, washed | $9 | Brown sugar, black tea | Medium or dark"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "Prices are in US dollars and include tax."
+        }
+      ]
+    },
+    {
+      "question": "What is Gulu Roast's customer email address?",
+      "variants": [
+        "How do I email Gulu Roast support?",
+        "Where can I contact Gulu Roast by email?",
+        "What's the contact email for Gulu Roast?",
+        "Who do I write to at Gulu Roast?"
+      ],
+      "answer": "Our customer email address is help@gulu.example.",
+      "topic": "Support",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Contact us",
+          "quote": "Write to help@gulu.example."
+        }
+      ]
+    },
+    {
+      "question": "How much does the G1 hot air roaster cost?",
+      "variants": [
+        "How much is the G1 coffee roaster?",
+        "What does the G1 cost?",
+        "Is the G1 home roaster $129?"
+      ],
+      "answer": "The G1 hot air roaster costs $129.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Price | $129 | $349"
+        }
+      ]
+    },
+    {
+      "question": "How much does the G2 drum roaster cost?",
+      "variants": ["How much is the G2 drum coffee roaster?", "What does the G2 cost?", "Is the G2 $349?"],
+      "answer": "The G2 drum roaster costs $349.",
+      "topic": "Pricing & subscription",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Price | $129 | $349"
+        }
+      ]
+    },
+    {
+      "question": "How many grams can the G2 roast per batch?",
+      "variants": [
+        "What is the G2 batch size?",
+        "What's the capacity of the G2 drum roaster?",
+        "How much coffee can the G2 roast at once?",
+        "What is the maximum batch for the G2?"
+      ],
+      "answer": "The G2 roasts 100–250 g (3.5–8.8 oz) of green beans per batch.",
+      "topic": "Specifications",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Green beans per batch | 60–120 g (2.1–4.2 oz) | 100–250 g (3.5–8.8 oz)"
+        }
+      ]
+    },
+    {
+      "question": "How much is shipping on a Gulu Roast order?",
+      "variants": [
+        "Do I pay for delivery?",
+        "Is shipping free over $50?",
+        "What is the shipping fee under $50?"
+      ],
+      "answer": "Shipping is free on orders of $50 or more, and otherwise costs $6. Delivery after dispatch is 2–4 days for most of the US and Canada and 5–7 days for Alaska and Hawaii, which cost $10 extra, also on orders that would otherwise ship free. In-stock orders leave within 48 hours of payment and travel by UPS or USPS. Gulu Roast ships within the United States and Canada only.",
+      "topic": "Shipping",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Destination | Shipping cost | Delivery after dispatch"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Most of the US and Canada | Free on orders of $50 or more, otherwise $6 | 2–4 days"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Alaska and Hawaii | $10 extra (also on orders that otherwise ship free) | 5–7 days"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "In-stock orders leave within 48 hours of payment and travel by UPS or USPS. We do not ship outside the United States and Canada yet."
+        }
+      ]
+    },
+    {
+      "question": "Can I return a roaster, and what are the return conditions?",
+      "variants": [
+        "What is the return period for a coffee roaster?",
+        "How many days do I have to return a machine?",
+        "Do I need the original parts to return a roaster?"
+      ],
+      "answer": "Yes, with conditions. A machine that is unboxed but was never powered on, with all parts and packaging, can be returned for any reason within 7 days of delivery, and you pay return shipping. A machine that has been powered on and has roasted beans cannot be returned without a fault. A functional fault within 30 days of delivery gets a replacement or refund, with return shipping paid by Gulu Roast, and the same applies if the item arrived damaged or the wrong item was sent. Before sending anything back, contact support for a return number; once the warehouse has received and inspected the item, your original payment method is refunded within 3 business days.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Machine unboxed but never powered on, with all parts and packaging | Return for any reason within 7 days of delivery | Paid by you"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Machine has been powered on and has roasted beans | No return without a fault | —"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Functional fault within 30 days of delivery | Replacement or refund | Paid by Gulu Roast"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Arrived damaged, or the wrong item was sent | We send another or refund you | Paid by Gulu Roast"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Before sending anything back, contact support for a return number. Once the warehouse receives and inspects the item, we refund your original payment method within 3 business days."
+        }
+      ]
+    },
+    {
+      "question": "What is the warranty on the G1 and the G2?",
+      "variants": [
+        "How long is the G1 warranty?",
+        "How long is the G2 warranty?",
+        "Does the G2 heating element and motor have longer cover?",
+        "What warranty do the G1 and the G2 have?",
+        "How long is the G2 covered?",
+        "Is the G2 heating element and motor covered longer?",
+        "Does the G2 get a 3-year warranty on the motor?"
+      ],
+      "answer": "The G1 hot air is covered for 1 year, for the whole machine and for the heating element and motor. The G2 drum is covered for 2 years as a whole machine, and 3 years for its heating element and motor. Both periods run from the day of delivery, and repairs under warranty are free with Gulu Roast paying shipping both ways. Not covered are damage from water, drops or knocks, taking the machine apart or modifying it, and consumables and wear parts such as filters, seal rings, the glass roasting chamber and the chaff collector cup.",
+      "topic": "Cleaning & repairs",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "Warranty period, from the day of delivery"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "Roaster | Whole machine | Heating element and motor"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "G1 hot air | 1 year | 1 year"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage",
+          "quote": "G2 drum | 2 years | 3 years"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Repairs under warranty are free, and Gulu Roast pays shipping both ways."
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Damage from water, drops or knocks"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Taking the machine apart or modifying it"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Consumables and wear parts: filters, seal rings, the glass roasting chamber and the chaff collector cup"
+        }
+      ]
+    },
+    {
+      "question": "How much green coffee should I load for my first batch?",
+      "variants": [
+        "How many grams of beans do I use for my first roast?",
+        "How much coffee do I start with when roasting for the first time?"
+      ],
+      "answer": "For a first batch, load 100 g of green beans in the G1 or 200 g in the G2, and sort out broken beans, black beans and small stones before roasting.",
+      "topic": "Roasting",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "Weigh the green beans for your roaster and pick out broken beans, black beans and small stones. For a first batch, use 100 g in the G1 or 200 g in the G2."
+        }
+      ]
+    },
+    {
+      "question": "What is the maximum batch size for the G1?",
+      "variants": [
+        "How much can the G1 roast at once?",
+        "Can I roast 200 g in the G1?",
+        "What is the G1's batch capacity?",
+        "How many grams can the G1 roast per batch?",
+        "What is the G1 batch size?",
+        "What's the capacity of the G1 roaster?",
+        "How much green bean does the G1 take at once?"
+      ],
+      "answer": "The G1 takes at most 120 g of green beans per batch; if you want 200 g of roasted coffee, roast it in two batches.",
+      "topic": "Specifications",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "The G1 takes at most 120 g per batch, so if you want 200 g of roasted coffee, roast it in two batches."
+        },
+        {
+          "page": "index.html",
+          "heading": "Roast at home, drink it next week. › Hot air or drum: start with your batch size › G1 · hot air",
+          "quote": "60–120 g (2.1–4.2 oz) per batch."
+        }
+      ]
+    },
+    {
+      "question": "How long does a roast take in the G2 with 200 g of green beans?",
+      "variants": [
+        "Roast times for a 200 g batch on the G2?",
+        "How long are light, medium and dark roasts with 200 g in the G2?",
+        "G2 with 200 g of beans — how many minutes?"
+      ],
+      "answer": "With 200 g in the G2, a light roast takes about 9 minutes 30 seconds, a medium roast about 11 minutes and a dark roast about 13 minutes. These are typical times in a 68–77 °F room on 120 V and do not count preheating or cooling; in winter, when the room is below 50 °F (10 °C), add about 1–2 minutes.",
+      "topic": "Roast times",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "The time depends on the roaster, the weight of green beans and the roast level. For example, with 200 g in the G2, a light roast takes about 9 minutes 30 seconds, a medium roast about 11 minutes and a dark roast about 13 minutes."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes."
+        }
+      ]
+    },
+    {
+      "question": "How long does a roast take in the G1 with 100 g of green beans?",
+      "variants": [
+        "Roast times for 100 g in the G1?",
+        "How long is a 100 g batch on the G1?",
+        "G1 with 100 g — how many minutes for light, medium and dark?"
+      ],
+      "answer": "With 100 g in the G1, a light roast takes 7:00, a medium roast 8:30 and a dark roast 10:00. These are typical times in a 68–77 °F room on 120 V and do not count preheating or cooling; in winter, when the room is below 50 °F (10 °C), add about 1–2 minutes.",
+      "topic": "Roast times",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Roaster and green beans | Light | Medium | Dark"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G1 · 100 g | 7:00 | 8:30 | 10:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes."
+        }
+      ]
+    },
+    {
+      "question": "Does the G2 need to be preheated?",
+      "variants": [
+        "How long do I preheat the G2 before adding beans?",
+        "At what temperature should the G2 preheat?",
+        "Do I run the G2 empty first?"
+      ],
+      "answer": "Yes — run the G2 empty for 5 minutes, up to 356 °F (180 °C), before adding the beans.",
+      "topic": "Roasting",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "Run the G2 empty for 5 minutes, up to 356 °F (180 °C), before adding the beans."
+        }
+      ]
+    },
+    {
+      "question": "How long should a medium roast rest before drinking?",
+      "variants": [
+        "How many days should coffee rest after a medium roast?",
+        "When is medium roast coffee ready to brew?"
+      ],
+      "answer": "Let the beans cool completely, put them in a canister with a one-way valve, and a medium roast tastes best after resting 3–7 days.",
+      "topic": "Roasting",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "Let the beans cool completely, then put them in a canister with a one-way valve. A medium roast tastes best after resting 3–7 days."
+        }
+      ]
+    },
+    {
+      "question": "How often do I need to empty the chaff?",
+      "variants": [
+        "When should I clean the chaff collector cup or drawer?",
+        "Do I empty the chaff after every batch?",
+        "What happens if chaff builds up in the roaster?"
+      ],
+      "answer": "Empty the chaff after every batch; built-up chaff can catch fire.",
+      "topic": "Cleaning & repairs",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Cleaning and care",
+          "quote": "After every batch, empty the chaff from the collector cup or drawer. Built-up chaff can catch fire."
+        }
+      ]
+    },
+    {
+      "question": "How often do I replace the G2's activated carbon filter?",
+      "variants": [
+        "When does the G2 filter need changing?",
+        "What is the G2 carbon filter replacement interval?",
+        "How many batches does the G2 filter last?"
+      ],
+      "answer": "Replace the activated carbon filter in the G2 every 40 batches; each filter lasts about 40 batches.",
+      "topic": "Cleaning & repairs",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Cleaning and care",
+          "quote": "- G2, every 40 batches: replace the activated carbon filter."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Item | For | Price | When to replace"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Activated carbon filters (pack of 2) | G2 | $16 | Each filter lasts about 40 batches"
+        }
+      ]
+    },
+    {
+      "question": "Why won't my roaster start?",
+      "variants": [
+        "Nothing happens when I press start — what should I check?",
+        "My roaster does not turn on, what do I do?",
+        "How do I fix a roaster that will not start?"
+      ],
+      "answer": "If nothing happens when you press start, check that the chamber or drum lid is latched, because the roaster will not start otherwise. Then try another outlet; if it still does nothing, contact support.",
+      "topic": "Troubleshooting",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Check that the chamber or drum lid is latched, because the roaster will not start otherwise. Then try another outlet. If it still does nothing, contact support."
+        }
+      ]
+    },
+    {
+      "question": "Who pays the return shipping when I send a roaster back to Gulu Roast?",
+      "variants": [
+        "Do I have to pay for return shipping?",
+        "Is return shipping free?",
+        "How is the return shipping cost handled for a return?",
+        "Do I get the return shipping cost back if my return is accepted?",
+        "Is return shipping covered by Gulu Roast?"
+      ],
+      "answer": "Return shipping depends on the reason for the return. You pay it for a machine you send back for any reason; Gulu Roast pays it when the machine is faulty or the wrong item arrived.\n- Machine unboxed but never powered on, with all parts and packaging: return for any reason within 7 days of delivery, return shipping paid by you.\n- Functional fault within 30 days of delivery: replacement or refund, return shipping paid by Gulu Roast.\n- Arrived damaged, or the wrong item was sent: we send another or refund you, return shipping paid by Gulu Roast.\nContact support for a return number before sending anything back.",
+      "topic": "Returns & refunds",
+      "importance": 3,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Machine unboxed but never powered on, with all parts and packaging | Return for any reason within 7 days of delivery | Paid by you"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Functional fault within 30 days of delivery | Replacement or refund | Paid by Gulu Roast"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Arrived damaged, or the wrong item was sent | We send another or refund you | Paid by Gulu Roast"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Before sending anything back, contact support for a return number."
+        }
+      ]
+    },
+    {
+      "question": "Is there an extra charge for shipping to Alaska and Hawaii?",
+      "variants": [
+        "How much extra is shipping to Alaska?",
+        "Do Alaskan orders pay more even when shipping is free?",
+        "What does shipping to Hawaii cost?",
+        "Is Hawaii and Alaska delivery more expensive?"
+      ],
+      "answer": "Yes. Shipping to Alaska and Hawaii costs $10 extra, and that applies even to orders that would otherwise ship free. Delivery takes 5–7 days.",
+      "topic": "Shipping",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Destination | Shipping cost | Delivery after dispatch"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Alaska and Hawaii | $10 extra (also on orders that otherwise ship free) | 5–7 days"
+        }
+      ]
+    },
+    {
+      "question": "Does Gulu Roast ship outside the United States and Canada?",
+      "variants": [
+        "Do you deliver to Europe?",
+        "Can I order a roaster to Mexico?",
+        "Do you ship internationally?",
+        "Is delivery available outside the US and Canada?"
+      ],
+      "answer": "No, Gulu Roast ships within the United States and Canada only. It does not ship outside the United States and Canada yet.",
+      "topic": "Shipping",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Shipping within the United States and Canada"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "We do not ship outside the United States and Canada yet."
+        }
+      ]
+    },
+    {
+      "question": "What if the machine arrives damaged or you send the wrong item?",
+      "variants": [
+        "Can I refuse a damaged package?",
+        "I received the wrong roaster — what happens now?",
+        "Who pays for sending back an item that arrived damaged?",
+        "Will you send a replacement or refund me for a damaged box?"
+      ],
+      "answer": "If the machine arrives damaged, or the wrong item was sent, Gulu Roast sends another one or refunds you, and the return shipping is paid by Gulu Roast. Contact support for a return number before sending anything back. You may also refuse a damaged package when it arrives.",
+      "topic": "Returns & refunds",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Arrived damaged, or the wrong item was sent | We send another or refund you | Paid by Gulu Roast"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Before sending anything back, contact support for a return number."
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "When a machine arrives, check the outer box right away. You may refuse a damaged package."
+        }
+      ]
+    },
+    {
+      "question": "Can green beans be returned or exchanged?",
+      "variants": [
+        "What is the return policy for unopened green beans?",
+        "Can I send back an opened bag of beans?",
+        "Do you take back green beans at all?",
+        "How long can I return unopened beans?"
+      ],
+      "answer": "Unopened green beans can be returned within 7 days of delivery, with return shipping paid by you. Opened green beans cannot be returned or exchanged, because they are food, except for quality problems.",
+      "topic": "Returns & refunds",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Situation | Return or exchange | Return shipping"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Green beans, unopened | Return within 7 days of delivery | Paid by you"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Returns and replacements",
+          "quote": "Green beans, opened | No return or exchange, because they are food (quality problems excepted) | —"
+        },
+        {
+          "page": "shipping.html",
+          "heading": null,
+          "quote": "All time limits are counted from the day your package is delivered."
+        }
+      ]
+    },
+    {
+      "question": "What is not covered by the Gulu Roast warranty?",
+      "variants": [
+        "Does the warranty cover water damage or drops?",
+        "Is the glass roasting chamber covered?",
+        "Are filters and seal rings covered by the warranty?",
+        "What happens if I take the machine apart?"
+      ],
+      "answer": "Not covered by the warranty: damage from water, drops or knocks; taking the machine apart or modifying it; and consumables and wear parts, namely filters, seal rings, the glass roasting chamber and the chaff collector cup.",
+      "topic": "Cleaning & repairs",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Damage from water, drops or knocks"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Taking the machine apart or modifying it"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Consumables and wear parts: filters, seal rings, the glass roasting chamber and the chaff collector cup"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "Repairs under warranty are free, and Gulu Roast pays shipping both ways."
+        }
+      ]
+    },
+    {
+      "question": "What does a repair cost outside the warranty period?",
+      "variants": [
+        "Is there an inspection fee for out-of-warranty repairs?",
+        "How much is the inspection fee?",
+        "Do I get a quote before a paid repair is done?",
+        "What do I pay for parts after the warranty ends?"
+      ],
+      "answer": "Repairs outside the warranty cost the parts plus a $25 inspection fee, and you get a quote before any work is done.",
+      "topic": "Cleaning & repairs",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Warranty period and coverage › Not covered by the warranty",
+          "quote": "For repairs outside the warranty, we charge for parts plus a $25 inspection fee, and we send you a quote before doing any work."
+        }
+      ]
+    },
+    {
+      "question": "Who should buy the G1 roaster?",
+      "variants": [
+        "Is the G1 good for a small household?",
+        "How much coffee a week does the G1 suit?",
+        "When is the G1 the right choice?",
+        "Is the G1 good if I have little counter space?"
+      ],
+      "answer": "Choose the G1 if you go through about 200 g (7 oz) of coffee a week, have little counter space and put appliances away after use, or want to pick light, medium or dark and press one button.",
+      "topic": "Choosing",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › How the two differ › Choose the G1 if you",
+          "quote": "WHICH ONE\n\n- go through about 200 g (7 oz) of coffee a week\n- have little counter space and put appliances away after use\n- want to pick light, medium or dark and press one button"
+        }
+      ]
+    },
+    {
+      "question": "Who should buy the G2 roaster?",
+      "variants": ["Is the G2 good for three or more coffee drinkers?", "When is the G2 the right choice?"],
+      "answer": "Buy the G2 if you have three or more coffee drinkers at home or want to roast a week of coffee at once, if you want to watch the temperature curve and repeat a batch you liked, and if you care about smoke and noise.",
+      "topic": "Choosing",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › How the two differ › Choose the G2 if you",
+          "quote": "- have three or more coffee drinkers at home, or want to roast a week of coffee at once"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › How the two differ › Choose the G2 if you",
+          "quote": "- want to watch the temperature curve and repeat a batch you liked"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › How the two differ › Choose the G2 if you",
+          "quote": "- care about smoke and noise"
+        }
+      ]
+    },
+    {
+      "question": "How loud are the G1 and the G2 while roasting?",
+      "variants": [
+        "What's the noise level of the G1?",
+        "How noisy is the G2?",
+        "Which is quieter, the G1 or the G2?",
+        "Is the G2 about 58 dB?"
+      ],
+      "answer": "While running, the G1 makes about 68 dB of noise and the G2 about 58 dB.",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Noise while running | About 68 dB | About 58 dB"
+        }
+      ]
+    },
+    {
+      "question": "How much do the G1 and the G2 weigh?",
+      "variants": [
+        "What's the weight of the G1?",
+        "How heavy is the G2?",
+        "Does the G2 weigh 7.8 kg?",
+        "How many pounds does the G1 roaster weigh?"
+      ],
+      "answer": "The G1 weighs 5.3 lb (2.4 kg) and the G2 weighs 17.2 lb (7.8 kg).",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Weight | 5.3 lb (2.4 kg) | 17.2 lb (7.8 kg)"
+        }
+      ]
+    },
+    {
+      "question": "What size are the G1 and the G2?",
+      "variants": [
+        "What are the dimensions of the G1?",
+        "How big is the G2 in inches?",
+        "What are the width and height of the G1?",
+        "What is the G2's length × width × height?"
+      ],
+      "answer": "The G1 is 7.1 in long, 7.1 in wide and 12.6 in high (18 × 18 × 32 cm). The G2 is 16.5 in long, 9.4 in wide and 11.8 in high (42 × 24 × 30 cm).",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Size (length × width × height) | 7.1 × 7.1 × 12.6 in (18 × 18 × 32 cm) | 16.5 × 9.4 × 11.8 in (42 × 24 × 30 cm)"
+        }
+      ]
+    },
+    {
+      "question": "What power supply do the G1 and the G2 need?",
+      "variants": ["Are the G1 and the G2 for 120 V household power?"],
+      "answer": "Both the G1 and the G2 need a 120 V / 60 Hz power supply.",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Power supply | 120 V / 60 Hz | 120 V / 60 Hz"
+        }
+      ]
+    },
+    {
+      "question": "How does the G1 cool the beans?",
+      "variants": ["Is the cooling time about 3 minutes on the G1?"],
+      "answer": "The G1 cools the beans with cool air in the chamber, which takes about 3 minutes.",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Cooling | Cool air in the chamber, about 3 minutes | Separate stirring cooling tray, about 4 minutes"
+        }
+      ]
+    },
+    {
+      "question": "Can the G1 roast light, medium and dark coffee?",
+      "variants": ["How many roast levels does the G1 have?", "What roast settings does the G1 offer?"],
+      "answer": "Yes, the G1 roasts light, medium and dark coffee. Its roast control is the three presets light, medium and dark.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Roast control | Light, medium and dark presets | Three presets, manual heat, curve replay"
+        }
+      ]
+    },
+    {
+      "question": "How many batches can I roast back to back on the G1 and the G2?",
+      "variants": [
+        "How long should the G1 rest between batches?",
+        "Can I roast four batches in a row with the G2?",
+        "Does the G2 need a 30-minute rest after four batches?",
+        "How long do I wait between roasts on the G1?"
+      ],
+      "answer": "On the G1, let it cool for 5 minutes between batches. On the G2, you can roast up to 4 batches in a row, then rest the machine for 30 minutes; do not run more than 4 batches in a row on the G2.",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Back-to-back batches | Let it cool for 5 minutes between batches | Up to 4 batches in a row, then rest for 30 minutes"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Do not run more than 4 batches in a row on the G2."
+        }
+      ]
+    },
+    {
+      "question": "What comes in the box with the G1?",
+      "variants": [
+        "Does the G1 come with a glass roasting chamber?",
+        "What's included with the Gulu G1?",
+        "Does the G1 include a chaff collector cup?",
+        "Is a bean scoop and cleaning brush included with the G1?"
+      ],
+      "answer": "The G1 comes with the following in the box:\n- Base unit and glass roasting chamber\n- Chaff collector cup that sits on top\n- Bean scoop (about 20 g)\n- Cleaning brush and manual",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G1",
+          "quote": "- Base unit and glass roasting chamber"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G1",
+          "quote": "- Chaff collector cup that sits on top"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G1",
+          "quote": "- Bean scoop (about 20 g)"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G1",
+          "quote": "- Cleaning brush and manual"
+        }
+      ]
+    },
+    {
+      "question": "What comes in the box with the G2?",
+      "variants": [
+        "Does the G2 come with a cooling tray?",
+        "Is a carbon filter included with the G2?",
+        "Does the G2 come with a power cord?",
+        "What's in the G2 package?",
+        "What comes with the G2 drum roaster?",
+        "Does the G2 come with a smoke filter and cooling tray?",
+        "What's included with the G2 roaster?"
+      ],
+      "answer": "The G2 comes with the following in the box:\n- Base unit and drum\n- Cooling tray and sampling scoop\n- Chaff drawer and one activated carbon filter (already installed)\n- Power cord, cleaning brush and manual",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G2",
+          "quote": "- Base unit and drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G2",
+          "quote": "- Cooling tray and sampling scoop"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G2",
+          "quote": "- Chaff drawer and one activated carbon filter (already installed)"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › What comes in the box › G2",
+          "quote": "- Power cord, cleaning brush and manual"
+        }
+      ]
+    },
+    {
+      "question": "Can I pause my green bean subscription at any time?",
+      "variants": ["Is it possible to put the bean subscription on hold whenever I want?"],
+      "answer": "Yes, you can pause a green bean subscription at any time. If you pause by the 5th of the month, it takes effect that month; after the 5th, it takes effect the following month.",
+      "topic": "Pricing & subscription",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "Prices are in US dollars and include tax. You can pause a subscription at any time."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription › Pausing, canceling and refunds",
+          "quote": "Pause or cancel by the 5th of the month and it takes effect that month. After the 5th, it takes effect the following month."
+        }
+      ]
+    },
+    {
+      "question": "Will I be charged again after canceling the monthly plan?",
+      "variants": [
+        "Does billing stop once I cancel the monthly subscription?",
+        "Do I keep getting charged monthly after cancellation?",
+        "Is there a final charge on the monthly plan after I cancel?"
+      ],
+      "answer": "No, a monthly plan is not charged again once you cancel it. If you cancel by the 5th of the month, it takes effect that month; after the 5th, it takes effect the following month.",
+      "topic": "Pricing & subscription",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription › Pausing, canceling and refunds",
+          "quote": "A monthly plan is not charged again once you cancel it."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription › Pausing, canceling and refunds",
+          "quote": "Pause or cancel by the 5th of the month and it takes effect that month. After the 5th, it takes effect the following month."
+        }
+      ]
+    },
+    {
+      "question": "Which green beans suit a light roast and what do they taste like?",
+      "variants": ["What does the Ethiopia natural coffee taste like?"],
+      "answer": "Ethiopia, natural is the green bean suggested for a light roast, and it tastes of berries and red wine. A 250 g (8.8 oz) bag costs $12.",
+      "topic": "Beans",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "Origin and process | Price | Flavor | Suggested roast"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "Ethiopia, natural | $12 | Berries, red wine | Light"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "250 g (8.8 oz) bags"
+        }
+      ]
+    },
+    {
+      "question": "How much are the roaster replacement parts and accessories?",
+      "variants": ["How much is a canister with a one-way valve?"],
+      "answer": "Replacement parts and accessories cost the following: activated carbon filters (pack of 2) for the G2 are $16, the glass roasting chamber for the G1 is $29, the seal ring for the G1 is $5, and a canister with one-way valve for either roaster is $10.",
+      "topic": "Pricing & subscription",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Item | For | Price | When to replace"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Activated carbon filters (pack of 2) | G2 | $16 | Each filter lasts about 40 batches"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Glass roasting chamber | G1 | $29 | If it breaks"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Seal ring | G1 | $5 | When it wears or lets chaff through"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Canister with one-way valve | Either | $10 | —"
+        }
+      ]
+    },
+    {
+      "question": "When does Gulu Roast reply to emails?",
+      "variants": [
+        "What are Gulu Roast's support hours?",
+        "What time zone does Gulu Roast answer emails in?",
+        "When can I expect a reply from Gulu Roast?"
+      ],
+      "answer": "We reply to emails on weekdays from 10 a.m. to 6 p.m. Pacific Time.",
+      "topic": "Support",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Contact us",
+          "quote": "We reply on weekdays from 10 a.m. to 6 p.m. Pacific Time."
+        }
+      ]
+    },
+    {
+      "question": "How do I send a partnership or bulk order inquiry to Gulu Roast?",
+      "variants": [
+        "Where do I send bulk coffee order requests for Gulu Roast?",
+        "What subject line should I use for a Gulu Roast partnership inquiry?",
+        "Can I contact Gulu Roast for wholesale or partnership deals, and how?",
+        "How does Gulu Roast handle bulk orders by email?"
+      ],
+      "answer": "Send your partnership or bulk order inquiry to help@gulu.example with \"Partnership\" in the subject line.",
+      "topic": "Support",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Contact us",
+          "quote": "Write to help@gulu.example."
+        },
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Contact us",
+          "quote": "Send partnership and bulk order inquiries to the same address with \"Partnership\" in the subject line."
+        }
+      ]
+    },
+    {
+      "question": "Are the two coffees in a Gulu Roast subscription shipment from different growing regions?",
+      "variants": [
+        "Do the two coffees in a Gulu Roast subscription come from different origins?",
+        "Are Gulu Roast subscription shipments mixed with coffees from different regions?",
+        "Do I get two different regions in one Gulu Roast bean shipment?"
+      ],
+      "answer": "Yes, the two coffees in each subscription shipment come from different growing regions.",
+      "topic": "Pricing & subscription",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › How we choose green beans",
+          "quote": "The two coffees in each subscription shipment come from different growing regions."
+        }
+      ]
+    },
+    {
+      "question": "How long does a home roast batch take?",
+      "variants": ["How fast can I roast a batch at home?", "Is roasting a batch done in ten minutes?"],
+      "answer": "A batch takes about 6 to 15 minutes, and the exact time depends on the roaster, the weight of green beans and the roast level. Typical times (minutes:seconds), in a 68–77 °F room on 120 V, not counting preheating or cooling:\n\n- G1 with 60 g: light 6:00, medium 7:00, dark 8:00\n- G1 with 100 g: light 7:00, medium 8:30, dark 10:00\n- G1 with 120 g: light 8:00, medium 9:30, dark 11:00\n- G2 with 100 g: light 8:00, medium 9:00, dark 11:00\n- G2 with 200 g: light 9:30, medium 11:00, dark 13:00\n- G2 with 250 g: light 11:00, medium 12:30, dark 15:00\n\nThe G1 takes at most 120 g per batch, so for 200 g of roasted coffee you roast two batches. In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes.",
+      "topic": "Roast times",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "The time depends on the roaster, the weight of green beans and the roast level."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Roaster and green beans | Light | Medium | Dark"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G1 · 60 g | 6:00 | 7:00 | 8:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G1 · 100 g | 7:00 | 8:30 | 10:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G1 · 120 g | 8:00 | 9:30 | 11:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G2 · 100 g | 8:00 | 9:00 | 11:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G2 · 200 g | 9:30 | 11:00 | 13:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G2 · 250 g | 11:00 | 12:30 | 15:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "The G1 takes at most 120 g per batch, so if you want 200 g of roasted coffee, roast it in two batches."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes."
+        }
+      ]
+    },
+    {
+      "question": "When do you drop a light roast, and how much weight do the beans lose?",
+      "variants": [
+        "How do you tell a light roast and what is the weight loss?",
+        "What is the weight loss for a light roast?",
+        "When should I drop the beans for a light roast?",
+        "What does a light roast taste like?",
+        "When should I drop the beans after a light roast?",
+        "How long after first crack do I take out a light roast?",
+        "When do you finish a light roast?",
+        "Light roast — when to drop the beans?"
+      ],
+      "answer": "Drop a light roast about 1 minute after first crack starts. The beans lose 12–13% of their weight, giving bright acidity, fruit and flowers.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "index.html",
+          "heading": "Roast at home, drink it next week. › Light, medium and dark are a minute or two apart",
+          "quote": "Light\nDrop about 1 minute after first crack starts. Bright acidity, fruit and flowers. Weight loss 12–13%."
+        }
+      ]
+    },
+    {
+      "question": "When do you drop a medium roast, and how much weight do the beans lose?",
+      "variants": [
+        "How do you tell a medium roast and what is the weight loss?",
+        "What is the weight loss for a medium roast?",
+        "When should I drop the beans for a medium roast?",
+        "Is medium roast good for pour-over?",
+        "When should I drop the beans after a medium roast?",
+        "Is a medium roast dropped at the end of first crack?",
+        "When do you take a medium roast out of the roaster?",
+        "Medium roast — when to drop the beans?"
+      ],
+      "answer": "Drop a medium roast when first crack ends. The beans lose 14–16% of their weight, giving a balanced and sweet cup that is good for pour-over.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "index.html",
+          "heading": "Roast at home, drink it next week. › Light, medium and dark are a minute or two apart",
+          "quote": "Medium\nDrop when first crack ends. Balanced and sweet, good for pour-over. Weight loss 14–16%."
+        }
+      ]
+    },
+    {
+      "question": "When do you drop a dark roast, and how much weight do the beans lose?",
+      "variants": [
+        "How do you tell a dark roast and what is the weight loss?",
+        "What is the weight loss for a dark roast?",
+        "When should I drop the beans for a dark roast?",
+        "Is a dark roast better with milk?"
+      ],
+      "answer": "Drop a dark roast after second crack starts. The beans lose 17–20% of their weight, giving a bittersweet, full-bodied cup that is good with milk.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "index.html",
+          "heading": "Roast at home, drink it next week. › Light, medium and dark are a minute or two apart",
+          "quote": "Dark\nDrop after second crack starts. Bittersweet and full-bodied, good with milk. Weight loss 17–20%."
+        }
+      ]
+    },
+    {
+      "question": "How fast are in-stock orders shipped?",
+      "variants": [
+        "How long before my roaster is sent out?",
+        "Do orders ship within 48 hours?",
+        "When will an in-stock order leave the warehouse?"
+      ],
+      "answer": "In-stock orders leave within 48 hours of payment and travel by UPS or USPS.",
+      "topic": "Shipping",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "In-stock orders leave within 48 hours of payment and travel by UPS or USPS."
+        }
+      ]
+    },
+    {
+      "question": "Do the green beans arrive every month?",
+      "variants": [
+        "How often does the box of green beans come?",
+        "Is the green beans a monthly subscription?"
+      ],
+      "answer": "Yes, with the green bean subscription shipments go out on the 10th of every month, and subscriptions ship free.",
+      "topic": "Shipping",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "We ship on the 10th of every month, and subscriptions ship free."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green bean subscription",
+          "quote": "Each shipment holds two seasonal coffees, 250 g (8.8 oz) of each, with an origin card and a suggested roast curve."
+        }
+      ]
+    },
+    {
+      "question": "How long does a roast take in the G2 with 100 g of green beans?",
+      "variants": [
+        "Roast times for a 100 g batch on the G2?",
+        "How many minutes does 100 g take in the G2?",
+        "G2 with 100 g of beans — roast length?"
+      ],
+      "answer": "With 100 g of green beans in the G2, a light roast takes about 8:00, a medium roast about 9:00 and a dark roast about 11:00. These are typical times in a 68–77 °F room on 120 V, not counting preheating or cooling.",
+      "topic": "Roast times",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Roaster and green beans | Light | Medium | Dark"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G2 · 100 g | 8:00 | 9:00 | 11:00"
+        }
+      ]
+    },
+    {
+      "question": "How long does a roast take in the G2 with 250 g of green beans?",
+      "variants": [
+        "Roast times for a 250 g batch on the G2?",
+        "How many minutes does 250 g take in the G2?",
+        "G2 with 250 g of beans — roast length?"
+      ],
+      "answer": "With 250 g of green beans in the G2, a light roast takes about 11:00, a medium roast about 12:30 and a dark roast about 15:00. These are typical times in a 68–77 °F room on 120 V, not counting preheating or cooling.",
+      "topic": "Roast times",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Roaster and green beans | Light | Medium | Dark"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G2 · 250 g | 11:00 | 12:30 | 15:00"
+        }
+      ]
+    },
+    {
+      "question": "How long does a roast take in the G1 with 120 g of green beans?",
+      "variants": [
+        "Roast times for a 120 g batch on the G1?",
+        "How many minutes does 120 g take in the G1?",
+        "G1 with 120 g of beans — roast length?"
+      ],
+      "answer": "In the G1 with 120 g of green beans, a light roast takes 8:00, a medium roast 9:30 and a dark roast 11:00. These are typical minutes:seconds in a 68–77 °F room on 120 V, not counting preheating or cooling. In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes.",
+      "topic": "Roast times",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Roaster and green beans | Light | Medium | Dark"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "G1 · 120 g | 8:00 | 9:30 | 11:00"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes."
+        }
+      ]
+    },
+    {
+      "question": "Does the G1 need preheating?",
+      "variants": ["Do I preheat the G1 before roasting?", "Can I pour the beans straight into the G1?"],
+      "answer": "No, the G1 needs no preheating, so you pour the beans straight in.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "The G1 needs no preheating, so pour the beans straight in."
+        }
+      ]
+    },
+    {
+      "question": "How much clearance does the G1 roaster need?",
+      "variants": [],
+      "answer": "Leave at least 6 inches (15 cm) of space on every side of the G1.",
+      "topic": "Specifications",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "Leave at least 6 inches (15 cm) of space on every side."
+        }
+      ]
+    },
+    {
+      "question": "Do I need to add extra roasting time in a cold room?",
+      "variants": [
+        "Does winter affect the roast time?",
+        "How much longer should I roast when the room is below 50 °F?",
+        "Roasting when the room is under 10 °C — how much extra time?"
+      ],
+      "answer": "Yes. In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes to the roast. The listed times are for a 68–77 °F room.",
+      "topic": "Roast times",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "In winter, when the room is below 50 °F (10 °C), add about 1–2 minutes."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "Typical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling"
+        }
+      ]
+    },
+    {
+      "question": "Where should I store the beans after roasting?",
+      "variants": [
+        "What kind of canister do roasted beans need?",
+        "Do I need a container with a one-way valve for roasted coffee?",
+        "Where do the beans go once they have cooled?"
+      ],
+      "answer": "Let the beans cool completely, then put them in a canister with a one-way valve. A medium roast tastes best after resting 3–7 days.",
+      "topic": "Beans",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "Let the beans cool completely, then put them in a canister with a one-way valve."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "A medium roast tastes best after resting 3–7 days."
+        }
+      ]
+    },
+    {
+      "question": "How often should I wipe the inside of the G1's glass chamber?",
+      "variants": [
+        "Do I clean the G1 glass chamber after every batch?",
+        "How do I clean the G1 glass chamber and how often?"
+      ],
+      "answer": "Wipe the inside of the G1's glass chamber every 5 batches, with a damp cloth, and let it dry before using it again.",
+      "topic": "Cleaning & repairs",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Cleaning and care",
+          "quote": "G1, every 5 batches: wipe the inside of the glass chamber with a damp cloth and let it dry before using it again."
+        }
+      ]
+    },
+    {
+      "question": "How often should I clean the G2's drum and cooling tray?",
+      "variants": [
+        "How often do I brush out the G2 drum?",
+        "What is the G2 cleaning interval for the cooling tray?"
+      ],
+      "answer": "Brush out the G2's drum and cooling tray every 10 batches.",
+      "topic": "Cleaning & repairs",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Cleaning and care",
+          "quote": "G2, every 10 batches: brush out the drum and the cooling tray."
+        }
+      ]
+    },
+    {
+      "question": "Can I wash the base of the roaster with water?",
+      "variants": ["Can I rinse the roaster base under the tap?", "Is the roaster base washable?"],
+      "answer": "No. Never wash the base unit with water.",
+      "topic": "Cleaning & repairs",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Cleaning and care",
+          "quote": "Never wash the base unit with water."
+        }
+      ]
+    },
+    {
+      "question": "How many batches can I roast back to back on the G2?",
+      "variants": [
+        "Is there a limit on consecutive roasts on the G2?",
+        "Can I run more than four batches in a row on the G2?",
+        "What is the G2's consecutive batch limit?"
+      ],
+      "answer": "You can roast up to 4 batches in a row on the G2, and then let it rest for 30 minutes.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Back-to-back batches | Let it cool for 5 minutes between batches | Up to 4 batches in a row, then rest for 30 minutes"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Do not run more than 4 batches in a row on the G2."
+        }
+      ]
+    },
+    {
+      "question": "Why are my roasted beans unevenly colored?",
+      "variants": ["My beans came out patchy — what is wrong?", "What causes uneven roasting?"],
+      "answer": "Uneven color on the beans is most often caused by too many beans in the roaster: in the G1, try 100 g, and on the G2 make sure it preheated to 356 °F (180 °C).",
+      "topic": "Troubleshooting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "The beans are unevenly colored"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "The most common cause is too many beans. In the G1, try 100 g. With the G2, make sure it preheated to 356 °F (180 °C)."
+        }
+      ]
+    },
+    {
+      "question": "Why is there so much smoke during roasting?",
+      "variants": [
+        "My roaster is smoking a lot — what should I do?",
+        "How do I reduce smoke on a dark roast?"
+      ],
+      "answer": "Dark roasts are smoky by nature, so some smoke is normal. Move the G1 closer to the range hood, and on the G2 check whether the activated carbon filter has done its 40 batches and needs replacing.",
+      "topic": "Troubleshooting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "There is a lot of smoke"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Dark roasts are smoky by nature. Move the G1 closer to the range hood. On the G2, check whether the filter has done its 40 batches and needs replacing."
+        }
+      ]
+    },
+    {
+      "question": "Why won't the G2 connect to the phone app?",
+      "variants": ["How do I connect the G2 to the app?", "What do I do when the G2 app connection fails?"],
+      "answer": "Turn on Bluetooth and search for the roaster inside the app; do not pair it in your phone's Bluetooth settings. Stay within 10 feet (3 m), and hold the Connect button on the roaster for 3 seconds to reset it.",
+      "topic": "Troubleshooting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "The G2 does not connect to the phone app"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Turn on Bluetooth and search for the roaster inside the app. Do not pair it in your phone's Bluetooth settings. Stay within 10 feet (3 m), and hold the Connect button on the roaster for 3 seconds to reset it."
+        }
+      ]
+    },
+    {
+      "question": "What do the error codes E1 and E2 mean on the roaster?",
+      "variants": [
+        "What is the E1 error on my roaster?",
+        "My roaster shows E2 — what is wrong?",
+        "What should I do when the roaster shows E1 or E2?"
+      ],
+      "answer": "On the Gulu Roast roaster, E1 means the temperature sensor has a fault, and E2 means the drum motor is stuck. Unplug the roaster and look for a jammed bean; if the error remains after you clear it, request a repair and do not take the machine apart.",
+      "topic": "Troubleshooting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "E1 means the temperature sensor has a fault, and E2 means the drum motor is stuck. Unplug the roaster and look for a jammed bean. If the error remains after you clear it, request a repair and do not take the machine apart."
+        }
+      ]
+    },
+    {
+      "question": "Can I leave the roaster unattended during a roast?",
+      "variants": ["Must someone watch the roaster the whole time?", "Is it OK to walk away while roasting?"],
+      "answer": "No. Someone has to stay with the roaster for the whole roast.",
+      "topic": "Roasting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Someone has to stay with the roaster for the whole roast."
+        }
+      ]
+    },
+    {
+      "question": "What should I do if the roaster catches fire?",
+      "variants": [
+        "There are flames inside the roaster — what do I do?",
+        "Should I pour water on a roaster fire?",
+        "Can I open the lid if I see flames?"
+      ],
+      "answer": "If you see flames, cut the power at once. Do not open the lid and do not pour water on the roaster.",
+      "topic": "Troubleshooting",
+      "importance": 2,
+      "evidence": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "If you see flames, cut the power at once."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "Do not open the lid, and do not pour water on it."
+        }
+      ]
+    },
+    {
+      "question": "What moisture content does Gulu Roast reject in green bean deliveries?",
+      "variants": [
+        "At what moisture level does Gulu Roast send green beans back?",
+        "How wet can green beans be for Gulu Roast to accept a lot?",
+        "What is the moisture limit for Gulu Roast's green beans?"
+      ],
+      "answer": "We send back any lot with a moisture content above 12.5%.",
+      "topic": "Beans",
+      "importance": 1,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › How we choose green beans",
+          "quote": "We sample every delivery for moisture content and send back any lot above 12.5%."
+        }
+      ]
+    },
+    {
+      "question": "How many roast trials does Gulu Roast run on the G1 and the G2 before a coffee goes on sale?",
+      "variants": [
+        "How often is a coffee roasted on the G1 and G2 before release at Gulu Roast?",
+        "How does Gulu Roast prepare roast curves for the G1 and G2?"
+      ],
+      "answer": "Before a coffee goes on sale, we roast it three times each on the G1 and the G2, and we write down a suggested curve.",
+      "topic": "Roasting",
+      "importance": 1,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › How we choose green beans",
+          "quote": "Before a coffee goes on sale, we roast it three times each on the G1 and the G2 and write down a suggested curve."
+        }
+      ]
+    },
+    {
+      "question": "What was Gulu Roast's first roaster prototype built from?",
+      "variants": [
+        "Did Gulu Roast start with a popcorn maker as its first roaster?",
+        "What did the first Gulu Roast prototype roast beans with?",
+        "What was the original Gulu Roast roaster prototype?"
+      ],
+      "answer": "The first prototype was a modified hot-air popcorn maker. It could roast beans, but no two batches came out alike.",
+      "topic": "Specifications",
+      "importance": 1,
+      "evidence": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Why we make these",
+          "quote": "Our first prototype was a modified hot-air popcorn maker. It could roast beans, but no two batches came out alike."
+        }
+      ]
+    }
+  ],
+  "open": [
+    {
+      "question": "Which payment methods can I use to pay for a Gulu Roast roaster or green beans?",
+      "topic": "Pricing & subscription",
+      "status": "missing",
+      "reason": "The website does not list any accepted payment methods; the closest it gets is that refunds go back to your original payment method and that in-stock orders leave within 48 hours of payment.",
+      "options": [],
+      "asked": 6
+    },
+    {
+      "question": "Can I change the shipping address after checkout?",
+      "topic": "Shipping",
+      "status": "missing",
+      "reason": "The site says nothing about changing a shipping address after checkout; it only says in-stock orders leave within 48 hours of payment and to contact support before sending anything back.",
+      "options": [],
+      "asked": 4
+    },
+    {
+      "question": "How do I get a tracking number for my roaster?",
+      "topic": "Shipping",
+      "status": "missing",
+      "reason": "No tracking numbers are mentioned; the closest is that in-stock orders leave within 48 hours of payment and travel by UPS or USPS, with 2–4 days delivery in most of the US and Canada.",
+      "options": [],
+      "asked": 2
+    },
+    {
+      "question": "Are the G1 and G2 safety certified for home use in the US and Canada?",
+      "topic": "Specifications",
+      "status": "missing",
+      "reason": "The site never states any safety certification (such as UL/ETL) for the G1 or G2; the closest it says is that it ships to the US and Canada and lists a \"SAFETY\" section without certification details.",
+      "options": [],
+      "asked": 1
+    },
+    {
+      "question": "Can I try or see a Gulu G1 or G2 in person before I order one?",
+      "topic": "Choosing",
+      "status": "missing",
+      "reason": "No showroom, demo event or chance to try a machine in person is mentioned; the closest thing is the 7-day return of an unpowered machine.",
+      "options": [],
+      "asked": 6
+    },
+    {
+      "question": "What should I do if the roaster stops in the middle of a roast?",
+      "topic": "Troubleshooting",
+      "status": "unsure",
+      "reason": "The answer may disagree with the quoted text about yes and no.",
+      "options": [
+        {
+          "answer": "Unplug the roaster, clear out the chaff and let it cool for 30 minutes before starting it again. A roast that stops partway through is usually the overheat protection. On the G2, do not run more than 4 batches in a row.",
+          "evidence": [
+            {
+              "page": "guide.html",
+              "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+              "quote": "It stops partway through a roast\nThis is usually the overheat protection. Unplug the roaster, clear out the chaff and let it cool for 30 minutes before starting it again. Do not run more than 4 batches in a row on the G2."
+            }
+          ]
+        }
+      ],
+      "asked": 4
+    },
+    {
+      "question": "Can the G2 save and repeat a roast curve?",
+      "topic": "Specifications",
+      "status": "unsure",
+      "reason": "The quoted text does not stand in your content.",
+      "options": [],
+      "asked": 2
+    }
+  ],
+  "talks": [
+    {
+      "question": "How much can the G2 roast in one batch?",
+      "answer": "The G2 roasts 100–250 g (3.5–8.8 oz) of green beans per batch [1][2].",
+      "page": "product.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "product.html",
+          "heading": null,
+          "quote": "Green beans per batch | 60–120 g (2.1–4.2 oz) | 100–250 g (3.5–8.8 oz)"
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Green beans per batch | 60–120 g (2.1–4.2 oz) | 100–250 g (3.5–8.8 oz)"
+        }
+      ]
+    },
+    {
+      "question": "Can I pause the subscription, and do I pay while it is paused?",
+      "answer": "Yes, you can pause a subscription at any time [1]. If you pause by the 5th of the month, it takes effect that month; after the 5th, it takes effect the following month [2]. Our website does not specify whether charges apply during a paused period.",
+      "page": "pricing.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "pricing.html",
+          "heading": null,
+          "quote": "You can pause a subscription at any time."
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "You can pause a subscription at any time."
+        }
+      ]
+    },
+    {
+      "question": "Can I return an opened machine?",
+      "answer": "If the machine is unboxed but was **never powered on**, and all parts and packaging are there, you can return it for any reason within 7 days of delivery. You pay return shipping. Once it has roasted beans it cannot be returned without a fault. A functional fault within 30 days gets a replacement or refund. Opened green beans cannot be returned unless defective.",
+      "page": "shipping.html",
+      "mode": "faq",
+      "answered": true,
+      "sources": []
+    },
+    {
+      "question": "Do you ship to Mexico?",
+      "answer": "No, Gulu Roast ships within the United States and Canada only and does not ship to Mexico or anywhere else outside those two countries yet [1][2].",
+      "page": "shipping.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "We do not ship outside the United States and Canada yet."
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "We do not ship outside the United States and Canada yet."
+        }
+      ]
+    },
+    {
+      "question": "How often do I replace the smoke filter?",
+      "answer": "The G2's activated carbon filter lasts about 40 batches, so replace it every 40 roasts [1]. The G1 has no smoke filter at all — you'll need to roast near a range hood or open a window instead [2]. Replacement filters come in a pack of two for $16 [3].",
+      "page": "guide.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Cleaning and care",
+          "quote": "- G2, every 40 batches: replace the activated carbon filter."
+        },
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Smoke filter | None; open a window or roast near the range hood | Built-in activated carbon filter"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Replacement parts and accessories",
+          "quote": "Activated carbon filters (pack of 2) | G2 | $16 | Each filter lasts about 40 batches"
+        }
+      ]
+    },
+    {
+      "question": "Will the G2 set off the smoke alarm in my apartment?",
+      "answer": "The G2 has a built-in activated carbon smoke filter designed to reduce smoke output [1], so it should produce noticeably less smoke than the G1, which has no filter at all and requires opening a window or roasting near the range hood [1]. Whether it triggers your apartment's specific smoke alarm depends on your unit's sensitivity, which our website does not address. If you experience heavy smoke during dark roasts, check whether the G2's filter has reached its 40-batch lifespan and needs replacing [2].",
+      "page": "product.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Smoke filter | None; open a window or roast near the range hood | Built-in activated carbon filter"
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "On the G2, check whether the filter has done its 40 batches and needs replacing."
+        }
+      ]
+    },
+    {
+      "question": "How long do 200 g take?",
+      "answer": "With 200 g in the G2, a light roast takes about 9 minutes 30 seconds, a medium roast about 11 minutes and a dark roast about 13 minutes. These are typical times in a 68–77 °F room on 120 V and do not count preheating or cooling; in winter, when the room is below 50 °F (10 °C), add about 1–2 minutes. [1]",
+      "page": "guide.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › How long a roast takes",
+          "quote": "The time depends on the roaster, the weight of green beans and the roast level. For example, with 200 g in the G2, a light roast takes about 9 minutes 30 seconds, a medium roast about 11 minutes and a dark roast about 13 minutes.\nTypical times (minutes:seconds) in a 68–77 °F room on 120 V, not counting preheating or cooling\nIn winter, when the room is below 50 °F (10 °C), add about 1–2 minutes."
+        }
+      ]
+    },
+    {
+      "question": "How long is the warranty?",
+      "answer": "Counted from the day of delivery: the **G1** is covered for 1 year. The **G2** is covered for 2 years, and its heating element and motor for 3 years. Water damage, drops, taking the machine apart and consumables are not covered.",
+      "page": "product.html",
+      "mode": "faq",
+      "answered": true,
+      "sources": []
+    },
+    {
+      "question": "How do I get an invoice for my company?",
+      "answer": "Our website does not mention how to obtain a company invoice. For inquiries, you can write to help@gulu.example.",
+      "page": "pricing.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": []
+    },
+    {
+      "question": "The G2 shows E2, what do I do?",
+      "answer": "E2 means the drum motor is stuck. Unplug the roaster and look for a jammed bean to clear it [1][2]. If the error remains after you clear it, request a repair and do not take the machine apart [1][2].",
+      "page": "guide.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "E1 means the temperature sensor has a fault, and E2 means the drum motor is stuck. Unplug the roaster and look for a jammed bean. If the error remains after you clear it, request a repair and do not take the machine apart."
+        },
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Check here when something goes wrong",
+          "quote": "E1 means the temperature sensor has a fault, and E2 means the drum motor is stuck. Unplug the roaster and look for a jammed bean. If the error remains after you clear it, request a repair and do not take the machine apart."
+        }
+      ]
+    },
+    {
+      "question": "Which one is quieter?",
+      "answer": "The G2 is quieter. While running, the G1 makes about 68 dB of noise and the G2 about 58 dB [1].",
+      "page": "index.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "Noise while running | About 68 dB | About 58 dB"
+        }
+      ]
+    },
+    {
+      "question": "How do I reach support?",
+      "answer": "Write to **help@gulu.example** [1]. They reply on weekdays from 10 a.m. to 6 p.m. Pacific Time [1]. If you need to request a repair, include your order number, the serial number from the bottom of the machine, and a short video (30 seconds or less) of the problem — support replies within 1 business day for those [2].",
+      "page": "about.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Contact us",
+          "quote": "Write to help@gulu.example. We reply on weekdays from 10 a.m. to 6 p.m. Pacific Time."
+        },
+        {
+          "page": "shipping.html",
+          "heading": "How to request a repair",
+          "quote": "1. Note your order number and the serial number on the bottom of the machine.\n3. Send both to help@gulu.example. Support replies within 1 business day."
+        }
+      ]
+    },
+    {
+      "question": "Do I have to preheat the G1?",
+      "answer": "No — the G1 needs no preheating, so you can pour the beans straight in [1].",
+      "page": "guide.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "guide.html",
+          "heading": "Your first batch, one step at a time › Six steps to a batch",
+          "quote": "3. Preheat\nRun the G2 empty for 5 minutes, up to 356 °F (180 °C), before adding the beans. The G1 needs no preheating, so pour the beans straight in."
+        }
+      ]
+    },
+    {
+      "question": "How long does delivery to Alaska take?",
+      "answer": "Delivery to Alaska takes 5–7 days after dispatch [1]. Note that shipping to Alaska costs $10 extra, even on orders of $50 or more that would otherwise ship free [2].",
+      "page": "shipping.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Alaska and Hawaii | $10 extra (also on orders that otherwise ship free) | 5–7 days"
+        },
+        {
+          "page": "shipping.html",
+          "heading": "Rates and delivery times",
+          "quote": "Alaska and Hawaii | $10 extra (also on orders that otherwise ship free) | 5–7 days"
+        }
+      ]
+    }
+  ],
+  "leads": [
+    {
+      "question": "Do we get a discount if we order 12 G2 roasters?",
+      "answer": "Our website doesn't mention any discount for bulk orders. For a bulk order inquiry, you can email help@gulu.example with \"Partnership\" in the subject line.",
+      "page": "pricing.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": [],
+      "name": "Jordan Lee",
+      "contact": "jordan.lee@example.com",
+      "read": false
+    },
+    {
+      "question": "Can you put our logo on the machines? We would need 30.",
+      "answer": "Our website does not mention whether logos can be added to the machines. For partnership or bulk order inquiries, you can write to help@gulu.example with \"Partnership\" in the subject line.",
+      "page": "product.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": [],
+      "name": "",
+      "contact": "purchasing@example.org",
+      "read": false
+    },
+    {
+      "question": "Is the G2 in stock? I need it by Friday.",
+      "answer": "Our website doesn't list current stock levels for the G2. What it does say is that in-stock orders leave within 48 hours of payment and take 2–4 days to most US and Canadian destinations. If you're ordering from a location where it's already in stock, Friday delivery (Dec 25) would be tight — but the site doesn't confirm whether the G2 is currently in stock. You may want to reach out directly to check availability and timing.",
+      "page": "product.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": [],
+      "name": "",
+      "contact": "(415) 555-0142",
+      "read": false
+    },
+    {
+      "question": "How much is the G2 enthusiast bundle?",
+      "answer": "The G2 enthusiast bundle costs $399, and prices are in US dollars and include tax. [1][2]",
+      "page": "pricing.html",
+      "mode": "faq",
+      "answered": true,
+      "sources": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Buy a roaster with beans › G2 enthusiast bundle",
+          "quote": "$399"
+        },
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions",
+          "quote": "Prices are in US dollars and include tax."
+        }
+      ],
+      "name": "Sam",
+      "contact": "sam@example.net",
+      "read": true
+    },
+    {
+      "question": "We are opening a café. Can we try the machine before we buy?",
+      "answer": "Our website does not mention trying a roaster before purchasing or offering café-specific arrangements.",
+      "page": "about.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": [],
+      "name": "Priya N.",
+      "contact": "(206) 555-0117",
+      "read": true
+    },
+    {
+      "question": "Can I pay in installments?",
+      "answer": "Our website does not mention installment payment options.",
+      "page": "pricing.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": [],
+      "name": "",
+      "contact": "",
+      "read": false
+    },
+    {
+      "question": "How much is the G2?",
+      "answer": "The G2 drum roaster costs $349. [1]",
+      "page": "product.html",
+      "mode": "faq",
+      "answered": true,
+      "sources": [
+        {
+          "page": "product.html",
+          "heading": "The G1 and the G2 › Specifications",
+          "quote": "| G1 hot air | G2 drum\nPrice | $129 | $349"
+        }
+      ],
+      "name": "",
+      "contact": "",
+      "read": false
+    },
+    {
+      "question": "Do you sell green beans in bulk?",
+      "answer": "Green beans are sold in 250 g bags [1], and bulk order inquiries can be sent to help@gulu.example with \"Partnership\" in the subject line [2].",
+      "page": "pricing.html",
+      "mode": "llm",
+      "answered": true,
+      "sources": [
+        {
+          "page": "pricing.html",
+          "heading": "Roasters, green beans and subscriptions › Green beans by the bag",
+          "quote": "250 g (8.8 oz) bags\nStore green beans somewhere cool, dark and dry, and try to roast them within 12 months."
+        },
+        {
+          "page": "about.html",
+          "heading": "Named for the sound of a turning drum › Contact us",
+          "quote": "Write to help@gulu.example.\nSend partnership and bulk order inquiries to the same address with \"Partnership\" in the subject line."
+        }
+      ],
+      "name": "",
+      "contact": "",
+      "read": false
+    },
+    {
+      "question": "Is the G1 still available?",
+      "answer": "Our website does not mention whether the G1 is currently in stock or sold out.",
+      "page": "product.html",
+      "mode": "llm",
+      "answered": false,
+      "sources": [],
+      "name": "",
+      "contact": "",
+      "read": false
+    }
+  ],
+  "messages": [
+    {
+      "name": "Alex",
+      "contact": "alex@example.org",
+      "message": "Will the G2 set off the smoke alarm in my apartment? The building is strict about it.",
+      "page": "product.html",
+      "read": false
+    },
+    {
+      "name": "",
+      "contact": "kim@example.net",
+      "message": "Can you ship spare filters to Hawaii without a new order?",
+      "page": "shipping.html",
+      "read": true
+    },
+    {
+      "name": "Dana",
+      "contact": "(312) 555-0188",
+      "message": "My G1 stopped halfway and does not start again. I have unplugged it and cleaned out the chaff.",
+      "page": "guide.html",
+      "read": true
+    }
+  ],
+  "gaps": [
+    {
+      "question": "Do you ship to Mexico?",
+      "page": "shipping.html",
+      "count": 9
+    },
+    {
+      "question": "Will it set off the smoke alarm in my apartment?",
+      "page": "product.html",
+      "count": 7
+    },
+    {
+      "question": "How do I get an invoice for my company?",
+      "page": "pricing.html",
+      "count": 5
+    },
+    {
+      "question": "Does the drum of the G2 fit the G1?",
+      "page": "product.html",
+      "count": 4
+    },
+    {
+      "question": "Do you take old roasters in exchange?",
+      "page": "pricing.html",
+      "count": 3
+    },
+    {
+      "question": "Does it work on 230 V?",
+      "page": "product.html",
+      "count": 2
+    }
+  ],
+  "live": [
+    {
+      "stage": "waiting",
+      "page": "shipping.html",
+      "lines": [
+        {
+          "by": "visitor",
+          "text": "My package has said “in transit” for six days. Can somebody look into it?"
+        },
+        {
+          "by": "assistant",
+          "text": "In-stock orders usually arrive 2–4 days after they leave. For a single package a colleague has to look. I have let the team know."
+        }
+      ]
+    },
+    {
+      "stage": "active",
+      "page": "product.html",
+      "lines": [
+        {
+          "by": "visitor",
+          "text": "Can I use the G2 in a food truck with an inverter?"
+        },
+        {
+          "by": "assistant",
+          "text": "The website does not say anything about inverters. A colleague can help you with that."
+        },
+        {
+          "by": "staff",
+          "text": "Hi, this is Mia. The G2 needs 1500 W at 120 V. What does your inverter deliver?"
+        },
+        {
+          "by": "visitor",
+          "text": "2000 W continuous, pure sine wave."
+        },
+        {
+          "by": "staff",
+          "text": "That is enough. Just do not run the espresso machine on it at the same time."
+        },
+        {
+          "by": "visitor",
+          "text": "Great. And can I take two batches in a row with it?"
+        }
+      ]
+    }
+  ],
+  "team": [
+    {
+      "login": "mia",
+      "name": "Mia",
+      "role": "owner"
+    },
+    {
+      "login": "noah",
+      "name": "Noah",
+      "role": "editor"
+    },
+    {
+      "login": "ella",
+      "name": "Ella",
+      "role": "agent"
+    }
+  ]
+}

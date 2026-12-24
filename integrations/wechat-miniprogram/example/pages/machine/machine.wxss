@@ -1,0 +1,19 @@
+.facts {
+  margin: 20px 0;
+  border-top: 1px solid #dccfb9;
+}
+.fact {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid #dccfb9;
+}
+.ask {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 1px solid #c9b797;
+  border-radius: 6px;
+}
+.on {
+  background: #ebe1cf;
+}

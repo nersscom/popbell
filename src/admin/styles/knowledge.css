@@ -1,0 +1,324 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the rules it compares belong to different parts */
+
+/* ---------------------------------------------------------------- crawl */
+
+.crawl {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.crawl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 24px;
+}
+
+.crawl-head .muted {
+  font-variant-numeric: tabular-nums;
+}
+
+.crawl-head .btn {
+  margin: -4px -6px -4px auto;
+}
+
+.crawl-done .crawl-head > .icon {
+  color: var(--ok);
+}
+
+.crawl-failed .crawl-head > .icon {
+  color: var(--danger);
+}
+
+.crawl-errors {
+  font-size: var(--fs-s);
+}
+
+.crawl-errors ul {
+  display: grid;
+  gap: 5px;
+  max-height: 220px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.crawl-errors li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- knowledge */
+
+.drop {
+  position: relative;
+  min-height: 320px;
+}
+
+.drop-over {
+  position: absolute;
+  z-index: 4;
+  inset: -8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 120px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--accent-wash) 92%, transparent);
+  pointer-events: none;
+}
+
+.drop-over .icon {
+  color: var(--accent);
+}
+
+.drop-over span {
+  color: var(--ink-2);
+}
+
+.uploads {
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.uploads header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.uploads ul {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.uploads li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.uploads .spinner {
+  margin: 0 1px;
+}
+
+.uploads li > .icon,
+.uploads li > .spinner,
+.uploads li > .btn {
+  flex: none;
+}
+
+.upload-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.upload-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploads .muted {
+  font-size: var(--fs-s);
+}
+
+.table .doc-note,
+.table .doc-reading,
+.table .doc-failed {
+  white-space: normal;
+}
+
+.table .doc-reading {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.table .doc-reading .spinner {
+  width: 12px;
+  height: 12px;
+}
+
+.table .doc-failed {
+  color: var(--danger);
+}
+
+.editor {
+  max-width: 760px;
+}
+
+.notice + .editor {
+  margin-top: 20px;
+}
+
+.faqs,
+.gaps,
+.inbox {
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.faq {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 18px;
+}
+
+.faqs > li + li,
+.gaps > li + li,
+.inbox > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.faq-text {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0 12px 18px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: none;
+  text-align: left;
+}
+
+.faq-text strong {
+  font-weight: 500;
+}
+
+.faq-text:hover strong {
+  color: var(--accent);
+}
+
+.faq-text > * {
+  display: block;
+}
+
+.faq-answer {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+.faq.is-off .faq-text strong,
+.faq.is-off .faq-answer {
+  color: var(--ink-3);
+}
+
+.faq.is-open {
+  display: block;
+  padding: 18px;
+}
+
+div.faq.is-open {
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.faq-form {
+  max-width: 720px;
+}
+
+/* ---------------------------------------------------------------- unanswered questions */
+
+.gap {
+  padding: 13px 18px;
+}
+
+.gap-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.gap-head > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* How often it was asked, and how that compares with the question asked most. */
+.gap-count {
+  display: grid;
+  flex: none;
+  gap: 4px;
+  width: 44px;
+  padding-top: 1px;
+}
+
+.gap-count b {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+}
+
+.gap-count i {
+  min-width: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--series-2);
+}
+
+.gap-head strong {
+  font-weight: 500;
+}
+
+.gap-head p {
+  font-size: var(--fs-s);
+}
+
+.gap-head .row {
+  flex: none;
+}
+
+.gap-form {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .gap-head {
+    flex-direction: column;
+  }
+
+  .gap-count {
+    width: 64px;
+  }
+}

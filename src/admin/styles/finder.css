@@ -1,0 +1,120 @@
+/* ---------------------------------------------------------------- find or ask */
+
+.dialog-find {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(600px, calc(100dvh - 48px));
+  margin-top: min(14vh, 140px);
+  border-radius: var(--r-l);
+}
+
+.dialog-find[open] {
+  animation: pop 0.16s var(--ease);
+}
+
+.dialog-find .dialog-box {
+  gap: 0;
+  padding: 0;
+}
+
+.dialog-find .dialog-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.find-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.find-field > .icon {
+  color: var(--ink-3);
+}
+
+.find-field input {
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--fs-l);
+}
+
+.find-field input:focus-visible {
+  outline: 0;
+}
+
+.find-list {
+  max-height: min(440px, calc(100dvh - 180px));
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.find-group {
+  padding: 10px 10px 4px;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+.find-list > [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: var(--r);
+  cursor: pointer;
+}
+
+.find-list > [aria-selected="true"] {
+  background: var(--well);
+}
+
+.find-list .icon {
+  color: var(--ink-3);
+}
+
+.find-try .icon {
+  color: var(--accent);
+}
+
+.find-text {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.find-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.find-text > span {
+  flex: none;
+  max-width: 76%;
+}
+
+.find-text small {
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+.find-keys {
+  padding: 8px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+@media (pointer: coarse) {
+  .find-keys {
+    display: none;
+  }
+}

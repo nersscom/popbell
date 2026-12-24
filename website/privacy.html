@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Popbell</title>
+<meta name="description" content="What the website of Popbell stores when you use the chat, for how long, and who receives it.">
+<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/privacy.html">
+<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/privacy.zh.html">
+<link rel="canonical" href="https://popbell.nerss.dev/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy · Popbell">
+<meta property="og:description" content="What the website of Popbell stores when you use the chat, for how long, and who receives it.">
+<meta property="og:image" content="https://popbell.nerss.dev/images/en/share.png">
+<meta property="og:url" content="https://popbell.nerss.dev/privacy.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<div class="wrap">
+<a class="name" href="./"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell</a>
+<nav aria-label="Main"><a href="./#try">Demo</a><a href="./#install">Install</a><a href="./#cost">Cost</a><a href="details.html" title="Installation, costs, data and limits in full">Details</a><a href="guides/" title="Step-by-step setup, integration and daily use">Guides</a><a class="wide" href="https://github.com/nersscom/popbell">GitHub</a><a href="privacy.zh.html" lang="zh" hreflang="zh">中文</a></nav>
+</div>
+</header>
+<main id="main" class="wrap page one">
+<h1>What this website does with your data</h1>
+<p>This page covers the website of the Popbell project and its trial console. If you run Popbell on your own server, you control all data there; the <a href="https://github.com/nersscom/popbell/blob/main/docs/GUIDE.md#privacy-limits-and-protection">user guide</a> explains what is stored, masked and sent.</p>
+
+<h2>Who is responsible</h2>
+<p>Popbell is maintained by Nerss Digital Intelligence, which also runs this website. For any question about your data, write to <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>.</p>
+
+<h2>What is stored, and for how long</h2>
+<p>When you ask a question in the chat window, we store the question, the answer with the passages it cites, the address and title of the page you were on, and your browser language. Your IP address itself is not stored. We keep only a value calculated from it that changes every day, to stop scripts from flooding the chat. Contact details you leave are used only to answer that enquiry.</p>
+<p>All of these records are deleted automatically after 90 days. Before storage, email addresses, card numbers and usual phone number formats in your questions are masked. When you talk directly to someone on our team, they see the original text so they can help, and it is masked once that conversation ends. Contact details you leave for a reply remain readable so we can reach you.</p>
+<p>The chat window keeps your conversation ID in browser storage so the thread carries across pages, and the trial console sets a cookie when you sign in. This website runs no advertising and does not track you across other websites.</p>
+
+<h2>Who else receives your question</h2>
+<p>Normally, an AI model on our own server writes the answers. If it is down, a backup takes over, and your question, the last few messages and matching passages of this website are sent to its provider: first DeepSeek (Hangzhou DeepSeek Artificial Intelligence, China), then Gemini (Google, USA). Please do not enter anything into the chat that those providers should not receive.</p>
+
+<h2>How to see or delete your data</h2>
+<p>Choosing “New conversation” in the chat window menu deletes that conversation from our server right away. To delete contact details you submitted, or to ask what we have stored about you, write to <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>. You also have the right to complain to the data protection authority where you live.</p>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<p class="foot-name"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>The bell in Popbell is the one on a shop counter that you ring for service.</p>
+<div class="foot-links">
+<p>For the <a href="services.html">setup service, custom work</a> or any other question, <button type="button" class="link" data-person>leave us your contact details</button>.</p>
+<p>The <a href="https://github.com/nersscom/popbell">source code</a> is on GitHub, under the MIT license. Maintained by Nerss Digital Intelligence.</p>
+<p><a href="details.html">Installation, costs, data and limits in detail</a>.</p>
+<p><a href="guides/">Guides to setup, integration and daily use</a>.</p>
+<p><a href="privacy.html" aria-current="page">What this website does with your data</a>.</p>
+<p>If you find a security problem, write to <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>.</p>
+</div>
+</div>
+</footer>
+<script src="/popbell.js" data-site="popbell" data-lang="en" async></script>
+</body>
+</html>

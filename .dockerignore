@@ -1,0 +1,11 @@
+# Allow only what the build needs, so local data and secrets never reach the build context.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!LICENSE
+!scripts
+!src
+!demo
+!website
+!integrations

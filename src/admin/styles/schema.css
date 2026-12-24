@@ -1,0 +1,565 @@
+/* ---------------------------------------------------------------- small drawings of the product's own screens */
+
+/*
+ * They show a screen without its words. Lines of text are bars, the assistant's colour is the accent, and yellow keeps
+ * its one meaning: a marked passage, or something that waits for a person.
+ */
+.sk {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.sk .f {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.sk .fa {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.sk .l,
+.sk .i,
+.sk .ia,
+.sk .io,
+.sk .ck,
+.sk .tie,
+.sk .tie-end {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sk .i {
+  stroke: var(--ink-2);
+}
+
+.sk .ia,
+.sk .tie,
+.sk .tie-end {
+  stroke: var(--accent);
+}
+
+.sk .tie {
+  stroke-dasharray: 3 3;
+}
+
+.sk .io {
+  stroke: var(--on-mark);
+}
+
+.sk .ck {
+  stroke: var(--on-accent);
+  stroke-width: 1.75;
+}
+
+.sk .g {
+  fill: var(--well);
+}
+
+.sk .t {
+  fill: var(--line-strong);
+}
+
+.sk .td {
+  fill: var(--ink-3);
+}
+
+.sk .a {
+  fill: var(--accent);
+}
+
+.sk .aw {
+  fill: var(--accent-wash);
+}
+
+.sk .oa {
+  fill: var(--on-accent);
+}
+
+.sk .m {
+  fill: var(--mark);
+}
+
+.sk .mw {
+  fill: var(--mark-wash);
+}
+
+.sk .mf {
+  fill: var(--mark-wash);
+  stroke: var(--mark);
+  stroke-width: 1.5;
+}
+
+.sk .om {
+  fill: var(--on-mark);
+  opacity: 0.6;
+}
+
+.sk .b {
+  fill: var(--board);
+}
+
+.sk .c {
+  fill: var(--chalk-3);
+}
+
+.sk .c2 {
+  fill: var(--board-raised);
+}
+
+.sk .q {
+  fill: var(--ink);
+}
+
+.sk .qo {
+  fill: var(--surface);
+}
+
+.sk .h0 {
+  fill: var(--heat-0);
+}
+
+.sk .h1 {
+  fill: var(--heat-1);
+}
+
+.sk .h2 {
+  fill: var(--heat-2);
+}
+
+.sk .h3 {
+  fill: var(--heat-3);
+}
+
+/* ---------------------------------------------------------------- what Prep did, in numbers */
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--surface);
+}
+
+.flow li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: var(--s-3);
+  padding: var(--s-4) var(--s-3) var(--s-4) var(--s-5);
+}
+
+.flow li + li {
+  border-left: 1px solid var(--line);
+}
+
+/* The way from one step to the next: a point on the line between them. */
+.flow li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-top: 1.5px solid var(--line-strong);
+  border-right: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.flow .sk {
+  grid-row: 1 / 3;
+  width: 56px;
+}
+
+.flow strong {
+  align-self: end;
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 28px;
+}
+
+.flow span {
+  align-self: start;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  line-height: 18px;
+}
+
+.flow mark {
+  padding: 0 5px;
+  border-radius: var(--r-s);
+}
+
+.prep-hero > .flow + .progress {
+  height: 4px;
+  margin-top: 0;
+  border-radius: 0 0 var(--r-s) var(--r-s);
+}
+
+/* ---------------------------------------------------------------- how a conversation reaches a person */
+
+.scenes {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.scenes figcaption {
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-l);
+  font-weight: 600;
+}
+
+.scenes ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5);
+  counter-reset: scene;
+}
+
+.scenes li {
+  counter-increment: scene;
+}
+
+.scenes .sk {
+  width: 100%;
+  border-radius: var(--r-l);
+  background: var(--plane);
+}
+
+.scenes strong {
+  display: block;
+  margin-top: var(--s-3);
+  font-weight: 600;
+}
+
+.scenes strong::before {
+  content: counter(scene) ". ";
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.scenes p {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  line-height: 19px;
+}
+
+.empty + .scenes {
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+
+.live .empty {
+  padding: var(--s-7) var(--s-4) var(--s-6);
+}
+
+/* ---------------------------------------------------------------- the list, and beside it what explains it */
+
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--s-6);
+}
+
+.lead-field figcaption {
+  margin-bottom: var(--s-3);
+  font-weight: 600;
+}
+
+/* The assistant's window in small: the question, an answer, and the field that follows it. */
+.mock {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  font-size: var(--fs-s);
+  line-height: 19px;
+}
+
+.mock-asked {
+  display: -webkit-box;
+  justify-self: end;
+  max-width: 90%;
+  padding: 6px 11px;
+  border-radius: 8px 8px 2px 8px;
+  background: var(--accent-wash);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.mock-lines {
+  display: grid;
+  gap: 7px;
+  padding: 2px 0;
+}
+
+.mock-lines i {
+  width: 94%;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.mock-lines i:nth-child(2) {
+  width: 82%;
+}
+
+.mock-lines i:nth-child(3) {
+  width: 48%;
+}
+
+.mock-lead {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--r);
+  background: var(--mark-wash);
+}
+
+.mock-field {
+  display: flex;
+  gap: 6px;
+}
+
+.mock-field span {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink-3);
+}
+
+.mock-field b {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.lead-field > p {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  line-height: 19px;
+}
+
+.lead-field > .lead-rate {
+  display: grid;
+  gap: 6px;
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.lead-rate .meter {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- what a channel looks like once installed */
+
+.picture {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-5);
+  margin-bottom: var(--s-6);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.picture .sk {
+  width: 240px;
+  border-radius: var(--r);
+  background: var(--plane);
+}
+
+.picture figcaption {
+  max-width: 440px;
+  padding-right: var(--s-3);
+  color: var(--ink-2);
+  line-height: 22px;
+}
+
+.picture figcaption strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.picture.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+
+.picture.is-wide figcaption {
+  max-width: none;
+  font-size: var(--fs-s);
+}
+
+.arch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-6);
+}
+
+.arch li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--plane);
+}
+
+.arch li:nth-child(2) {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.arch li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--s-6);
+  margin-right: 1px;
+  border-top: 1.5px dashed var(--accent);
+}
+
+.arch strong {
+  font-weight: 600;
+}
+
+.arch span {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  line-height: 18px;
+}
+
+/* Four steps in a row, or two rows of two. */
+@container prep (max-width: 720px) {
+  .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flow li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: var(--s-3);
+  }
+
+  .flow .sk {
+    width: 44px;
+  }
+
+  .flow li:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .flow li:nth-child(odd)::before {
+    content: none;
+  }
+
+  .flow li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* In a narrow pane each drawing stands beside its text. */
+@container (max-width: 520px) {
+  .scenes ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+
+  .scenes li {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    align-content: start;
+    column-gap: var(--s-4);
+  }
+
+  .scenes .sk {
+    grid-row: 1 / 4;
+  }
+
+  .scenes strong {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 1180px) {
+  .picture {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  .picture .sk {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .picture figcaption {
+    padding: 0 var(--s-1) var(--s-1);
+  }
+}
+
+@media (max-width: 1080px) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside-aside {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 720px) {
+  .arch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+
+  .arch li + li::before {
+    top: auto;
+    right: auto;
+    bottom: 100%;
+    left: 50%;
+    width: 0;
+    height: var(--s-4);
+    margin: 0 0 1px;
+    border-top: 0;
+    border-left: 1.5px dashed var(--accent);
+  }
+}

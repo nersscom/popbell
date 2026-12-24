@@ -1,0 +1,3250 @@
+/*
+ * The website of Popbell. The colours are those of the console: the dark green of a blackboard, and the yellow of a
+ * highlighter, which says "look here" and is used for nothing else. See docs/STYLE.md.
+ */
+/* Only Latin text is set in it, and only the characters it is needed for: the others come from the fonts of the system. */
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212;
+}
+/* The same file for Chinese pages, without the quotation marks, dashes and dots that Chinese sets at full width. */
+@font-face {
+  font-family: "Inter Latin";
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0;
+}
+:root {
+  --board: #17382d;
+  --board-2: #1f4738;
+  --board-line: rgba(241, 246, 241, 0.18);
+  --chalk: #f1f6f1;
+  --chalk-2: #b9cdc2;
+  --mark: #ffe17a;
+  --on-mark: #2b2300;
+  --plane: #f5f7f3;
+  --surface: #fff;
+  --line: #dfe5dd;
+  --ink: #16201b;
+  --ink-2: #4a5a53;
+  --accent: #17664b;
+  --system:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --sans: "Inter", var(--system);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* The demo shop inside the small demonstrations has its own, warmer colours. */
+  --shop: #f6efe3;
+  --shop-ink: #2a2119;
+  --shop-2: #6a5c4e;
+  --shop-line: #dccfbb;
+  --shop-accent: #b4441a;
+}
+:lang(zh) {
+  --sans: "Inter Latin", var(--system);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font: 17px / 1.65 var(--sans);
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  text-wrap: balance;
+}
+/* Chinese headings break between phrases, not inside a word. */
+:lang(zh) :is(h1, h2, h3) {
+  font-weight: 650;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--accent);
+}
+a[href^="mailto:"] {
+  white-space: nowrap;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+code {
+  font-family: var(--mono);
+}
+:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--board);
+}
+.wrap {
+  width: min(1240px, 100% - 48px);
+  margin-inline: auto;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 16px;
+  top: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  background: var(--surface);
+}
+
+/* ------------------------------------------------------------- top */
+
+.top {
+  background: var(--board);
+  color: var(--chalk);
+}
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 68px;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--chalk);
+  font: 700 23px / 1 var(--sans);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.name svg,
+.foot-name svg {
+  flex: none;
+  fill: var(--mark);
+}
+.name small {
+  white-space: nowrap;
+  color: var(--chalk-2);
+  font: 400 15px / 1 var(--sans);
+}
+.top nav {
+  display: flex;
+  gap: 4px 26px;
+}
+.top nav a {
+  padding-block: 6px;
+  color: var(--chalk-2);
+  font-size: 15.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.top nav a:hover,
+.top nav a[aria-current] {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* ------------------------------------------------------------- first screen */
+
+.hero {
+  background: var(--board);
+  color: var(--chalk);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: "say show" "more show";
+  grid-template-rows: auto 1fr;
+  gap: 0 64px;
+  padding-block: 40px 0;
+}
+.hero-say {
+  grid-area: say;
+  align-self: end;
+}
+.hero-more {
+  grid-area: more;
+}
+.show {
+  grid-area: show;
+  align-self: center;
+}
+/* Headlines are whole sentences. They are set small enough to stand in three or four lines in their column. */
+h1 {
+  font-size: clamp(2rem, 1.2rem + 2.3vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+:lang(zh) h1 {
+  font-size: clamp(2rem, 1.2rem + 2.9vw, 3.5rem);
+  line-height: 1.22;
+  letter-spacing: 0;
+}
+:lang(zh) h1 mark {
+  background-position: 0 50%;
+  background-size: 100% 1.12em;
+}
+/* The one place where the website itself uses the yellow: it names what the yellow does. */
+h1 mark {
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  /* As tall as the letters and not as the line: the lines stand close, and a full box would lie on the line above. */
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 53% / 100% 0.88em;
+  color: var(--on-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lead {
+  max-width: 31em;
+  margin-top: 26px;
+  color: var(--chalk-2);
+  font-size: 18.5px;
+  line-height: 1.6;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 28px;
+}
+.button {
+  display: inline-block;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.button:hover {
+  background: #115039;
+}
+.plain {
+  border: 1px solid var(--accent);
+  background: none;
+  color: var(--accent);
+}
+.plain:hover {
+  background: var(--surface);
+}
+.hero .button {
+  background: var(--chalk);
+  color: var(--board);
+}
+.hero .button:hover {
+  background: #fff;
+}
+.hero .go a:not(.button) {
+  color: var(--chalk);
+  text-decoration-color: var(--chalk-2);
+  text-underline-offset: 5px;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.show figcaption {
+  max-width: 44em;
+  margin-top: 14px;
+  color: var(--chalk-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.show .link {
+  color: var(--chalk);
+  white-space: nowrap;
+}
+/* The button to play it again keeps its place while it is hidden, so the caption has the same lines before and after. */
+.show .link[hidden] {
+  display: inline;
+  visibility: hidden;
+}
+
+/* The counter: the ask box of the real assistant, half on the board and half on the page below. */
+.ring {
+  margin-top: 52px;
+  background: linear-gradient(var(--board) 50%, var(--plane) 50%);
+}
+.counter {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px 64px;
+  align-items: center;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.counter-say {
+  position: relative;
+  min-height: 48px;
+  padding-left: 66px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.counter-say::before,
+.counter-say::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--board);
+}
+.counter-say::after {
+  background: var(--mark);
+  -webkit-mask: url("bell.svg") center / 30px no-repeat;
+  mask: url("bell.svg") center / 30px no-repeat;
+}
+.counter-say strong {
+  display: block;
+  color: var(--ink);
+  font: 700 25px / 1.1 var(--sans);
+  letter-spacing: -0.01em;
+}
+:lang(zh) .counter-say strong {
+  font-weight: 650;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.counter-ask {
+  min-width: 0;
+}
+/* Keeps the place of the ask box until the assistant has drawn it. */
+[data-popbell-ask] {
+  min-height: 48px;
+}
+.asks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.asks button {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--plane);
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.asks button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------- the small demonstration on the first screen */
+
+/*
+ * A page of the demo shop and the assistant as a visitor meets it: a button in the corner, then a small window. A
+ * question is typed, the answer is typed, and a click on the source marks the sentence on the page.
+ *
+ * How it ends is the state without `data-before`, which is also what shows without JavaScript and to people who
+ * have asked for less motion. site.js lists in `data-before` what has not happened yet and takes it out step by
+ * step. Only transform, opacity and clip-path change, so the browser never lays the page out again while it plays.
+ */
+.stage {
+  /* The height of the shop's page in the picture. */
+  --st-h: clamp(470px, 34vw, 500px);
+  /* The icons of the assistant, from src/widget/dom.ts. */
+  --i-ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4h-1A2.5 2.5 0 0 1 4 13.5zM8.2 8.4h7.6M8.2 11.7h4.6'/%3E%3C/svg%3E");
+  --i-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.2 11.7h4.6'/%3E%3C/svg%3E");
+  --i-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12h.01M12 12h.01M18.5 12h.01'/%3E%3C/svg%3E");
+  --i-wide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4.5h5.5V10M19.5 4.5L14 10M10 19.5H4.5V14M4.5 19.5L10 14'/%3E%3C/svg%3E");
+  --i-side: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 5h17v14h-17zM14.5 5v14'/%3E%3C/svg%3E");
+  --i-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+  --i-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 15.5h4'/%3E%3C/svg%3E");
+  --i-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9h10.5v10.5H9zM15 9V4.5H4.5V15H9'/%3E%3C/svg%3E");
+  --i-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11v9H4V11h3zM7 11l4-7.5c1.4 0 2.5 1.1 2.5 2.5V9.5h4.7a2 2 0 0 1 2 2.3l-1 6.5a2 2 0 0 1-2 1.7H7'/%3E%3C/svg%3E");
+  --i-send: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5.5M6 11.2l6-6 6 6'/%3E%3C/svg%3E");
+  overflow: hidden;
+  border: 1px solid var(--board-line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--shop-ink);
+  font: 12.5px / 1.5 var(--sans);
+  text-align: left;
+  container: stage / inline-size;
+}
+.stage p {
+  margin: 0;
+}
+.st-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-bottom: 1px solid #d3dad1;
+  background: #e8ece6;
+}
+.st-chrome i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #bcc6bb;
+}
+.st-chrome span {
+  flex: 0 1 300px;
+  margin-left: 12px;
+  padding: 1px 10px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: #5c6a63;
+  font-size: 11px;
+}
+.st-view {
+  /* The window is 412 by 620 in the assistant. Here it has about three quarters of that. */
+  --st-w: clamp(272px, 44cqw, 304px);
+  --st-full: min(var(--st-h) - 24px, var(--st-w) * 1.5);
+  /* How far below the top the paragraph with the marked sentence ends, once the page has scrolled to it. */
+  --st-at: 124px;
+  /* What the window gives up of its height, so that it does not cover the sentence: it ends 10px below it. */
+  --st-duck: max(0px, var(--st-full) - (var(--st-h) - var(--st-at) - 22px));
+  position: relative;
+  height: var(--st-h);
+  overflow: hidden;
+  background: var(--shop);
+  contain: layout paint;
+}
+
+/* The page of the shop. It is placed by where the paragraph ends, so no script has to measure anything. */
+.st-roll {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: calc(100% - var(--st-at));
+  left: 0;
+  padding: 0 22px;
+  transition: transform 0.85s cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* What follows the paragraph hangs below it. */
+.st-rest {
+  position: absolute;
+  top: 100%;
+  right: 22px;
+  left: 22px;
+  padding-top: 14px;
+}
+.st-roll p {
+  color: var(--shop-2);
+}
+.st-rest > p:not([class]) {
+  margin-top: 12px;
+}
+p.st-text,
+.st-rest > p:not([class]) {
+  max-width: 43em;
+}
+p.st-text {
+  color: var(--shop-ink);
+}
+.st-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  overflow: hidden;
+  padding: 11px 0 9px;
+  border-bottom: 2px solid var(--shop-ink);
+  font-size: 11px;
+  white-space: nowrap;
+}
+p.st-nav b {
+  margin-right: auto;
+  color: var(--shop-ink);
+  font:
+    700 15px ui-serif,
+    Georgia,
+    "Songti SC",
+    "Noto Serif CJK SC",
+    serif;
+}
+p.st-nav .on {
+  color: var(--shop-ink);
+  text-decoration: underline 2px var(--shop-accent);
+  text-underline-offset: 4px;
+}
+p.st-k {
+  margin: 20px 0 3px;
+  color: var(--shop-accent);
+  font: 600 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+p.st-h1,
+p.st-h2 {
+  color: var(--shop-ink);
+  font:
+    600 25px / 1.15 ui-serif,
+    Georgia,
+    "Songti SC",
+    "Noto Serif CJK SC",
+    serif;
+}
+p.st-h1 {
+  margin-bottom: 5px;
+}
+p.st-lead {
+  margin-bottom: 18px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--shop-line);
+  font-size: 13px;
+}
+p.st-h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+/* The six steps, as cards in three columns like those of the shop. */
+.st-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  margin: 10px 0 4px;
+  border: 1px solid var(--shop-line);
+  border-radius: 6px;
+  background: #fffcf5;
+}
+.st-steps p {
+  margin: 0 -1px -1px 0;
+  padding: 9px 11px 11px;
+  border: solid var(--shop-line);
+  border-width: 0 1px 1px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.st-steps b {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--shop-accent);
+  font: 600 10px var(--mono);
+}
+p.st-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr));
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--shop-line);
+  background: #fbf7f0;
+  color: var(--shop-ink);
+}
+p.st-th {
+  border-bottom: 2px solid var(--shop-ink);
+  font-weight: 600;
+}
+.st-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The yellow with which the assistant marks. While it plays, site.js draws it line by line with `.st-pen`. */
+.st-mark {
+  padding: 1px 0;
+  border-radius: 2px;
+  background: #ffe08a;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.st-pen,
+.st-tie {
+  position: absolute;
+  z-index: -1;
+  border-radius: 2px;
+  background: #ffe08a;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+/* Where the sentence stands beside the window, site.js joins its number and the one in the list of sources. */
+.st-tie {
+  z-index: 2;
+  height: 2px;
+  background: var(--shop-accent);
+  opacity: 0.5;
+}
+/* The number of the source: after the answer, in the list of sources, and here also behind the sentence itself. */
+.st-n {
+  position: relative;
+  display: inline-block;
+  min-width: 14px;
+  margin: 0 1px 0 3px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: #f9e6dc;
+  color: var(--shop-accent);
+  font: 600 9.5px / 14px var(--sans);
+  text-align: center;
+  vertical-align: 1px;
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* The window of the assistant. */
+.st-win {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: var(--st-w);
+  height: var(--st-full);
+  color: #1a1a19;
+  filter: drop-shadow(0 0 0.5px rgba(20, 20, 18, 0.5)) drop-shadow(0 12px 22px rgba(20, 20, 18, 0.2));
+  transform-origin: 100% 100%;
+  transition:
+    opacity 0.2s,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Only what is left of the window takes clicks, not the place it has given up. */
+  pointer-events: none;
+}
+/* Lower means cut off at the top, with the head and the conversation moved down by as much. Its foot stays. */
+.st-card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  clip-path: inset(var(--st-duck) 0 0 round 8px);
+  transition: clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-head,
+.st-list {
+  transform: translateY(var(--st-duck));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+p.st-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, 25px);
+  align-items: center;
+  padding: 9px 7px 8px 15px;
+  border-bottom: 1px solid #1414121a;
+  background: #fff;
+  color: #595956;
+}
+.st-head b,
+.st-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-head b {
+  grid-area: 1 / 1;
+  color: #1a1a19;
+  font-size: 12.5px;
+  line-height: 16px;
+}
+.st-head span {
+  grid-area: 2 / 1;
+  font-size: 10px;
+  line-height: 14px;
+}
+.st-head span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 3px;
+  background: var(--shop-accent);
+  vertical-align: -1.5px;
+  -webkit-mask: var(--i-page) center / contain no-repeat;
+  mask: var(--i-page) center / contain no-repeat;
+}
+.st-head em {
+  color: #1a1a19;
+  font-style: normal;
+}
+/* A button of the window: the icon is a mask, so it takes the colour of the text. */
+.st-win i:not(.st-n) {
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+}
+.st-win i:not(.st-n)::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: currentColor;
+  -webkit-mask: var(--i) center / 13px no-repeat;
+  mask: var(--i) center / 13px no-repeat;
+}
+.st-head i {
+  grid-row: 1 / 3;
+}
+.st-more {
+  --i: var(--i-more);
+}
+.st-wide {
+  --i: var(--i-wide);
+}
+.st-sidebar {
+  --i: var(--i-side);
+}
+.st-close {
+  --i: var(--i-close);
+}
+.st-copy {
+  --i: var(--i-copy);
+}
+.st-up,
+.st-down {
+  --i: var(--i-up);
+}
+.st-down {
+  transform: rotate(180deg);
+}
+.st-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 15px 0;
+}
+/* What an opened window says before anything is asked. */
+p.st-hello {
+  position: absolute;
+  inset: 20px 15px auto;
+  color: #595956;
+  font-size: 11.5px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.st-hello b {
+  display: block;
+  margin-bottom: 3px;
+  color: #1a1a19;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+p.st-q {
+  display: flex;
+  justify-content: flex-end;
+}
+.st-q span {
+  padding: 6px 10px 7px;
+  border-radius: 8px;
+  border-bottom-right-radius: 3px;
+  background: #f8ebe4;
+}
+p.st-a {
+  margin-top: 12px;
+  line-height: 1.6;
+}
+/* While the answer is written, a dot stands behind its last word, as in the assistant. */
+.st-w {
+  position: relative;
+}
+.st-w.at::after {
+  content: "";
+  position: absolute;
+  bottom: 0.42em;
+  left: calc(100% + 1px);
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--shop-accent);
+}
+p.st-src {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #1414121a;
+  color: var(--shop-accent);
+  font-size: 11px;
+  cursor: pointer;
+}
+.st-src .st-n {
+  margin: 0;
+  background: #f1f1ee;
+  color: #595956;
+}
+.st-src span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-src b {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #ffe08a;
+  color: #1a1a19;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 15px;
+}
+p.st-acts {
+  display: flex;
+  margin: 3px 0 0 -6px;
+  color: #6f6f6a;
+}
+.st-foot {
+  position: relative;
+  z-index: 1;
+  padding: 0 10px 8px;
+  background: #fff;
+}
+.st-foot::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 16px;
+  background: linear-gradient(transparent, #fff);
+}
+p.st-in {
+  display: flex;
+  align-items: center;
+  height: 35px;
+  padding: 0 5px 0 11px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #1414122e;
+  font-size: 11.5px;
+  white-space: nowrap;
+  contain: layout paint;
+}
+.st-in span,
+.st-in b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #6f6f6a;
+  text-overflow: ellipsis;
+}
+.st-in b {
+  display: none;
+  color: inherit;
+  font-weight: 400;
+}
+.st-in i {
+  --i: var(--i-send);
+  flex: none;
+  background: #f5f5f3;
+  color: #6f6f6a;
+}
+p.st-fine {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 5px 3px 0;
+  color: #6f6f6a;
+  font-size: 9.5px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+.st-q,
+.st-src,
+.st-acts {
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+/* The button of the assistant, and the pointer that plays the visitor. */
+.st-bell,
+.st-hand {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.st-bell {
+  right: 14px;
+  bottom: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--shop-accent);
+  box-shadow:
+    0 1px 2px #0002,
+    0 8px 18px -6px #0007;
+  transform: scale(0.9);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.st-bell::before,
+.st-bell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: var(--i-ask) center / 21px no-repeat;
+  mask: var(--i-ask) center / 21px no-repeat;
+}
+.st-bell::after {
+  background: #ffe08a;
+  -webkit-mask-image: var(--i-line);
+  mask-image: var(--i-line);
+}
+.st-hand {
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 20px;
+  height: 22px;
+  background: url("pointer.svg") 0 0 / contain no-repeat;
+  transition:
+    transform 0.7s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.3s;
+}
+.st-hand::after {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--shop-accent);
+  border-radius: 8px;
+  opacity: 0;
+}
+.st-hand.tap::after {
+  animation: tap 0.45s ease-out;
+}
+@keyframes tap {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/*
+ * What has not happened yet. open: the window opens. ask: the question is sent. answer: the answer begins.
+ * cite: it is complete, with its source. press: the visitor clicks the source. jump: the page scrolls there.
+ * duck: the window gives way. mark: the sentence is marked.
+ */
+/* The pointer has nothing more to do once the source is clicked: from there on the page acts. */
+[data-before~="jump"] .st-hand {
+  opacity: 1;
+}
+[data-before~="open"] .st-bell {
+  opacity: 1;
+  transform: none;
+}
+[data-before~="open"] .st-win {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+[data-before~="ask"] .st-hello {
+  opacity: 1;
+}
+[data-before~="ask"] .st-q,
+[data-before~="cite"] :is(.st-src, .st-acts) {
+  opacity: 0;
+  transform: translateY(6px);
+}
+[data-before~="answer"] .st-a,
+[data-before~="cite"] .st-w:not(.on) {
+  opacity: 0;
+}
+[data-before~="cite"] .st-a .st-n,
+[data-before~="mark"] .st-text .st-n {
+  opacity: 0;
+  transform: scale(0.4);
+}
+/* The field has the visitor's attention until they go to the source. */
+[data-before~="press"] .st-in {
+  box-shadow:
+    inset 0 0 0 1px var(--shop-accent),
+    0 0 0 3px #f8ebe4;
+}
+[data-before~="press"] .st-src {
+  color: #595956;
+}
+[data-before~="ask"] .st-in::before,
+.typing .st-in b::after {
+  content: "";
+  flex: none;
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  background: #1a1a19;
+  vertical-align: -2.5px;
+  animation: caret 1.06s steps(1) infinite;
+}
+.typing .st-in::before,
+.typing .st-in span {
+  display: none;
+}
+.typing .st-in b {
+  display: block;
+}
+.typing .st-in i {
+  background: var(--shop-accent);
+  color: #fff;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+[data-before~="jump"] .st-roll {
+  transform: translateY(calc(100% - var(--st-at)));
+}
+[data-before~="duck"] .st-card {
+  clip-path: inset(0 round 8px);
+}
+[data-before~="duck"] :is(.st-head, .st-list) {
+  transform: none;
+}
+[data-before~="mark"] .st-mark {
+  background: none;
+}
+/* At the end the three numbers answer each other once: they are the same source. */
+.ping .st-n::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--shop-accent);
+  border-radius: 6px;
+  animation: ping 0.7s ease-out both;
+}
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+/* A click on the source in the still picture needs no pointer. */
+.self .st-hand {
+  opacity: 0;
+}
+/* To another state without playing the way there. */
+.cut * {
+  /* biome-ignore lint/complexity/noImportantStyles: it has to win over every transition of the demonstration */
+  transition: none !important;
+}
+
+/*
+ * In a wide picture the text of the page ends before the window begins: the sentence is free anyway, and the window
+ * keeps its height. site.js reads `--st-beside` and then joins the sentence and its source with a line.
+ */
+@container stage (min-width: 800px) {
+  .st-view {
+    --st-at: calc(var(--st-h) * 0.6);
+    --st-duck: 0px;
+    --st-beside: 1;
+  }
+  p.st-text {
+    max-width: min(43em, 100% - var(--st-w) - 18px);
+  }
+}
+/* On a phone the assistant fills the screen, and closes when the visitor goes to a source on the same page. */
+@container stage (max-width: 560px) {
+  .st-view {
+    --st-at: calc(var(--st-h) - 150px);
+  }
+  .st-roll {
+    padding: 0 16px;
+  }
+  .st-rest {
+    right: 16px;
+    left: 16px;
+  }
+  .st-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-win {
+    inset: 0;
+    width: auto;
+    height: auto;
+    filter: none;
+    transform: translateY(101%);
+    transition: transform 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .st-card {
+    clip-path: none;
+  }
+  .st-head,
+  .st-list {
+    transform: none;
+  }
+  .st-bell {
+    opacity: 1;
+    transform: none;
+  }
+  [data-before~="jump"] .st-bell {
+    opacity: 0;
+  }
+  [data-before~="open"] .st-bell {
+    opacity: 1;
+  }
+  [data-before~="jump"] .st-win {
+    opacity: 1;
+    transform: none;
+  }
+  [data-before~="open"] .st-win {
+    opacity: 1;
+    transform: translateY(101%);
+  }
+}
+
+/* ------------------------------------------------------------- sections */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 44px 0;
+}
+.facts p {
+  padding: 2px 28px 2px;
+  border-left: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.facts p:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.facts b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font: 700 34px / 1.05 var(--sans);
+  letter-spacing: -0.015em;
+}
+.sec {
+  padding-block: clamp(64px, 8.4vw, 124px);
+}
+.band {
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 36px 72px;
+  align-items: center;
+}
+.flip > .say {
+  order: 2;
+}
+h2 {
+  max-width: 19em;
+  font-size: clamp(1.5rem, 1.1rem + 1.05vw, 2rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+:lang(zh) h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+.say p:not([class]) {
+  max-width: 33em;
+  margin-top: 22px;
+  color: var(--ink-2);
+  font-size: 18px;
+  line-height: 1.62;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 22px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.more a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.more a::after {
+  content: " →";
+  white-space: nowrap;
+}
+.say.wide {
+  max-width: none;
+}
+.say.wide h2 {
+  max-width: 30em;
+}
+.say.center {
+  text-align: center;
+}
+.say.center :is(h2, p) {
+  margin-inline: auto;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px 72px;
+  align-items: end;
+}
+/* The text begins level with the first line of the heading. */
+.pair > div:last-child {
+  padding-top: 4px;
+}
+.pair > div > p:first-child {
+  margin-top: 0;
+}
+.pair {
+  align-items: start;
+}
+
+/* Pictures of the product: real screens, in a plain window or a plain phone. */
+figure img {
+  background: var(--surface);
+}
+figcaption {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.win,
+.phone {
+  display: block;
+  border: 1px solid #c3cdc5;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgba(22, 32, 27, 0.13);
+}
+/* Three dots, as on the bar of a window. */
+.win::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 10px 0 10px 14px;
+  border-radius: 4px;
+  background: #c3cdc5;
+  box-shadow:
+    14px 0 #c3cdc5,
+    28px 0 #c3cdc5;
+}
+.win .pic {
+  border-top: 1px solid var(--line);
+}
+/* The frame does not cut off what is inside, so that a mark can stand on its edge. The picture gets the corners. */
+.win img {
+  border-bottom-right-radius: 7px;
+  border-bottom-left-radius: 7px;
+}
+.phone {
+  border: 7px solid var(--ink);
+}
+.phone img {
+  border-radius: 2px;
+}
+.board :is(.win, .phone) {
+  border-color: var(--board-line);
+  box-shadow: none;
+}
+.board .phone {
+  border-color: #0c1f18;
+}
+/*
+ * Numbered marks next to a picture. A mark stands outside the picture on its left or right edge, and a thin line
+ * leads to what it points at, so that it covers nothing. Height, side and length of the line come from
+ * images/points.css, which scripts/pictures.mjs measures from the real page. A mark without a place is not shown.
+ */
+.pic {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+}
+.dot,
+.notes li::before {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font: 700 14px / 1 var(--mono);
+}
+.dot {
+  position: absolute;
+  z-index: 2;
+  top: var(--y, 0%);
+  left: calc(100% * var(--r, 0));
+  box-shadow: 0 3px 8px rgba(22, 32, 27, 0.25);
+  opacity: var(--o, 0);
+  translate: calc(-100% * (1 - var(--r, 0))) -50%;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(100% * (1 - var(--r, 0)) - var(--l, 0) * 1cqw * var(--r, 0));
+  width: calc(var(--l, 0) * 1cqw);
+  height: 2px;
+  background: var(--ink);
+}
+.d1 {
+  --y: var(--y1);
+  --l: var(--l1);
+  --r: var(--r1);
+  --o: var(--o1);
+}
+.d2 {
+  --y: var(--y2);
+  --l: var(--l2);
+  --r: var(--r2);
+  --o: var(--o2);
+}
+.d3 {
+  --y: var(--y3);
+  --l: var(--l3);
+  --r: var(--r3);
+  --o: var(--o3);
+}
+/* A sentence that is only true, or only needed, on a narrow screen. */
+.only-narrow {
+  display: none;
+}
+/* What the marks say, as text below the picture. */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px 36px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: note;
+}
+.notes li {
+  position: relative;
+  min-height: 26px;
+  padding-left: 38px;
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.5;
+  counter-increment: note;
+}
+.notes li::before {
+  content: counter(note);
+  position: absolute;
+  left: 0;
+  top: -1px;
+}
+.board .notes li {
+  color: var(--chalk-2);
+}
+/* Two real views that belong together: what the visitor sees on a phone, next to what the owner sees. Neither covers the other. */
+.duo {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 44px;
+  align-items: end;
+  margin-top: 56px;
+}
+.duo > * {
+  grid-row: 1;
+}
+.duo .phone {
+  grid-column: 1 / 4;
+  margin-bottom: -34px;
+}
+.duo .win {
+  grid-column: 4 / 13;
+}
+.duo.right .phone {
+  grid-column: 10 / 13;
+}
+.duo.right .win {
+  grid-column: 1 / 10;
+}
+.duo + .notes {
+  margin-top: 64px;
+}
+.shot {
+  margin-top: 48px;
+}
+.shot.mid {
+  width: min(100%, 920px);
+  margin-inline: auto;
+}
+.split > .shot {
+  margin-top: 0;
+}
+
+/* What it costs, as the slip that a shop hands over the counter. */
+.bill {
+  justify-self: center;
+  width: min(100%, 470px);
+  padding: 30px 30px 40px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 15px / 1.5 var(--mono);
+  transform: rotate(-1.6deg);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 9px),
+    95% 100%,
+    90% calc(100% - 9px),
+    85% 100%,
+    80% calc(100% - 9px),
+    75% 100%,
+    70% calc(100% - 9px),
+    65% 100%,
+    60% calc(100% - 9px),
+    55% 100%,
+    50% calc(100% - 9px),
+    45% 100%,
+    40% calc(100% - 9px),
+    35% 100%,
+    30% calc(100% - 9px),
+    25% 100%,
+    20% calc(100% - 9px),
+    15% 100%,
+    10% calc(100% - 9px),
+    5% 100%,
+    0 calc(100% - 9px)
+  );
+}
+.bill-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #9aa79f;
+  font: 700 22px / 1 var(--sans);
+}
+.bill-top span {
+  color: var(--ink-2);
+  font: 13px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.bill dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #c3cdc5;
+}
+.bill dt {
+  flex: 1;
+  font-weight: 400;
+}
+.bill dd {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.bill dl > div:nth-child(-n + 3) dd {
+  font: 700 22px / 1 var(--sans);
+}
+.bill-end {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* The same part of the shop's price page with the assistant as a small window, a large window and a sidebar. Radio buttons, so it works without JavaScript. */
+.room {
+  margin-top: 48px;
+}
+.room-in {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.room-pick {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 auto 18px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.room-pick label {
+  padding: 6px 16px;
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#room-small:checked ~ .room-pick label[for="room-small"],
+#room-wide:checked ~ .room-pick label[for="room-wide"],
+#room-side:checked ~ .room-pick label[for="room-side"] {
+  background: var(--board);
+  color: var(--chalk);
+}
+.room-in:focus-visible ~ .room-pick {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--board);
+}
+.room .win {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.room-pics {
+  display: grid;
+}
+.room-pics img {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.4s,
+    visibility 0s;
+}
+#room-small:not(:checked) ~ .win .room-a,
+#room-wide:not(:checked) ~ .win .room-b,
+#room-side:not(:checked) ~ .win .room-c {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+/* The pointer that goes to the button for the sidebar in the picture of the small window. Where that button is,
+   images/points.css knows from the script that takes the pictures. */
+.room-hand {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  top: var(--y1, 9%);
+  left: calc(var(--l1, 91) * 1%);
+  width: 20px;
+  height: 22px;
+  background: url("pointer.svg") 0 0 / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-110px, 130px);
+  transition:
+    transform 0.8s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.3s;
+}
+.room-hand.go {
+  opacity: 1;
+  transform: none;
+}
+.room-hand::after {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--shop-accent);
+  border-radius: 8px;
+  opacity: 0;
+}
+.room-hand.tap::after {
+  animation: tap 0.45s ease-out;
+}
+.room-go {
+  margin-top: 26px;
+  text-align: center;
+}
+/* The schematic: a window on top of a page, and a page that has moved over. Drawn, so it says the same on any screen. */
+.plan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.plan svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plan figcaption {
+  font-size: 15px;
+}
+.plan figcaption b {
+  display: block;
+  color: var(--ink);
+}
+.plan .frame {
+  fill: var(--surface);
+  stroke: var(--ink);
+}
+.plan .bar {
+  fill: #c3cdc5;
+}
+.plan .card {
+  fill: none;
+  stroke: var(--ink-2);
+}
+.plan .chat {
+  fill: var(--board);
+}
+.plan .chat-line {
+  fill: var(--chalk-2);
+}
+.plan .ghost {
+  fill: none;
+  stroke: var(--chalk-2);
+  stroke-dasharray: 3 3;
+}
+.plan .price {
+  fill: var(--mark);
+  stroke: #d9b93f;
+}
+.plan .lost {
+  fill: var(--chalk-2);
+  opacity: 0.45;
+}
+
+/* One square for each question that Prep listed. Yellow, as in the console: these wait for a person. */
+.tally {
+  display: grid;
+  grid-template-columns: repeat(34, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 44px;
+}
+:lang(zh) .tally {
+  grid-template-columns: repeat(49, minmax(0, 1fr));
+  gap: 5px;
+}
+.tally i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: background-color 0.25s;
+}
+.tally .you {
+  background: var(--mark);
+  box-shadow: inset 0 0 0 1px #d9b93f;
+}
+.tally.wait i {
+  background: var(--line);
+  transition: none;
+}
+.prep-more {
+  margin-top: 52px;
+  align-items: start;
+}
+.prep-more .say > p:first-child {
+  margin-top: 0;
+}
+
+/* How Prep works, as a row of steps that ends in two results. On a phone the steps stand below each other. */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 34px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.flow li,
+.flow-end p {
+  position: relative;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.flow li {
+  counter-increment: step;
+}
+.flow li::before {
+  content: "0" counter(step);
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font: 600 12.5px / 1 var(--mono);
+  letter-spacing: 0.06em;
+}
+.flow b,
+.flow-end b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font: 700 19px / 1.2 var(--sans);
+}
+:lang(zh) :is(.flow b, .arch-h, .steps b) {
+  font-weight: 650;
+  font-size: 17px;
+}
+/* The arrow to the next step: a line with a head. */
+.flow li + li::after,
+.flow-end p::after {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 34px;
+  width: 34px;
+  height: 9px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 4px / 27px 1px no-repeat,
+    conic-gradient(from -124deg at 100% 50%, var(--ink) 68deg, transparent 0) 100% 0 / 8px 9px no-repeat;
+}
+/*
+ * Both results come out of the fourth step: a line leaves it at --stem, runs across from --from to --to, and
+ * ends in an arrow above the middle of each result. The columns are those of the steps.
+ */
+.flow-end {
+  --gap: 34px;
+  --column: calc((100% - 3 * var(--gap)) / 4);
+  --from: calc(var(--column) * 1.5 + var(--gap));
+  --to: calc(100% - var(--column) / 2);
+  --stem: var(--to);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 34px;
+}
+.flow-end::before {
+  content: "";
+  position: absolute;
+  top: -17px;
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  border-top: 1px solid var(--ink);
+}
+.flow-end::after {
+  content: "";
+  position: absolute;
+  top: -34px;
+  left: var(--stem);
+  height: 17px;
+  border-left: 1px solid var(--ink);
+}
+.flow-end .flow-ok {
+  grid-column: 1 / 4;
+}
+.flow-end p::after {
+  left: calc(50% - 4px);
+  top: -17px;
+  width: 9px;
+  height: 17px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 4px 0 / 1px 10px no-repeat,
+    conic-gradient(from -34deg at 50% 100%, var(--ink) 68deg, transparent 0) 0 100% / 9px 8px no-repeat;
+}
+.flow-end b {
+  display: inline;
+  margin-right: 6px;
+  font-size: 30px;
+}
+.flow-end .flow-ok {
+  border-color: var(--accent);
+}
+.flow-end .flow-ok b {
+  color: var(--accent);
+}
+.flow-end .flow-you {
+  border-color: #b89622;
+  background: #fff9e1;
+}
+.flow + .flow-end + .tally {
+  margin-top: 16px;
+}
+
+/* A dark section. The code to install it stays dark on any ground. */
+.board {
+  background: var(--board);
+  color: var(--chalk);
+}
+.board .say p:not([class]) {
+  color: var(--chalk-2);
+}
+.board .more a {
+  color: var(--chalk);
+}
+.code {
+  min-width: 0;
+}
+.code p {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.board .code p {
+  color: var(--chalk-2);
+}
+.code pre + p {
+  margin-top: 22px;
+}
+pre {
+  overflow-x: auto;
+  margin-top: 8px;
+  padding: 18px 22px;
+  border: 1px solid var(--board-line);
+  border-radius: 8px;
+  background: var(--board-2);
+  color: var(--chalk);
+  font: 15px / 1.7 var(--mono);
+}
+
+/*
+ * Where everything runs and what goes where: the visitor's browser, your server, and what is outside of it.
+ * The numbers follow one question. A dashed line is a way that exists only if you connect a model.
+ */
+.arch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1.2fr) 150px minmax(0, 1fr);
+  gap: 44px 0;
+  margin-top: 56px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.arch-box {
+  position: relative;
+  padding: 26px 18px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.arch-box.small {
+  padding-top: 22px;
+  border-color: #93a299;
+}
+.arch-tab {
+  position: absolute;
+  left: 12px;
+  top: -11px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 600 11.5px / 1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.small .arch-tab {
+  background: #5f6f67;
+}
+.arch-h {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font: 700 19px / 1.2 var(--sans);
+}
+.arch p + p,
+.arch ol + p {
+  margin-top: 8px;
+}
+.arch code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.arch b {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 700 12px / 1 var(--mono);
+  vertical-align: 1px;
+}
+.arch mark {
+  padding: 1px 3px;
+  background: var(--mark);
+  color: var(--on-mark);
+}
+.arch .last b {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+.arch ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.arch li {
+  padding: 8px 0 8px 28px;
+  border-top: 1px solid var(--line);
+  text-indent: -28px;
+}
+.arch li > * {
+  text-indent: 0;
+}
+.arch-file {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px dashed #93a299;
+  border-radius: 3px;
+  font: 12.5px / 1.45 var(--mono);
+}
+.arch-page {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+}
+/* The last step stands at the foot of the page, where the answer arrives. */
+.arch-page .last {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.arch-server {
+  grid-area: 1 / 3;
+}
+.arch-out {
+  grid-area: 1 / 5;
+}
+.arch-in {
+  grid-area: 2 / 1;
+}
+.arch-staff {
+  grid-area: 2 / 3;
+}
+.arch-group {
+  grid-area: 2 / 5;
+}
+/* The short line from a small box up to the box it belongs to. */
+.arch-in::after,
+.arch-staff::after {
+  content: "";
+  position: absolute;
+  left: 40px;
+  top: -45px;
+  height: 44px;
+  border-left: 1px solid #93a299;
+}
+/* Arrows between the boxes, with what travels along them written on top. */
+.arch-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+}
+.arch-link.one {
+  grid-area: 1 / 2;
+}
+.arch-link.two {
+  grid-area: 1 / 4;
+}
+.arch-link.three {
+  grid-area: 2 / 4;
+}
+.arch-link p {
+  position: relative;
+  margin: 0;
+  padding: 0 12px 7px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font: 12.5px / 1.4 var(--mono);
+}
+.arch-link.opt p {
+  border-bottom-style: dashed;
+}
+.arch-link p::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -5px;
+  border: 4.5px solid transparent;
+  border-right: 0;
+  border-left: 8px solid var(--ink);
+}
+.arch-link p.from::after {
+  right: auto;
+  left: -1px;
+  border-right: 8px solid var(--ink);
+  border-left: 0;
+}
+
+/* What the setup service does, one step after the other. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 52px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  padding: 22px 18px 0 0;
+  border-top: 1px solid var(--ink);
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -11px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 700 12.5px / 1 var(--mono);
+}
+.steps li:last-child::before {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+.steps b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font: 700 18px / 1.2 var(--sans);
+}
+
+/* The demo shop and its console: two pictures that are links. */
+.doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 48px;
+  margin-top: 44px;
+}
+.door {
+  display: block;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.door .win {
+  transition: transform 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.door:hover .win {
+  transform: translateY(-4px);
+}
+.door-name {
+  display: block;
+  margin-top: 18px;
+  color: var(--ink);
+  font: 700 26px / 1.1 var(--sans);
+  letter-spacing: -0.01em;
+}
+:lang(zh) .door-name {
+  font-weight: 650;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.door-name::after {
+  content: " →";
+  color: var(--accent);
+}
+.door-say {
+  display: block;
+  max-width: 34em;
+  margin-top: 8px;
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+.door code,
+.page :not(pre) > code {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9em;
+  overflow-wrap: break-word;
+}
+
+.nots {
+  padding: 0;
+  list-style: none;
+}
+.nots li {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.nots li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.split.start {
+  align-items: start;
+}
+.split.start > .say > :is(p, ul):first-child {
+  margin-top: 0;
+}
+.nots + .more,
+.more + .notes {
+  margin-top: 26px;
+}
+.say h2 + .nots {
+  margin-top: 26px;
+}
+
+/* ------------------------------------------------------------- the pages with the details */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 0 72px;
+  align-items: start;
+  padding-block: 64px 96px;
+}
+.page-top {
+  grid-column: 1 / -1;
+  padding-bottom: 44px;
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--line);
+}
+.page-top h1 {
+  max-width: 16em;
+  font-size: clamp(2.125rem, 1.3rem + 2.6vw, 3.5rem);
+  line-height: 1.02;
+}
+:lang(zh) .page-top h1 {
+  line-height: 1.25;
+}
+.page-top p {
+  max-width: 38em;
+  margin-top: 18px;
+  color: var(--ink-2);
+  font-size: 18px;
+}
+.page pre + p {
+  margin-top: 20px;
+}
+.page-nav {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+}
+.page-nav a {
+  padding: 5px 0 5px 14px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.page-nav a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* The part that is being read. site.js sets it. */
+.page-nav a[aria-current] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+/* Where the list stands above the text, site.js folds it behind this button. */
+.page-nav-fold {
+  display: none;
+}
+.text {
+  min-width: 0;
+}
+.text > * {
+  max-width: 68ch;
+}
+.text section + section {
+  margin-top: 56px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.text h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+:lang(zh) .text h2 {
+  line-height: 1.35;
+}
+.text h3 {
+  margin: 30px 0 8px;
+  font: 700 18px / 1.4 var(--sans);
+  text-wrap: pretty;
+}
+.text p,
+.text li,
+.text dd {
+  color: var(--ink-2);
+}
+.text p + p,
+.text p + ul {
+  margin-top: 12px;
+}
+.text ul {
+  padding-left: 1.2em;
+}
+.text li + li {
+  margin-top: 6px;
+}
+.text pre {
+  margin: 8px 0 0;
+  border-color: var(--board);
+  background: var(--board);
+}
+.text .label {
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.costs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 4px 28px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.costs dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* The guides: written in Markdown, so nothing in them carries a class of its own. */
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+.page-top .trail {
+  margin-top: 0;
+  font-size: 15px;
+}
+/* The group of a guide follows the list of all of them, as a path. */
+.trail a + a {
+  position: relative;
+  margin-left: 24px;
+}
+.trail a + a::before {
+  content: "\203A";
+  position: absolute;
+  left: -15px;
+  color: var(--ink-2);
+}
+/* Without a list of contents, as long as the guides are few, the text begins at the left edge. */
+.page-top + .text {
+  grid-column: 1 / -1;
+}
+.guide > h2 {
+  margin-top: 52px;
+}
+.guide > h2:first-child {
+  margin-top: 0;
+}
+.guide > :is(p, ul, ol, pre, .code-box, .table, .shot) + :is(p, ul, ol, pre, .code-box, .table, .shot) {
+  margin-top: 16px;
+}
+.text ol {
+  padding-left: 1.4em;
+}
+.text section > .table {
+  max-width: 100%;
+}
+.text section > ul + p {
+  margin-top: 16px;
+}
+.guide > pre,
+.guide > .code-box,
+.guide > .table,
+.guide > .shot,
+.guide > .shelf,
+.guide > .onward {
+  max-width: 100%;
+}
+/* A note is drawn like the result of Prep that waits for the owner: something to look at before going on. */
+.guide .note {
+  padding: 13px 18px 14px;
+  border: 1px solid #b89622;
+  border-radius: 4px;
+  background: #fff9e1;
+  color: var(--ink);
+}
+/*
+ * A table that is wider than the column scrolls inside it. The shadow at an edge says that there is more on that
+ * side: it stays with the box, and a strip in the colour of the page, which moves with the table, covers it at the end.
+ */
+.text .table {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--plane) 40%, transparent) 0 0 / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--plane) 40%, transparent) 100% 0 / 32px 100% no-repeat local,
+    linear-gradient(to right, rgba(22, 32, 27, 0.16), transparent) 0 0 / 12px 100% no-repeat scroll,
+    linear-gradient(to left, rgba(22, 32, 27, 0.16), transparent) 100% 0 / 12px 100% no-repeat scroll;
+}
+.text table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+/* Four columns or more keep a width at which a cell is a few lines, not a column of single words. */
+.text table:has(th:nth-child(4)) {
+  min-width: 680px;
+}
+.text th,
+.text td {
+  padding: 11px 18px 11px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  text-align: left;
+  vertical-align: top;
+}
+.text th {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* On the front page a picture leaves room at its sides for the numbered marks. A guide has none. */
+.guide > .shot {
+  padding-inline: 0;
+}
+.guide .shot a {
+  display: block;
+  width: fit-content;
+  cursor: zoom-in;
+}
+.guide .shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.guide .checked {
+  margin-top: 40px;
+  font-size: 14px;
+}
+/* A block of code with the button that copies it. site.js adds both, where the browser can copy. */
+.code-box {
+  position: relative;
+  margin-top: 8px;
+}
+.page .code-box + p {
+  margin-top: 20px;
+}
+.code-box pre {
+  margin: 0;
+  padding-right: 92px;
+}
+.copy {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-width: 58px;
+  padding: 5px 10px;
+  border: 1px solid var(--board-line);
+  border-radius: 5px;
+  background: var(--board-2);
+  /* A long line ends before the button and does not show again on its other side. */
+  box-shadow: 0 0 0 11px var(--board);
+  color: var(--chalk);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.copy:hover {
+  border-color: var(--chalk-2);
+}
+.copy[data-done] {
+  border-color: var(--mark);
+  color: var(--mark);
+}
+
+/*
+ * The list of guides: titles with a sentence each, two next to each other, so that six groups are a page to look
+ * over and not one to scroll through.
+ */
+.shelf > *,
+.shelf .guides {
+  max-width: none;
+}
+.shelf h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.text.shelf section + section {
+  margin-top: 40px;
+  padding-top: 0;
+  border-top: 0;
+}
+.text .guides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+  padding: 0;
+  list-style: none;
+}
+.guides li {
+  padding: 15px 0 17px;
+  border-top: 1px solid var(--line);
+}
+.guides li + li {
+  margin-top: 0;
+}
+.guides a {
+  font-weight: 650;
+  text-decoration: none;
+  text-wrap: balance;
+}
+.guides a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guides p {
+  margin-top: 3px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.guide > .shelf {
+  margin-top: 56px;
+}
+/* The end of a guide: the ask box of the assistant and the ways on. */
+.guide .onward {
+  margin-top: 40px;
+  padding: 20px 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.onward .more {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+/*
+ * The page about services. What the setup covers: boxes drawn like the steps of Prep on the front page. They have
+ * no arrows, because the order may change from one customer to the next.
+ */
+.text .scope {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: none;
+  margin-top: 26px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.text .scope li {
+  margin: 0;
+  padding: 15px 17px 17px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 14.5px;
+  line-height: 1.5;
+  counter-increment: step;
+}
+.scope li::before {
+  content: "0" counter(step);
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font: 600 12.5px / 1 var(--mono);
+  letter-spacing: 0.06em;
+}
+.scope b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font: 700 18px / 1.2 var(--sans);
+}
+:lang(zh) .scope b {
+  font-weight: 650;
+  font-size: 17px;
+}
+/* How an order goes: the numbered line of the front page, from top to bottom, because here each step is a sentence. */
+.text .steps.down {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 26px;
+  padding: 0 0 0 11px;
+}
+.text .steps.down li {
+  margin: 0;
+  padding: 0 0 20px 34px;
+  border-top: 0;
+  border-left: 1px solid var(--ink);
+  font-size: inherit;
+  line-height: inherit;
+}
+.text .steps.down li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+.steps.down li::before {
+  left: -11px;
+  top: 3px;
+}
+.page-top .go {
+  margin-top: 26px;
+}
+.text section .go {
+  margin-top: 22px;
+}
+.page-top .go .link {
+  font-size: 16px;
+}
+
+/* The privacy pages are one column of text. */
+.page.one {
+  display: block;
+}
+.page.one > * {
+  max-width: 68ch;
+}
+.page.one h1 {
+  margin-bottom: 18px;
+  font-size: clamp(1.875rem, 1.3rem + 2vw, 2.75rem);
+  line-height: 1.05;
+}
+:lang(zh) .page.one h1 {
+  line-height: 1.3;
+}
+.page.one > h1 + p {
+  color: var(--ink);
+  font-size: 18px;
+}
+.page.one h2 {
+  margin: 40px 0 12px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.page.one p {
+  color: var(--ink-2);
+}
+.page.one p + p {
+  margin-top: 12px;
+}
+
+/* ------------------------------------------------------------- foot */
+
+.foot {
+  padding: 56px 0 104px;
+  background: var(--board);
+  color: var(--chalk-2);
+  font-size: 15.5px;
+}
+.foot .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 28px 72px;
+}
+.foot-name {
+  display: flex;
+  gap: 12px;
+  max-width: 17em;
+  color: var(--chalk);
+  font: 700 24px / 1.15 var(--sans);
+  letter-spacing: -0.01em;
+}
+:lang(zh) .foot-name {
+  font-weight: 650;
+  font-size: 21px;
+  line-height: 1.4;
+}
+.foot-name svg {
+  margin-top: 3px;
+}
+.foot-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 40px;
+  align-content: start;
+}
+.foot-links p {
+  text-wrap: pretty;
+}
+.foot a,
+.foot .link {
+  color: var(--chalk);
+}
+
+/* ------------------------------------------------------------- narrower screens */
+
+/* The marks stand outside the pictures. Where the margin of the page is too narrow for them, the pictures give way. */
+@media (max-width: 1340px) {
+  .duo,
+  .shot {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 1100px) {
+  /* Four columns stay as long as each figure fits in one line. */
+  .facts b {
+    font-size: clamp(26px, 3.3vw, 34px);
+    white-space: nowrap;
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "say" "show" "more";
+    gap: 0;
+    padding-top: 28px;
+  }
+  .stage {
+    --st-h: 470px;
+  }
+  .show {
+    margin-top: 30px;
+  }
+  .counter,
+  .split,
+  .flip,
+  .pair,
+  .foot .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flip > .say {
+    order: 0;
+  }
+  .pair > div:last-child {
+    padding-top: 0;
+  }
+  /* One column: a heading may be as wide as the text below it. */
+  h2 {
+    max-width: 24em;
+  }
+  .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* The third step starts a new row, so its arrow comes from above. */
+  .flow li:nth-child(3)::after {
+    display: none;
+  }
+  .flow-end {
+    --column: calc((100% - var(--gap)) / 2);
+    --from: calc(var(--column) / 2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flow-end .flow-ok {
+    grid-column: auto;
+  }
+  .duo {
+    gap: 0 30px;
+  }
+  .duo .phone {
+    grid-column: 1 / 5;
+  }
+  .duo .win {
+    grid-column: 5 / 13;
+  }
+  .duo.right .phone {
+    grid-column: 9 / 13;
+  }
+  .duo.right .win {
+    grid-column: 1 / 9;
+  }
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 0;
+  }
+  /*
+   * The diagram in one column, in the order of the way: the ways in and the page, the server, and what is outside.
+   * The console and the group chat follow as a part of their own. The arrows point down and up.
+   */
+  .arch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .arch > .arch-box,
+  .arch > .arch-link {
+    grid-area: auto;
+  }
+  .arch-in {
+    order: 0;
+  }
+  .arch-page {
+    order: 1;
+  }
+  .arch-link.one {
+    order: 2;
+  }
+  .arch-server {
+    order: 3;
+  }
+  .arch-link.two {
+    order: 4;
+  }
+  .arch-out {
+    order: 5;
+  }
+  .arch-staff {
+    order: 6;
+    margin-top: 44px;
+  }
+  .arch-link.three {
+    order: 7;
+  }
+  .arch-group {
+    order: 8;
+  }
+  /* The ways in stand above the page they lead to, joined by a short line. The console starts a part of its own. */
+  .arch-in {
+    margin: 0 0 30px 28px;
+  }
+  .arch-in::after {
+    top: auto;
+    bottom: -31px;
+    left: 28px;
+    height: 30px;
+  }
+  .arch-staff::after {
+    display: none;
+  }
+  .arch-link {
+    flex-direction: row;
+    gap: 0;
+    min-height: 92px;
+    padding-left: 28px;
+  }
+  .arch-link p {
+    flex: 1;
+    padding: 28px 12px 28px 14px;
+    border-bottom: 0;
+    border-left: 1px solid var(--ink);
+  }
+  .arch-link.opt p {
+    border-left-style: dashed;
+  }
+  .arch-link p::after,
+  .arch-link p.from::after {
+    right: auto;
+    bottom: -1px;
+    left: -5px;
+    border: 4.5px solid transparent;
+    border-top: 8px solid var(--ink);
+    border-bottom: 0;
+  }
+  .arch-link p.from::after {
+    top: -1px;
+    bottom: auto;
+    border-top: 0;
+    border-bottom: 8px solid var(--ink);
+  }
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-nav {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 20px;
+    margin-bottom: 44px;
+  }
+  /* The list of contents is one line until somebody wants it, so the text begins on the first screen. */
+  .page-nav-fold {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .page-nav-fold::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin: -4px 2px 0 12px;
+    border: solid var(--ink-2);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .page-nav-fold[aria-expanded="true"] {
+    margin-bottom: 10px;
+  }
+  .page-nav-fold[aria-expanded="true"]::after {
+    margin-top: 4px;
+    transform: rotate(-135deg);
+  }
+  .page-nav-fold[aria-expanded="false"] ~ a {
+    display: none;
+  }
+  .text .scope {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  body {
+    font-size: 16px;
+  }
+  .wrap {
+    width: calc(100% - 40px);
+  }
+  .top .wrap {
+    min-height: 58px;
+  }
+  .top nav {
+    gap: 4px 18px;
+  }
+  /* The links to parts of the page give way to the two that lead elsewhere. */
+  .top nav .wide,
+  .top nav a[href*="#"]:not([href$="#try"]) {
+    display: none;
+  }
+  .lead,
+  .say p:not([class]) {
+    margin-top: 18px;
+    font-size: 16.5px;
+  }
+  .stage {
+    --st-h: 440px;
+  }
+  .go {
+    margin-top: 22px;
+  }
+  .ring {
+    margin-top: 28px;
+  }
+  .counter {
+    padding: 20px;
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 0;
+  }
+  .facts p {
+    padding-inline: 20px 8px;
+  }
+  .facts p:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .facts b {
+    font-size: 30px;
+  }
+  .sec {
+    padding-block: 40px;
+  }
+  /*
+   * One picture for each section, and it is the view of a phone. The wide views of the console, the notes that
+   * belong to them and the comparison of two wide pictures cannot be read at this width, so they are left out.
+   */
+  .duo {
+    display: block;
+    margin-top: 32px;
+  }
+  .duo .phone,
+  .duo.right .phone {
+    width: min(76%, 280px);
+    margin: 0 auto;
+  }
+  .duo .win,
+  .duo + .notes li:nth-child(n + 3),
+  .room,
+  .prep-more .shot,
+  .prep-more .notes,
+  .shot.mid,
+  .tally,
+  .arch-in {
+    display: none;
+  }
+  .duo + .notes {
+    margin-top: 22px;
+  }
+  /* Room for the mark on the left edge only. */
+  .shot {
+    margin-top: 28px;
+    padding-inline: 10px 0;
+  }
+  .say .only-narrow {
+    display: block;
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.62;
+  }
+  .flow,
+  .arch,
+  .steps {
+    margin-top: 32px;
+  }
+  .prep-more {
+    margin-top: 28px;
+  }
+  .arch {
+    font-size: 14px;
+  }
+  .arch-box {
+    padding: 20px 14px 12px;
+  }
+  .arch-link {
+    min-height: 56px;
+  }
+  .arch-link p {
+    padding-block: 10px;
+  }
+  .arch-staff {
+    margin-top: 22px;
+  }
+  /* The cards that lead to the demo show the top of each screen. */
+  .door img {
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    object-position: top;
+  }
+  .doors {
+    gap: 24px;
+    margin-top: 24px;
+  }
+  /* Code breaks into lines here, so nothing is hidden beyond the edge. */
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .bill {
+    padding-inline: 20px;
+    font-size: 13.5px;
+  }
+  .room-pick label {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .room-go {
+    display: none;
+  }
+  .plan {
+    gap: 16px;
+  }
+  .flow,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  /* The number of a step stands in the line of its title. */
+  .flow li::before {
+    float: left;
+    margin: 5px 10px 0 0;
+  }
+  .bill dl > div {
+    padding-block: 6px;
+  }
+  .nots li {
+    padding-block: 13px;
+  }
+  /* The two results stand next to each other below the last step, and the line splits above them. */
+  .flow-end {
+    --gap: 14px;
+    --stem: 50%;
+  }
+  .flow-end p {
+    padding: 12px 12px 14px;
+  }
+  /* Every arrow between the steps comes from above. */
+  .flow li:nth-child(n)::after {
+    display: block;
+    left: 28px;
+    top: -22px;
+    width: 9px;
+    height: 22px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) 4px 0 / 1px 15px no-repeat,
+      conic-gradient(from -34deg at 50% 100%, var(--ink) 68deg, transparent 0) 0 100% / 9px 8px no-repeat;
+  }
+  .flow li:first-child::after {
+    display: none;
+  }
+  .steps {
+    gap: 0;
+  }
+  .steps li {
+    padding: 0 0 18px 38px;
+    border-top: 0;
+    border-left: 1px solid var(--ink);
+  }
+  .steps li:last-child {
+    border-left-color: transparent;
+  }
+  .steps li::before {
+    left: -11px;
+    top: 0;
+  }
+  .doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  pre {
+    padding: 14px 16px;
+    font-size: 13.5px;
+  }
+  .costs > div,
+  .foot-links,
+  .page-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page {
+    padding-block: 40px 64px;
+  }
+  .foot {
+    padding-block: 44px 92px;
+  }
+  .page-top {
+    padding-bottom: 30px;
+    margin-bottom: 24px;
+  }
+  .page-nav {
+    margin-bottom: 30px;
+  }
+  /* One column, and of each guide its title and the first two lines of what it is about. */
+  .text .guides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guides p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .guides li {
+    padding: 13px 0 15px;
+  }
+  /* Lines of code break here, so the button gets a line of its own above them. */
+  .code-box pre {
+    padding: 44px 16px 14px;
+  }
+  .copy {
+    top: 9px;
+    right: 9px;
+    box-shadow: 0 0 0 8px var(--board);
+  }
+  .guide .onward {
+    padding: 16px 16px 14px;
+  }
+  .onward .more {
+    display: grid;
+    gap: 8px;
+  }
+}
+@media (max-width: 560px) {
+  .text .scope {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+/* Where the picture on the first screen shows a phone, it is as tall as fits on one together with its caption. */
+@media (max-width: 600px) {
+  .stage {
+    --st-h: 380px;
+  }
+}
+@media (max-width: 480px) {
+  .name small {
+    display: none;
+  }
+}
+/* Up to here the name and four links are wider than the window. A smaller name and smaller gaps make room. */
+@media (max-width: 429px) {
+  .top .wrap {
+    gap: 8px 12px;
+  }
+  .top nav {
+    gap: 4px 13px;
+  }
+  .name {
+    gap: 7px;
+    font-size: 21px;
+  }
+}
+@media (max-width: 389px) {
+  .top .wrap {
+    gap: 8px 14px;
+  }
+  .top nav {
+    gap: 4px 13px;
+  }
+  /* The footer has this link as well. The one to the same page in the other language stays. */
+  .top nav a[href*="details."]:not([hreflang]) {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------- no page at this address */
+
+.lost {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 72px;
+  align-content: start;
+  width: min(880px, calc(100% - 40px));
+  margin-inline: auto;
+  padding-block: clamp(56px, 16vh, 160px) 96px;
+}
+/* Both languages weigh the same: nobody can know which one the lost visitor reads. Their links stand in one line. */
+.lost > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 0;
+}
+.lost :is(h1, h2) {
+  align-self: end;
+  color: var(--ink);
+  font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+  line-height: 1.15;
+}
+.lost :lang(zh) h2 {
+  line-height: 1.35;
+}
+.lost .go {
+  margin-top: 24px;
+}
+@media (max-width: 700px) {
+  .lost {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .lost > div {
+    display: block;
+  }
+  .lost > div + div {
+    margin-top: 40px;
+    padding-top: 36px;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    /* biome-ignore lint/complexity/noImportantStyles: nothing may move, whatever rule set it in motion */
+    transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above */
+    animation: none !important;
+  }
+}
+
+/*
+ * On paper: the text, its tables and its code in black on white. The menu, the list of contents, the buttons and the
+ * footer are of no use there, and an address is printed after the link that leads to it. The assistant hides itself.
+ */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  body {
+    background: #fff;
+    font-size: 11.5pt;
+  }
+  .skip,
+  .top nav,
+  .trail,
+  .page-nav,
+  .foot,
+  .onward,
+  .copy,
+  .go {
+    display: none;
+  }
+  .top {
+    border-bottom: 1px solid #000;
+    background: none;
+  }
+  .top .wrap {
+    min-height: 0;
+    padding-bottom: 8px;
+  }
+  .name {
+    color: #000;
+  }
+  .name svg {
+    fill: #000;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .page {
+    display: block;
+    padding-block: 20px 0;
+  }
+  .text > *,
+  .page.one > * {
+    max-width: none;
+  }
+  .text p,
+  .text li,
+  .text dd,
+  .text td,
+  .page-top p,
+  .page.one p {
+    color: #000;
+  }
+  pre,
+  .text pre {
+    border: 1px solid #000;
+    background: none;
+    color: #000;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code-box pre {
+    padding-right: 22px;
+  }
+  .text .table {
+    overflow: visible;
+    background: none;
+  }
+  .text table:has(th:nth-child(4)) {
+    min-width: 0;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  pre,
+  tr,
+  li,
+  .note,
+  .shot {
+    break-inside: avoid;
+  }
+  .text a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+}

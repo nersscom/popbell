@@ -1,0 +1,12 @@
+{
+  "pages": ["example/pages/home/home", "example/pages/machine/machine"],
+  "usingComponents": {
+    "popbell": "/popbell/index"
+  },
+  "window": {
+    "navigationBarTitleText": "咕噜焙",
+    "navigationBarBackgroundColor": "#f3ecdf",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f3ecdf"
+  }
+}

@@ -1,0 +1,88 @@
+<!-- One line: inside <text>, line breaks and spaces would be shown. -->
+<template name="spans"><text wx:for="{{spans}}" wx:for-item="span" wx:for-index="at" wx:key="at" class="{{span.style}}" data-n="{{span.n}}" data-url="{{span.url}}" bind:tap="tapSpan">{{span.text}}</text><text wx:if="{{live}}" class="dot"></text></template>
+
+<view class="a">
+  <view wx:if="{{stage}}" class="status"><text class="busy">{{stage}}</text></view>
+
+  <view wx:for="{{rows}}" wx:key="index" class="row gap-{{item.gap}} {{item.quote ? 'quote' : ''}} {{item.quote && index && rows[index - 1].quote ? 'joined' : ''}}" style="padding-left: {{(item.depth - (item.mark ? 1 : 0)) * 22 + item.quote * 13}}px;">
+    <text wx:if="{{item.mark}}" class="mark">{{item.mark}}</text>
+    <view wx:if="{{item.type === 'hr'}}" class="hr"></view>
+    <view wx:elif="{{item.type === 'code'}}" class="code">
+      <view class="code-h"><text>{{item.info}}</text><view class="code-c" hover-class="on" data-row="{{index}}" bind:tap="copyCode" aria-role="button">{{t.copyCode}}</view></view>
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="code-b"><text user-select space="nbsp" class="pre">{{item.code}}</text></scroll-view>
+    </view>
+    <scroll-view wx:elif="{{item.type === 'table'}}" scroll-x enhanced show-scrollbar="{{false}}" class="tw">
+      <view class="table">
+        <view wx:for="{{item.cells}}" wx:for-item="cells" wx:for-index="r" wx:key="r" class="tr">
+          <view wx:for="{{cells}}" wx:for-item="cell" wx:for-index="c" wx:key="c" class="td {{r ? '' : 'th'}} {{r === item.cells.length - 1 ? 'last' : ''}}" style="min-width: {{cell.width}}px;"><text><template is="spans" data="{{spans: cell.spans, live: false}}" /></text></view>
+        </view>
+      </view>
+    </scroll-view>
+    <text wx:else user-select class="text {{item.type}}"><template is="spans" data="{{spans: item.spans, live: live && index === rows.length - 1}}" /></text>
+  </view>
+
+  <view wx:if="{{sources.length}}" class="src" aria-label="{{t.sources}}">
+    <view wx:for="{{sources}}" wx:key="n" id="src{{item.n}}">
+      <view class="src-h" hover-class="on" data-n="{{item.n}}" bind:tap="toggleSource" aria-role="button" aria-expanded="{{item.open}}">
+        <text class="num">{{item.n}}</text>
+        <text class="src-t">{{item.title}}</text>
+        <view class="i i-fold {{item.open ? 'flip' : ''}}"></view>
+      </view>
+      <view wx:if="{{item.open}}" class="src-b">
+        <text user-select class="src-q"><text wx:for="{{item.parts}}" wx:for-item="part" wx:for-index="at" wx:key="at" class="{{part.on ? 'found' : ''}}">{{part.text}}</text></text>
+        <view wx:if="{{item.address}}" class="src-f">
+          <text class="src-a">{{item.address}}</text>
+          <view class="src-c" hover-class="on" data-n="{{item.n}}" bind:tap="copySource" aria-role="button"><view class="i i-copy"></view>{{t.copyLink}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{more}}" class="src-m" hover-class="on" bind:tap="showSources" aria-role="button">{{more}}</view>
+  </view>
+
+  <view wx:if="{{failure}}" class="fail">
+    <view>{{failure.text}}</view>
+    <view wx:if="{{failure.wait}}" class="note">{{failure.wait}}</view>
+    <view wx:elif="{{failure.retry}}" class="btn" hover-class="on" bind:tap="retry" aria-role="button">{{t.retry}}</view>
+  </view>
+
+  <view wx:if="{{actions}}" class="acts">
+    <view wx:if="{{actions.copy}}" class="ib" hover-class="on" bind:tap="copyAnswer" aria-role="button" aria-label="{{t.copy}}"><view class="i i-copy"></view></view>
+    <block wx:if="{{actions.rate}}">
+      <view class="ib {{actions.rating === 1 ? 'chosen' : ''}}" hover-class="on" data-rating="{{1}}" bind:tap="rate" aria-role="button" aria-label="{{t.good}}"><view class="i i-up"></view></view>
+      <view class="ib {{actions.rating === -1 ? 'chosen' : ''}}" hover-class="on" data-rating="{{-1}}" bind:tap="rate" aria-role="button" aria-label="{{t.bad}}"><view class="i i-up flip"></view></view>
+    </block>
+    <text wx:if="{{actions.stopped}}" class="note">{{t.stopped}}</text>
+  </view>
+
+  <view wx:if="{{why === 'ask'}}" class="card after">
+    <view class="p">{{t.why}}</view>
+    <view class="opts">
+      <view wx:for="{{t.reasons}}" wx:key="*this" class="btn" hover-class="on" data-reason="{{item}}" bind:tap="giveReason" aria-role="button">{{item}}</view>
+      <view class="btn" hover-class="on" data-reason="" bind:tap="giveReason" aria-role="button">{{t.reasonOther}}</view>
+    </view>
+  </view>
+  <view wx:elif="{{why === 'thanks'}}" class="note after">{{t.thanks}}</view>
+
+  <view wx:if="{{lead}}" id="lead" class="card after">
+    <view wx:if="{{lead.sent}}" class="sent"><view class="i i-check"></view><text>{{lead.sent}}</text></view>
+    <block wx:else>
+      <view class="p">{{lead.text}}</view>
+      <view class="say">
+        <input class="field" value="{{lead.value}}" maxlength="120" placeholder="{{t.contact}}" placeholder-class="hint" adjust-position="{{false}}" confirm-type="send" bind:input="onLeadInput" bind:focus="onLeadFocus" bind:confirm="sendLead" bind:keyboardheightchange="onLeadKeyboard" aria-label="{{t.contact}}" />
+        <view class="btn main {{lead.sending ? 'off' : ''}}" hover-class="on" bind:tap="sendLead" aria-role="button">{{t.send}}</view>
+      </view>
+      <view wx:if="{{lead.error}}" class="error">{{lead.error}}</view>
+      <view class="note">{{t.leadUse}}</view>
+      <view wx:if="{{lead.talk}}" class="btn talk" hover-class="on" bind:tap="talk" aria-role="button"><view class="i i-person"></view>{{t.talk}}</view>
+    </block>
+  </view>
+
+  <view wx:if="{{offer}}" class="card after">
+    <view wx:if="{{offer.text}}" class="p">{{offer.text}}</view>
+    <view class="opts">
+      <view wx:if="{{offer.talk}}" class="btn" hover-class="on" bind:tap="talk" aria-role="button"><view class="i i-person"></view>{{t.talk}}</view>
+      <view class="btn" hover-class="on" bind:tap="leaveMessage" aria-role="button"><view class="i i-mail"></view>{{t.leaveMessage}}</view>
+      <view wx:if="{{offer.contact}}" class="btn" hover-class="on" bind:tap="contactUs" aria-role="button">{{t.contactUs}}</view>
+    </view>
+  </view>
+</view>

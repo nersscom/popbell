@@ -1,0 +1,59 @@
+/* A browser window with a quiet page, drawn smaller. The transform makes it the frame for position: fixed. */
+.preview {
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+
+.preview-stage {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.preview-page {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 40px 44px;
+  transition: margin 0.28s var(--ease);
+}
+
+.preview-page i {
+  height: 9px;
+  border-radius: var(--r-s);
+  background: var(--well);
+}
+
+.preview-page i:first-child {
+  width: 46%;
+  height: 20px;
+  margin-bottom: 8px;
+}
+
+.preview-page i:nth-child(4n) {
+  width: 72%;
+  margin-bottom: 14px;
+}
+
+.preview-page i:nth-child(5n + 1):not(:first-child) {
+  width: 90%;
+}
+
+.preview-widget {
+  position: absolute;
+  inset: 0;
+}
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.look-preview > .hint {
+  text-align: center;
+}

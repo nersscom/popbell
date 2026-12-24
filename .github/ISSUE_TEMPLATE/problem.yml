@@ -1,0 +1,21 @@
+name: Something does not work
+description: Tell us what happened. 中文也可以。
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Please leave out passwords, API keys and anything your visitors wrote.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The steps, or the address of a page where it happens.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your installation
+      description: The version of Popbell, with Docker or without, the operating system, and the browser if it is about the chat window. Leave out your domain and any link for setting a password.
+      render: text

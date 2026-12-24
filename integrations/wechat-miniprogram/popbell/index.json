@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "styleIsolation": "isolated",
+  "usingComponents": {
+    "popbell-sheet": "./sheet/index",
+    "popbell-answer": "./answer/index"
+  }
+}

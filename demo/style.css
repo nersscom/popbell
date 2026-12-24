@@ -1,0 +1,1026 @@
+/* Gulu Roast: a roaster's notebook. Paper, espresso ink, one ember accent,
+   and the colours a bean passes on its way from green to dark. */
+:root {
+  --paper: #f5efe4;
+  --paper-2: #ebe2d1;
+  --card: #fffcf6;
+  --ink: #241a13;
+  --ink-2: #6a5b4d;
+  --rule: #ddd0b9;
+  --rule-2: #c2b196;
+  --ember: #c2410c;
+  --ember-text: #a8390a;
+  --on-ember: #fff8ee;
+  --margin: #e3b9a0;
+  --grid: rgb(36 26 19 / 5%);
+  /* The same in both colour schemes: the ground of the first screen and of the foot of the page. */
+  --night: #1d140e;
+  --cream: #fff8ee;
+  --cream-2: #d9cbb6;
+  /* Green bean, yellowing, light, medium, medium-dark, dark. */
+  --r0: #8d9960;
+  --r1: #c9a65b;
+  --r2: #a9753d;
+  --r3: #7c4c28;
+  --r4: #57321c;
+  --r5: #33201a;
+  --serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "Songti SC", "Noto Serif CJK SC",
+    "Source Han Serif SC", "STSong", serif;
+  --sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: light dark;
+}
+:root:lang(zh) {
+  /* SimSun is too thin for headings, so Windows gets YaHei. */
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "Microsoft YaHei", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17110d;
+    --paper-2: #1f1711;
+    --card: #231b14;
+    --ink: #f1e6d4;
+    --ink-2: #b9a791;
+    --rule: #3b3026;
+    --rule-2: #5a4a3a;
+    --ember: #e8662c;
+    --ember-text: #f58a57;
+    --on-ember: #1b0f08;
+    --margin: #6b3a22;
+    --grid: rgb(241 230 212 / 5%);
+    --night: #0f0b08;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px / 1.65 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--ember);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--ember-text);
+}
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.wrap {
+  max-width: 1208px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* ------------------------------------------------------------ top of the page */
+
+.demo-note {
+  padding: 8px 24px;
+  background: var(--night);
+  color: var(--cream-2);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+.demo-note a {
+  color: var(--cream);
+}
+.bar .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  min-height: 72px;
+}
+/* Six steps of a roast under the bar, on every page. */
+.bar-outer::after {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--r0) 0 16.67%,
+    var(--r1) 0 33.33%,
+    var(--r2) 0 50%,
+    var(--r3) 0 66.67%,
+    var(--r4) 0 83.33%,
+    var(--r5) 0
+  );
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 22px / 1.1 var(--serif);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand:hover {
+  color: inherit;
+}
+.brand svg {
+  width: 36px;
+  height: 36px;
+}
+.brand small {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink-2);
+  font: 500 10.5px / 1 var(--mono);
+  letter-spacing: 0.16em;
+}
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+}
+nav a {
+  display: block;
+  padding: 10px 0 8px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+nav a[aria-current="page"] {
+  border-bottom-color: var(--ember);
+  font-weight: 600;
+}
+nav a[hreflang] {
+  padding: 3px 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: 4px;
+  font-size: 13.5px;
+}
+
+/* ------------------------------------------------------------ words */
+
+.kicker,
+.label {
+  color: var(--ember-text);
+  font: 600 12px / 1.5 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+:lang(zh) .kicker,
+:lang(zh) .label,
+:lang(zh) .trio h3,
+:lang(zh) .glance span {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+h1 {
+  font: 600 clamp(34px, 4.4vw, 54px) / 1.1 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+:lang(zh) h1 {
+  letter-spacing: 0;
+  line-height: 1.22;
+}
+h1 span {
+  display: inline-block;
+}
+h2 {
+  font: 600 31px / 1.22 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+:lang(zh) h2 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+h3 {
+  font: 600 20px / 1.3 var(--serif);
+}
+.lead {
+  max-width: 34em;
+  color: var(--ink-2);
+  font-size: 19px;
+  line-height: 1.55;
+}
+.price {
+  font: 600 36px / 1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn.primary {
+  border-color: var(--ember);
+  background: var(--ember);
+  color: var(--on-ember);
+}
+.btn:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+.btn.primary:hover {
+  color: var(--on-ember);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* ------------------------------------------------------------ first screen of the home page */
+
+/* The words on paper, beside them the log of one roast on a dark board. Most of the first screen stays light,
+   so an assistant that takes its colours from the page stays light too. */
+.hero .wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  align-items: center;
+  padding-block: 72px 80px;
+}
+.hero h1 {
+  margin: 16px 0 20px;
+  font-size: clamp(38px, 4.1vw, 58px);
+  line-height: 1.08;
+}
+:lang(zh) .hero h1 {
+  line-height: 1.2;
+}
+/* Inside the board the drawing colours are the light ones. */
+.sheet {
+  --ink: var(--cream);
+  --ink-2: #cbbda7;
+  --card: var(--night);
+  --rule: rgb(255 248 238 / 14%);
+  --rule-2: rgb(255 248 238 / 26%);
+  --ember: #e8662c;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 28px 22px;
+  border-radius: 8px;
+  background: var(--night);
+  color: var(--cream);
+}
+.sheet figcaption {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font: 500 12.5px / 1.5 var(--mono);
+  letter-spacing: 0.04em;
+}
+.sheet svg {
+  width: 100%;
+  height: auto;
+}
+.sheet .narrow {
+  display: none;
+}
+
+/* ------------------------------------------------------------ head of the other pages */
+
+.page-head {
+  padding: 64px 0 56px;
+}
+.page-head h1 {
+  margin: 14px 0 18px;
+}
+.page-head.has-figure {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  align-items: center;
+}
+.page-head.has-plan .plan {
+  margin-top: 40px;
+}
+
+/* ------------------------------------------------------------ a section: its name in the margin */
+
+.log {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  border-top: 1px solid var(--rule);
+}
+.log > * {
+  padding-block: 56px;
+}
+.log > .label {
+  padding-top: 66px;
+  padding-right: 24px;
+}
+/* The margin line of a notebook page. */
+.log > :last-child {
+  padding-left: 40px;
+  border-left: 1px solid var(--margin);
+}
+.log h2 {
+  margin-bottom: 24px;
+}
+.log h3 {
+  margin: 32px 0 12px;
+}
+.log p {
+  max-width: 44em;
+}
+.log p + p,
+.log ul + p,
+.log ol + p {
+  margin-top: 16px;
+}
+.log ul:not([class]),
+.log ol:not([class]) {
+  display: grid;
+  gap: 10px;
+  max-width: 44em;
+}
+.log ul:not([class]) li {
+  position: relative;
+  padding-left: 24px;
+}
+.log ul:not([class]) li::before {
+  content: "";
+  position: absolute;
+  top: 0.76em;
+  left: 2px;
+  width: 10px;
+  height: 2px;
+  background: var(--ember);
+}
+.log ol:not([class]) {
+  counter-reset: item;
+  gap: 14px;
+}
+.log ol:not([class]) li {
+  position: relative;
+  min-height: 28px;
+  padding-left: 44px;
+  counter-increment: item;
+}
+.log ol:not([class]) li::before {
+  content: counter(item);
+  position: absolute;
+  top: -1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  font: 600 13px / 1 var(--mono);
+}
+
+/* ------------------------------------------------------------ cards */
+
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.card {
+  padding: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+}
+.card h3 {
+  margin: 0 0 8px;
+}
+.card .price {
+  margin-bottom: 14px;
+}
+.card p + p {
+  margin-top: 14px;
+}
+.card ul:not([class]) {
+  margin-top: 14px;
+}
+/* Drawing paper under the two machines. */
+.machine,
+.plan {
+  border-radius: 4px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.card .machine {
+  margin: -12px -12px 24px;
+  padding: 8px 16px 4px;
+}
+.machine svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin-inline: auto;
+}
+.bundle .machine svg {
+  max-width: 300px;
+}
+.plan {
+  padding: 28px 24px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.plan .machine {
+  display: none;
+  background: none;
+}
+.parts,
+.shipment,
+.timeline {
+  width: 100%;
+  height: auto;
+}
+.drawing {
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+/* ------------------------------------------------------------ drawings */
+
+.ln,
+.thin,
+.dim,
+.ground,
+.zone,
+.crease,
+.curve,
+.curve2,
+.curve-mini {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ln {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.thin,
+.ground {
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+.dim {
+  stroke: var(--ember-text);
+  stroke-width: 1;
+}
+.leader {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+.tone {
+  fill: var(--paper-2);
+}
+.shade {
+  fill: var(--ink);
+  opacity: 0.1;
+}
+.zone {
+  stroke: var(--rule-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 6;
+}
+.dot {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.fill-ember {
+  fill: var(--ember);
+}
+.fill-card {
+  fill: var(--card);
+}
+.fill-paper {
+  fill: var(--paper);
+}
+.fill-ink {
+  fill: var(--ink);
+}
+.crease {
+  stroke: var(--on-ember);
+  stroke-width: 1.1;
+  opacity: 0.85;
+}
+.curve {
+  stroke: var(--ember);
+  stroke-width: 3;
+}
+.curve-mini {
+  stroke: var(--ember);
+  stroke-width: 2;
+}
+.curve2 {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+.t {
+  fill: var(--ink-2);
+  font: 500 12px var(--mono);
+}
+.t-strong {
+  fill: var(--ink);
+  font: 600 13px var(--mono);
+}
+.t-name {
+  fill: var(--ink);
+  font: 600 26px var(--serif);
+}
+
+/* ------------------------------------------------------------ home page */
+
+.beans-row {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-bottom: 28px;
+}
+.roast-scale {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--rule-2);
+}
+.roast-scale li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 20px 28px 24px 0;
+}
+.roast-scale li + li {
+  padding-left: 28px;
+  border-left: 1px solid var(--rule);
+}
+.roast-scale b {
+  font: 600 20px / 1.3 var(--serif);
+}
+.roast-scale b::before,
+.rdot {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--r3);
+}
+.roast-scale .light b::before,
+.rdot.r2 {
+  background: var(--r2);
+}
+.roast-scale .dark b::before,
+.rdot.r5 {
+  background: var(--r5);
+}
+.rdot.r4 {
+  background: var(--r4);
+}
+.roast-scale br {
+  display: none;
+}
+.teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+.from {
+  margin-top: 20px;
+}
+.from .price {
+  margin: 0 2px;
+}
+/* Three figures in one ruled row. */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--rule-2);
+}
+.trio .card {
+  padding: 28px 28px 32px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.trio .card + .card {
+  padding-left: 28px;
+  border-left: 1px solid var(--rule);
+}
+.trio h3,
+.glance span {
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 12px / 1.5 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.fig,
+.glance b {
+  display: block;
+  font: 600 42px / 1.15 var(--serif);
+  letter-spacing: -0.01em;
+}
+.fig {
+  margin: 6px 0 12px;
+}
+
+/* ------------------------------------------------------------ tables */
+
+.scroll {
+  overflow-x: auto;
+  margin: 20px 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+}
+.scroll:first-child {
+  margin-top: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  text-align: left;
+}
+th,
+td {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+thead th {
+  background: var(--paper);
+  color: var(--ink-2);
+  font: 600 12px / 1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+tbody th {
+  font-weight: 600;
+}
+.specs thead th:not(:first-child) {
+  color: var(--ink);
+  font: 600 18px / 1.3 var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.specs tbody th {
+  width: 24%;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.specs td {
+  width: 38%;
+}
+.specs tbody tr:first-child td {
+  font: 600 28px / 1.2 var(--serif);
+}
+.times td,
+.times thead th:not(:first-child) {
+  font-family: var(--mono);
+  text-align: right;
+}
+.times td {
+  font-size: 15px;
+}
+
+/* ------------------------------------------------------------ guide */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--rule);
+  counter-reset: step;
+}
+.steps li {
+  padding: 24px 24px 28px;
+  background: var(--card);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 14px;
+  color: var(--ember-text);
+  font: 600 13px / 1 var(--mono);
+  letter-spacing: 0.1em;
+}
+.steps b {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 20px / 1.3 var(--serif);
+}
+.steps br {
+  display: none;
+}
+.trouble {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+  border-top: 1px solid var(--rule-2);
+}
+.trouble dt,
+.trouble dd {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.trouble dt {
+  padding-right: 32px;
+  font-weight: 600;
+}
+.callout {
+  padding: 20px 24px;
+  border: 1.5px solid var(--ember);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+/* ------------------------------------------------------------ shipping, product */
+
+.glance ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-2);
+}
+.glance li {
+  padding: 24px 24px 28px 0;
+}
+.glance li + li {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.glance b {
+  margin-bottom: 4px;
+  font-size: 36px;
+}
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: center;
+}
+.clearance {
+  width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------------ foot of the page */
+
+footer {
+  margin-top: 40px;
+  padding: 56px 0 64px;
+  background: var(--night);
+  color: var(--cream-2);
+  font-size: 14.5px;
+}
+footer .wrap {
+  display: grid;
+  grid-template-columns: 5fr 3fr 3fr;
+  gap: 32px 48px;
+}
+footer p + p {
+  margin-top: 8px;
+}
+footer strong {
+  color: var(--cream);
+  font: 600 18px / 1.3 var(--serif);
+}
+footer a:hover {
+  color: var(--cream);
+}
+
+/* ------------------------------------------------------------ narrower windows */
+
+@media (max-width: 1000px) {
+  .log {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log > * {
+    padding-block: 0 48px;
+  }
+  .log > .label {
+    padding: 40px 0 8px;
+  }
+  .log > :last-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .page-head {
+    padding: 48px 0 40px;
+  }
+  .page-head.has-figure,
+  .hero .wrap,
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .hero .wrap {
+    padding-block: 48px 56px;
+  }
+  /* Too narrow for the sheet with the named parts: the two drawings side by side. */
+  .plan {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 8px 8px;
+  }
+  .plan .parts {
+    display: none;
+  }
+  .plan .machine {
+    display: block;
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clearance,
+  .beside .shipment {
+    max-width: 320px;
+  }
+}
+@media (max-width: 760px) {
+  .bar .wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-top: 14px;
+  }
+  nav {
+    margin-inline: -24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+  nav ul {
+    flex-wrap: nowrap;
+    gap: 0 22px;
+    width: max-content;
+    padding: 6px 24px 0;
+  }
+  nav a {
+    padding-bottom: 10px;
+  }
+  nav a[hreflang] {
+    margin-bottom: 8px;
+    padding: 3px 10px;
+  }
+  .hero .wrap {
+    padding-block: 36px 40px;
+  }
+  .sheet {
+    padding: 18px 16px 16px;
+  }
+  .sheet .wide {
+    display: none;
+  }
+  .sheet .narrow {
+    display: block;
+  }
+  h2 {
+    font-size: 26px;
+  }
+  .lead {
+    font-size: 17.5px;
+  }
+  .duo,
+  .teaser,
+  .trio,
+  .roast-scale,
+  .steps,
+  .trouble,
+  footer .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .teaser {
+    gap: 28px;
+  }
+  .roast-scale li,
+  .roast-scale li + li {
+    padding: 16px 0 18px;
+    border-left: 0;
+  }
+  .roast-scale li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .drawing {
+    padding: 16px;
+  }
+  .card {
+    padding: 22px;
+  }
+  .trio .card {
+    padding: 22px 0 24px;
+  }
+  .trio .card + .card {
+    padding-left: 0;
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+  .fig {
+    font-size: 36px;
+  }
+  .plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glance ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glance li,
+  .glance li + li {
+    padding: 18px 12px 20px 0;
+    border-bottom: 1px solid var(--rule);
+    border-left: 0;
+  }
+  .glance b {
+    font-size: 30px;
+  }
+  .trouble dt {
+    padding: 18px 0 0;
+    border-bottom: 0;
+  }
+  .trouble dd {
+    padding-top: 6px;
+  }
+  table {
+    font-size: 14.5px;
+  }
+  th,
+  td {
+    padding: 11px 12px;
+  }
+  .specs tbody th {
+    width: 27%;
+  }
+  caption {
+    padding-inline: 14px;
+  }
+  .specs tbody tr:first-child td {
+    font-size: 22px;
+  }
+}

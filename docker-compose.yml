@@ -1,0 +1,40 @@
+# ./start.sh does everything here for you. By hand: docker compose up -d --build
+
+# The same in every directory, so that the data is found again after the files have moved.
+name: popbell
+
+services:
+  popbell:
+    build:
+      context: .
+      # Where downloads come from: see .env.example.
+      args:
+        POPBELL_IMAGE_PREFIX: ${POPBELL_IMAGE_PREFIX:-}
+        POPBELL_NPM_REGISTRY: ${POPBELL_NPM_REGISTRY:-https://registry.npmjs.org/}
+    image: popbell:local
+    restart: unless-stopped
+    ports:
+      # Loopback only: put a TLS reverse proxy in front of it, or use docker-compose.https.yml.
+      - "127.0.0.1:${POPBELL_PORT:-8787}:${POPBELL_PORT:-8787}"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Fixed by this file, whatever .env says for a server without Docker.
+      POPBELL_HOST: 0.0.0.0
+      POPBELL_PORT: ${POPBELL_PORT:-8787}
+      POPBELL_DATA_DIR: /data
+    extra_hosts:
+      # A model on this machine, such as Ollama, can be reached under this name on Linux as well.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - popbell-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  popbell-data:

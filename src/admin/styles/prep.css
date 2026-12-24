@@ -1,0 +1,905 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the rules it compares belong to different parts */
+
+.prep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 0 56px;
+}
+
+.prep-main > * + *,
+.prep-side > * + * {
+  margin-top: 36px;
+}
+
+/* Only the text for screen readers is in it. */
+.prep-main > .prep-needs:not(:has(> :nth-child(2))) {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- before the first run */
+
+.prep-first {
+  display: grid;
+  justify-items: center;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 9vh 0 40px;
+  text-align: center;
+}
+
+.prep-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 22px;
+  border-radius: var(--r-l);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.prep-first h2,
+.prep-headline h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+}
+
+.prep-first > p {
+  margin: 10px 0 26px;
+  color: var(--ink-2);
+  font-size: var(--fs-l);
+  line-height: 25px;
+  text-wrap: pretty;
+}
+
+.prep-first > .btn {
+  min-height: 42px;
+  padding: 0 26px;
+  border-radius: var(--r);
+  font-size: var(--fs-l);
+}
+
+.prep-first small {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.prep-blocked {
+  display: grid;
+  justify-items: inherit;
+  gap: 12px;
+}
+
+/* ---------------------------------------------------------------- the headline */
+
+.prep-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.prep-headline p {
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+
+/* Moves to the next line as a whole. */
+.prep-headline em {
+  display: inline-block;
+  color: var(--accent);
+  font-style: normal;
+}
+
+.prep-hero {
+  container: prep / inline-size;
+}
+
+.prep-hero > .notice {
+  margin-bottom: 20px;
+}
+
+.prep-hero > .progress {
+  height: 6px;
+  margin-top: 16px;
+  border-radius: 3px;
+}
+
+.prep-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.prep-steps .progress {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.prep-steps li > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+.prep-steps .is-on > span {
+  color: var(--ink);
+}
+
+.prep-steps .icon {
+  color: var(--ok);
+}
+
+.prep-steps .is-open span {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.prep-steps.is-paused .progress span {
+  background: var(--line-strong);
+  animation: none;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.written {
+  margin-top: 26px;
+}
+
+.written h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  font-weight: 500;
+}
+
+.written ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.written li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  animation: rise 0.4s ease-out;
+}
+
+.written .icon {
+  color: var(--ok);
+}
+
+.written strong {
+  flex: none;
+  max-width: 50%;
+  font-weight: 500;
+}
+
+.written li > span {
+  color: var(--ink-2);
+}
+
+.written strong,
+.written li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.written.is-empty li {
+  max-width: 78%;
+  min-height: 14px;
+  margin: 9px 0;
+  border-radius: var(--r-s);
+  background: var(--track);
+  opacity: 0.7;
+}
+
+.written.is-empty li:nth-child(2) {
+  max-width: 56%;
+  opacity: 0.5;
+}
+
+.written.is-empty li:nth-child(3) {
+  max-width: 64%;
+  opacity: 0.3;
+}
+
+/* ---------------------------------------------------------------- what the owner decides */
+
+.needs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-bottom: 10px;
+}
+
+.needs-head h2,
+.answers > h2 {
+  font-size: var(--fs-l);
+  line-height: 24px;
+}
+
+/* They wait for a person, so the number wears the highlighter. */
+.needs-head .count {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+
+.needs-head p {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.asks,
+.topics,
+.cleared {
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.ask + .ask,
+.topic + .topic {
+  border-top: 1px solid var(--line);
+}
+
+.ask-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.ask-head:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The focus lands here after each answer, so it is quieter, and the keys that work now light up. */
+.is-open .ask-head:focus-visible {
+  outline-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.is-open:has(.ask-head:focus-visible) kbd {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.is-open:has(.ask-head:focus-visible) .btn-primary kbd {
+  background: var(--on-accent);
+  color: var(--accent);
+}
+
+.ask-head > .tag,
+.ask-head > .icon,
+.ask-head > .spinner {
+  margin-top: 3px;
+}
+
+.ask-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ask-text > * {
+  display: block;
+}
+
+.ask-text strong {
+  font-weight: 500;
+  transition: font-size 0.2s;
+}
+
+.ask-note {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.ask-note.is-urgent {
+  color: var(--danger);
+}
+
+.ask:not(.is-open) .ask-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask:not(.is-open, .is-leaving) .ask-head:hover strong {
+  color: var(--accent);
+}
+
+.ask.is-open .ask-head {
+  padding-top: 18px;
+}
+
+.ask.is-open strong {
+  font-size: var(--fs-l);
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.ask.is-open .ask-note {
+  font-size: var(--fs-m);
+}
+
+.ask-fold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.24s ease,
+    visibility 0.24s;
+}
+
+/* Visible from the first moment on, or its field could not take the focus. */
+.is-open > .ask-fold {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.24s ease;
+}
+
+/* Clipped only while it moves, or the focus ring of a field would be cut off. */
+.is-open > .ask-fold > .ask-body {
+  overflow: visible;
+  animation: unfold 0.24s;
+}
+
+@keyframes unfold {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+.ask-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  padding: 0 20px;
+  overflow: hidden;
+}
+
+.prep-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+
+.prep-option {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: var(--r-l);
+  background: var(--well);
+}
+
+.prep-option .md {
+  font-size: var(--fs-l);
+  font-weight: 500;
+}
+
+.prep-option .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+kbd {
+  display: none;
+  margin-left: 8px;
+  padding: 0 5px;
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font: 500 var(--fs-xs) / 16px var(--sans);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 721px) {
+  kbd {
+    display: inline-block;
+  }
+}
+
+.line {
+  position: relative;
+}
+
+.line textarea {
+  min-height: 44px;
+  padding: 11px 76px 11px 14px;
+  border-radius: var(--r);
+  resize: none;
+}
+
+.line .btn {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  transition: opacity 0.15s;
+}
+
+/* Nothing to save yet. */
+.line .btn:disabled {
+  opacity: 0;
+}
+
+.ask-foot .btn {
+  flex: none;
+}
+
+.ask-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px -10px 0 0;
+  padding-bottom: 12px;
+}
+
+.ask-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+/* A passage is shown as on the visitor's page: under the name of the page, gone over with the highlighter. */
+.quotes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s-3);
+  font-size: var(--fs-s);
+  line-height: 20px;
+}
+
+.quote {
+  overflow-wrap: anywhere;
+}
+
+.quote figcaption {
+  margin-bottom: 3px;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+}
+
+.quote figcaption > .icon {
+  margin-right: 5px;
+  color: var(--ink-3);
+  vertical-align: -2px;
+}
+
+.quote-place::before {
+  content: "›";
+  margin: 0 6px;
+  color: var(--ink-3);
+}
+
+.quote blockquote {
+  margin: 0;
+  color: var(--ink);
+  line-height: 22px;
+}
+
+.quote mark {
+  padding: 2px 4px;
+}
+
+.quote .out {
+  color: var(--ink-2);
+}
+
+.quote .out .icon {
+  margin-left: 3px;
+  vertical-align: -1px;
+}
+
+.quote .out:hover {
+  color: var(--accent);
+}
+
+.quotes summary {
+  font-size: var(--fs-xs);
+}
+
+.quotes details > .quote {
+  margin-top: var(--s-3);
+}
+
+.cleared {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.cleared > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.cleared p {
+  color: var(--ink-2);
+}
+
+.cleared-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.cleared.is-new {
+  animation: rise 0.3s ease-out;
+}
+
+.cleared.is-new path {
+  stroke-dasharray: 24;
+  animation: draw 0.5s 0.2s ease-out both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* ---------------------------------------------------------------- answers by topic */
+
+.answers > h2 {
+  margin-bottom: 10px;
+}
+
+.topic > summary {
+  display: flex;
+  gap: 10px;
+  padding: 11px 20px 11px 16px;
+  border-radius: var(--r-l);
+  color: var(--ink);
+}
+
+.topic > summary:hover .topic-name {
+  color: var(--accent);
+}
+
+.topic > summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.topic > summary > .icon:first-child {
+  color: var(--ink-3);
+  transition: transform 0.15s;
+}
+
+.topic[open] > summary > .icon:first-child {
+  transform: rotate(90deg);
+}
+
+.topic[open] > summary > .icon:last-child {
+  transform: none;
+}
+
+.topic-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.topic-count {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-hidden {
+  visibility: hidden;
+}
+
+.topic-skipped .topic-name {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.topic > .skeleton,
+.topic > .more,
+.qas {
+  padding: 0 20px 16px 40px;
+}
+
+.qas {
+  container-type: inline-size;
+}
+
+/* The answer, and beside it the passage it rests on. On a narrow screen the passage stands below. */
+.qa {
+  display: grid;
+  grid-template:
+    "question edit" auto
+    "answer answer" auto
+    "source source" auto / minmax(0, 1fr) auto;
+  gap: 6px var(--s-4);
+  padding: 14px 0;
+}
+
+.qa > h3 {
+  grid-area: question;
+}
+
+.qa > .qa-edit {
+  grid-area: edit;
+}
+
+.qa > .md {
+  grid-area: answer;
+}
+
+.qa > .quotes {
+  grid-area: source;
+  margin-top: 2px;
+}
+
+@container (min-width: 620px) {
+  .qa {
+    grid-template:
+      "question source" auto
+      "answer source" auto
+      "edit source" 1fr / minmax(0, 11fr) minmax(0, 9fr);
+    gap: 6px var(--s-6);
+  }
+
+  .qa > .qa-edit {
+    align-self: start;
+    justify-self: start;
+  }
+
+  .qa > .quotes {
+    margin-top: 0;
+  }
+}
+
+.qa + .qa {
+  border-top: 1px solid var(--line);
+}
+
+.qa h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-m);
+  font-weight: 600;
+}
+
+.qa-edit {
+  font-size: var(--fs-s);
+}
+
+.qa-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.qa-open h3 {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.qa-open .link,
+.qa-open .btn {
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- beside it */
+
+.prep-side {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-s);
+  line-height: 20px;
+}
+
+.prep-side h2 {
+  margin-bottom: 8px;
+  font-size: var(--fs-m);
+}
+
+.prep-sources > ul > li + li {
+  margin-top: 20px;
+}
+
+.prep-sources p,
+.prep-about p {
+  color: var(--ink-2);
+}
+
+.prep-examples {
+  margin: 4px 0 10px;
+}
+
+.prep-examples li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep-about {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.prep-about h2 {
+  margin: 0;
+}
+
+.prep-about .field {
+  margin: 8px 0;
+}
+
+/* ---------------------------------------------------------------- on other pages */
+
+.prep-invitation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.prep-invitation .prep-mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: var(--r-l);
+}
+
+.prep-invitation > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.prep-invitation p {
+  color: var(--ink-2);
+}
+
+.faq-origins {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1180px) {
+  /* One column. The suggestions move up, in front of what is already answered. */
+  .prep {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prep-main,
+  .prep-side {
+    display: contents;
+  }
+
+  .prep-side > * {
+    margin-top: 32px;
+  }
+
+  .answers {
+    order: 1;
+  }
+
+  .prep-about {
+    order: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .prep-first {
+    padding-top: 5vh;
+  }
+
+  .prep-first h2,
+  .prep-headline h2 {
+    font-size: var(--fs-xl);
+    line-height: 31px;
+  }
+
+  .prep-top,
+  .cleared,
+  .prep-invitation {
+    flex-wrap: wrap;
+  }
+
+  .prep-headline {
+    flex: 1 1 200px;
+  }
+
+  .cleared > div,
+  .prep-invitation > div {
+    flex-basis: 200px;
+  }
+
+  .cleared .btn,
+  .prep-invitation .btn {
+    width: 100%;
+  }
+
+  .needs-head p {
+    display: none;
+  }
+
+  .ask-head {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .ask-body {
+    padding: 0 16px;
+  }
+
+  .line .btn {
+    bottom: 5px;
+  }
+
+  .written li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 10px;
+    padding: 5px 0;
+  }
+
+  .written li > span {
+    grid-column: 2;
+  }
+
+  .written strong {
+    max-width: none;
+  }
+
+  .topic > summary {
+    padding-right: 16px;
+    padding-left: 12px;
+  }
+
+  .topic > .skeleton,
+  .topic > .more,
+  .qas {
+    padding: 0 16px 12px 36px;
+  }
+}

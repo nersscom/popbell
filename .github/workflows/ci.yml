@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version the README promises, and the newest of each later one.
+        node: [22.20.0, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # ubuntu runners ship Google Chrome, which the tests drive through playwright-core (channel "chrome").
+      - run: npm run test:e2e
+
+  # What the README tells people to do, from a fresh clone.
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./start.sh --demo
+      - run: curl --fail --silent --show-error --output /dev/null http://localhost:8787/demo/
+      - run: ./start.sh backup
+      - run: ./start.sh status
+      # The commands of the deployment guide, after all data is gone.
+      - name: Restore the backup
+        run: |
+          docker compose down --volumes
+          ./start.sh
+          ./start.sh stop
+          from=$(ls -d backups/*)
+          docker compose run --rm -T --no-deps --entrypoint sh popbell -c \
+            'cd /data && rm -f knowledge.db knowledge.db-wal knowledge.db-shm && umask 077 && cat > knowledge.db' \
+            < $from/knowledge.db
+          docker compose run --rm -T --no-deps --entrypoint sh popbell -c 'umask 077 && cat > /data/secret' < $from/secret
+          ./start.sh
+          docker compose exec -T popbell cat /data/secret | cmp - $from/secret

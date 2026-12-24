@@ -1,0 +1,157 @@
+/* ---------------------------------------------------------------- a text and the questions it answers */
+
+::highlight(popbell-evidence) {
+  background-color: var(--mark-wash);
+}
+
+::highlight(popbell-active) {
+  background-color: var(--mark);
+  color: var(--on-mark);
+}
+
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 0 36px;
+  align-items: start;
+}
+
+.reader-text {
+  padding: 34px 44px 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+
+.reader-text > div {
+  max-width: 680px;
+  font-size: var(--fs-l);
+}
+
+.reader-text .md {
+  line-height: 1.85;
+}
+
+.reader-text .md + .md {
+  margin-top: 14px;
+}
+
+.reader-text .md > * + * {
+  margin-top: 14px;
+}
+
+.reader-text .md h3 {
+  margin-top: 30px;
+  font-size: var(--fs-xl);
+  line-height: 28px;
+}
+
+.reader-text .md > h3:first-child {
+  margin-top: 0;
+}
+
+.reader-text .md h4 {
+  margin-top: 22px;
+  font-size: var(--fs-l);
+}
+
+.reader-side {
+  padding-top: 6px;
+}
+
+.reader-side h2 {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  height: 28px;
+  font-size: var(--fs-s);
+}
+
+.notes {
+  position: relative;
+}
+
+.note {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--mark);
+  border-radius: var(--r-s);
+  background: none;
+  transition:
+    transform 0.24s var(--ease),
+    background-color 0.12s;
+}
+
+.note.is-active {
+  background: var(--mark-wash);
+}
+
+.note > button {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px 6px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.note strong {
+  display: block;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.note small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+.note .icon-btn {
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+}
+
+.note:hover .icon-btn,
+.note.is-active .icon-btn,
+.note .icon-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 1120px) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .notes {
+    position: static;
+    display: grid;
+    gap: 4px;
+  }
+
+  .note {
+    position: static;
+  }
+
+  .note .icon-btn {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .reader-text {
+    padding: 20px 18px 26px;
+  }
+}
+
+.none {
+  color: var(--line-strong);
+}

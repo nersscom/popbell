@@ -1,0 +1,59 @@
+{
+  "name": "popbell",
+  "version": "0.7.0",
+  "private": true,
+  "description": "A chat window for your website that answers visitors from your own pages. Open source, on your own server.",
+  "keywords": [
+    "customer-support",
+    "live-chat",
+    "chatbot",
+    "knowledge-base",
+    "rag",
+    "self-hosted",
+    "sqlite"
+  ],
+  "homepage": "https://popbell.nerss.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nersscom/popbell.git"
+  },
+  "bugs": "https://github.com/nersscom/popbell/issues",
+  "type": "module",
+  "author": "Nerss Digital Intelligence",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.20 <23 || ^24.7 || >=26"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "release": "node scripts/build.mjs && node scripts/release.mjs",
+    "start": "node --disable-warning=ExperimentalWarning dist/server.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.5",
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@preact/signals": "^2.12.0",
+    "@types/node": "^22.13.0",
+    "esbuild": "^0.28.2",
+    "node-html-parser": "^9.0.22",
+    "playwright-core": "^1.66.1",
+    "preact": "^11.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}

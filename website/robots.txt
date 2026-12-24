@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /try/
+Disallow: /v1/
+Disallow: /chat/
+
+Sitemap: https://popbell.nerss.dev/sitemap.xml

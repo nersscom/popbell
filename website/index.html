@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popbell: open-source AI chatbot for your website</title>
+<meta name="description" content="An open-source assistant that answers visitors from your own pages and marks the sentence each answer comes from. Runs on your own server with Docker.">
+<link rel="canonical" href="https://popbell.nerss.dev/">
+<link rel="alternate" hreflang="en" href="https://popbell.nerss.dev/">
+<link rel="alternate" hreflang="zh" href="https://popbell.nerss.dev/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://popbell.nerss.dev/">
+<meta property="og:title" content="Popbell: open-source AI chatbot for your website">
+<meta property="og:description" content="It answers visitors from your own pages and marks the sentence each answer comes from. Free under the MIT license, on your own server.">
+<meta property="og:image" content="https://popbell.nerss.dev/images/en/share.png">
+<meta property="og:url" content="https://popbell.nerss.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="images/points.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<div class="wrap">
+<a class="name" href="./"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>Popbell</a>
+<nav aria-label="Main"><a href="#try" title="Demo shop and read-only console">Demo</a><a href="#install" title="How to install it">Install</a><a href="#cost" title="What the server and the AI model cost">Cost</a><a href="details.html" title="Installation, costs, data and limits">Details</a><a href="guides/" title="Step-by-step setup, integration and daily use">Guides</a><a class="wide" href="https://github.com/nersscom/popbell" title="Source code and documentation">GitHub</a><a href="zh.html" lang="zh" hreflang="zh">中文</a></nav>
+</div>
+</header>
+<main id="main">
+
+<section class="hero">
+<div class="wrap hero-grid">
+<div class="hero-say">
+<h1>Add support chat to your website with one line, and <mark>highlight the exact quote</mark> on the page</h1>
+</div>
+<div class="hero-more">
+<p class="lead">Popbell runs on your own server. It reads your website and documents, writes answers to the questions visitors are likely to ask, and leaves the unclear ones to you. Visitors can also ask for a person, and your team takes over in the same chat.</p>
+<p class="go"><a class="button" href="/demo/">Open the demo shop</a><a href="#install">See how to self-host</a></p>
+</div>
+<figure class="show">
+<div class="stage" data-stage aria-hidden="true">
+<div class="st-chrome"><i></i><i></i><i></i><span>gulu.example/guide</span></div>
+<div class="st-view">
+<div class="st-roll">
+<p class="st-nav"><b>Gulu Roast</b><span>Machines</span><span>Prices</span><span class="on">Roasting guide</span></p>
+<p class="st-k">Guide</p>
+<p class="st-h1">Your first batch, one step at a time</p>
+<p class="st-lead">From weighing the beans to filling the jar, plus a table of roast times and a list to check when something goes wrong.</p>
+<p class="st-h2">Six steps to a batch</p>
+<div class="st-steps">
+<p><b>01</b> Weigh the green beans for your roaster and pick out broken beans and small stones.</p>
+<p><b>02</b> The G1 has no smoke filter, so put it by the range hood or a window.</p>
+<p><b>03</b> Run the G2 empty for 5 minutes before adding the beans.</p>
+<p><b>04</b> Press light, medium or dark. The presets are all you need for the first few batches.</p>
+<p><b>05</b> First crack is a run of sharp pops. For a light roast, drop the beans about 1 minute after it starts.</p>
+<p><b>06</b> Let the beans cool completely, then put them in a canister with a one-way valve.</p>
+</div>
+<p class="st-k">Roast times</p>
+<p class="st-h2">How long a roast takes</p>
+<p class="st-text">The time depends on the roaster, the weight of green beans and the roast level. For example, <span class="st-mark">with 200 g in the G2, a light roast takes about 9 minutes 30 seconds, a medium roast about 11 minutes and a dark roast about 13 minutes</span>.<i class="st-n">1</i></p>
+<div class="st-rest">
+<p class="st-row st-th"><span>Roaster</span><span>Light</span><span>Medium</span><span>Dark</span></p>
+<p class="st-row"><span>G1 · 60 g</span><span>6:00</span><span>7:00</span><span>8:00</span></p>
+<p class="st-row"><span>G1 · 100 g</span><span>7:00</span><span>8:30</span><span>10:00</span></p>
+<p class="st-row"><span>G1 · 120 g</span><span>8:00</span><span>9:30</span><span>11:00</span></p>
+<p class="st-row"><span>G2 · 100 g</span><span>8:00</span><span>9:00</span><span>11:00</span></p>
+<p class="st-row"><span>G2 · 200 g</span><span>9:30</span><span>11:00</span><span>13:00</span></p>
+<p class="st-row"><span>G2 · 250 g</span><span>11:00</span><span>12:30</span><span>15:00</span></p>
+<p>The G1 takes at most 120 g per batch, so if you want 200 g of roasted coffee, roast it in two batches.</p>
+<p class="st-k">Cleaning</p>
+<p class="st-h2">Cleaning and care</p>
+</div>
+</div>
+<div class="st-win"><div class="st-card">
+<p class="st-head"><b>Gulu Roast assistant</b><span>Reading <em>Roasting guide and troubleshooting</em></span><i class="st-more"></i><i class="st-wide"></i><i class="st-sidebar"></i><i class="st-close"></i></p>
+<div class="st-list">
+<p class="st-hello"><b>What would you like to know?</b>Demo site, made-up content</p>
+<p class="st-q"><span>How long does it take to roast 200 g?</span></p>
+<p class="st-a">In the G2, 200 g take about 9 minutes 30 seconds for a light roast, 11 minutes for a medium and 13 minutes for a dark one. The G1 takes at most 120 g per batch, so there you roast 200 g in two batches.<i class="st-n">1</i></p>
+<p class="st-src"><i class="st-n">1</i><span>How long a roast takes</span><b>this page</b></p>
+<p class="st-acts"><i class="st-copy"></i><i class="st-up"></i><i class="st-down"></i></p>
+</div>
+<div class="st-foot">
+<p class="st-in"><span>Ask about this page or site</span><b></b><i></i></p>
+<p class="st-fine"><span>Written by AI, can be wrong</span><span>Popbell</span></p>
+</div>
+</div></div>
+<span class="st-bell"></span>
+<span class="st-hand"></span>
+</div>
+</div>
+<figcaption>Demo walkthrough: a visitor on the roasting guide asks how long it takes to roast 200 g, then clicks source 1 so the page scrolls to that exact sentence in yellow. <button type="button" class="link" data-replay hidden>Replay demo</button></figcaption>
+</figure>
+</div>
+<div class="ring">
+<div class="wrap">
+<div class="counter">
+<p class="counter-say" id="ask"><strong>Ask this page something</strong> Pick a question or type your own. Popbell answers from this website, and a click on a source takes you to the sentence.</p>
+<div class="counter-ask">
+<div data-popbell-ask data-placeholder="Ask anything about Popbell and press Enter" data-suggestions="off" aria-describedby="ask"></div>
+<p class="asks"><button type="button" data-ask="What does it cost in total?">What does it cost?</button><button type="button" data-ask="How do I add it to my website?">How do I install it?</button><button type="button" data-ask="What if my pages do not have the answer?">What if my pages have no answer?</button></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap facts" aria-label="In short">
+<p><b>MIT</b> Free, including commercial use</p>
+<p><b>1 GB</b> of memory is enough for the server</p>
+<p><b>45 KB</b> Script, the page doesn’t wait for it</p>
+<p><b>SQLite</b> One file on your server, no database to set up</p>
+</section>
+
+
+
+
+
+
+
+
+<section id="honest" class="wrap sec">
+<div class="say pair">
+<div>
+<h2>Questions your pages don’t answer can go to your team</h2>
+</div>
+<div>
+<p>Popbell answers from your pages, documents and FAQ. If they don’t cover a question, it says so and offers to take a message. While someone on your team is set to “Available”, visitors can also click “Talk to a person”. Your colleague hears a sound and takes over. If nobody picks up within 3 minutes, the visitor is asked to leave a message.</p>
+<p class="more"><a href="details.html#live">How live handover and reply drafts work</a></p>
+</div>
+</div>
+<div class="duo">
+<div class="phone"><div class="pic" data-shot="unknown-s"><img src="images/en/unknown-s.webp" width="840" height="816" loading="lazy" alt="The assistant on a phone. A visitor asks whether the shop wraps gifts. The answer says that this was not found in the site’s content, and a card offers to leave a message."><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div>
+<div class="win"><div class="pic" data-shot="live"><picture><source media="(max-width: 640px)" srcset="images/en/live-s.webp" width="840" height="1200"><img src="images/en/live.webp" srcset="images/en/live-1200.webp 1200w, images/en/live.webp 2000w" sizes="(max-width: 760px) 92vw, (max-width: 1300px) 80vw, 1030px" width="2000" height="1264" loading="lazy" alt="Live support in the console: one visitor waits for a person, and next to the list a colleague called Mia is answering another visitor."></picture><b class="dot d1" aria-hidden="true">3</b><b class="dot d2" aria-hidden="true">4</b></div></div>
+</div>
+<ol class="notes">
+<li>The demo shop’s pages say nothing about gift wrapping, and the assistant tells the visitor so.</li>
+<li>Below that, the visitor can leave a message and sees when the team replies.</li>
+<li>In the console, visitors who asked for a person are listed under “Waiting”.</li>
+<li>Whoever takes over sees everything said before.</li>
+</ol>
+</section>
+
+<section id="cost" class="board">
+<div class="wrap sec split flip">
+<div class="say">
+<h2>The software is free, however many colleagues and conversations you have</h2>
+<p>Popbell is under the MIT license, and commercial use is allowed. You pay for your server and for the AI model you choose. Answers from the FAQ use no tokens. You set how many tokens the model may use per day; after that, visitors get FAQ answers and quotes from your pages until the next day.</p>
+<p class="more"><a href="details.html#cost">What it costs, and the daily limit</a></p>
+</div>
+<div class="bill">
+<p class="bill-top">Popbell<span>Who pays</span></p>
+<dl>
+<div><dt>Software (MIT license)</dt><dd>Free</dd></div>
+<div><dt>Team seats in the console</dt><dd>Free</dd></div>
+<div><dt>Visitors and answers</dt><dd>No fee</dd></div>
+<div><dt>Hosting (1 GB Linux server)</dt><dd>Your own server</dd></div>
+<div><dt>AI model (2,000 to 4,500 tokens per answer in our tests)</dt><dd>Paid to your provider</dd></div>
+<div><dt>Daily token limit</dt><dd>Set by you</dd></div>
+</dl>
+<p class="bill-end">Popbell also runs without an AI model. It then answers from your FAQ and by quoting your pages.</p>
+</div>
+</div>
+</section>
+
+<section id="room" class="wrap sec">
+<div class="split start">
+<div class="say">
+<h2>As a sidebar, the chat doesn’t cover your page</h2>
+<p>When the sidebar opens, the page gets narrower and stays readable next to it, prices and buttons included. Unless you choose another view in the console, the chat opens as a small window in the corner. It takes its color and its light or dark look from your website, and you can hide the Popbell name at no charge.</p>
+<p class="only-narrow">On a phone, the chat fills the screen and closes when the visitor taps a source.</p>
+</div>
+<div class="plan">
+<figure><svg viewBox="0 0 200 124" aria-hidden="true"><rect class="frame" x=".5" y=".5" width="199" height="123" rx="3"/><path class="card" d="M.5 12.5h199"/><rect class="bar" x="10" y="20" width="34" height="4"/><rect class="bar" x="156" y="20" width="34" height="4"/><rect class="bar" x="10" y="33" width="84" height="7"/><rect class="card" x="10.5" y="48.5" width="85" height="64"/><rect class="price" x="17" y="56" width="30" height="9"/><rect class="bar" x="17" y="72" width="62" height="3"/><rect class="bar" x="17" y="80" width="50" height="3"/><rect class="bar" x="17" y="96" width="34" height="8"/><rect class="card" x="104.5" y="48.5" width="85" height="64"/><rect class="chat" x="112" y="38" width="82" height="80" rx="3"/><rect class="ghost" x="112.5" y="48.5" width="77" height="64"/><rect class="lost" x="119" y="56" width="30" height="9"/><rect class="lost" x="119" y="72" width="60" height="3"/><rect class="lost" x="119" y="80" width="50" height="3"/><rect class="lost" x="119" y="96" width="34" height="8"/></svg><figcaption><b>Small window (default)</b> Stands in the corner, and gets lower when it would cover the marked sentence.</figcaption></figure>
+<figure><svg viewBox="0 0 200 124" aria-hidden="true"><rect class="frame" x=".5" y=".5" width="199" height="123" rx="3"/><path class="card" d="M.5 12.5h199"/><path class="chat" d="M128 13h71.5v107.500a3 3 0 0 1-3 3H128Z"/><rect class="chat-line" x="136" y="22" width="40" height="4"/><rect class="chat-line" x="150" y="38" width="42" height="9"/><rect class="chat-line" x="136" y="56" width="52" height="3"/><rect class="chat-line" x="136" y="64" width="44" height="3"/><rect class="chat-line" x="136" y="106" width="56" height="9"/><rect class="bar" x="10" y="20" width="28" height="4"/><rect class="bar" x="90" y="20" width="28" height="4"/><rect class="bar" x="10" y="33" width="70" height="7"/><rect class="card" x="10.500" y="46.5" width="107" height="33"/><rect class="price" x="17" y="53" width="30" height="9"/><rect class="bar" x="17" y="68" width="62" height="3"/><rect class="bar" x="84" y="53" width="26" height="8"/><rect class="card" x="10.500" y="85.5" width="107" height="33"/><rect class="price" x="17" y="92" width="30" height="9"/><rect class="bar" x="17" y="107" width="62" height="3"/><rect class="bar" x="84" y="92" width="26" height="8"/></svg><figcaption><b>Sidebar</b> The page gets narrower and stays readable next to it.</figcaption></figure>
+</div>
+</div>
+<div class="room" data-room>
+<input type="radio" name="room" id="room-small" class="room-in">
+<input type="radio" name="room" id="room-wide" class="room-in">
+<input type="radio" name="room" id="room-side" class="room-in" checked>
+<p class="room-pick"><label for="room-small">Small window</label><label for="room-wide">Large window</label><label for="room-side">Sidebar</label></p>
+<div class="win"><div class="pic room-pics" data-shot="room-small">
+<img class="room-a" src="images/en/room-small.webp" srcset="images/en/room-small-1200.webp 1200w, images/en/room-small.webp 2000w" sizes="(max-width: 1100px) 92vw, 1040px" width="2000" height="1280" loading="lazy" alt="The price page of the demo shop with the assistant as a small window in the corner. The window stands in front of the second bundle.">
+<img class="room-b" src="images/en/room-wide.webp" srcset="images/en/room-wide-1200.webp 1200w, images/en/room-wide.webp 2000w" sizes="(max-width: 1100px) 92vw, 1040px" width="2000" height="1280" loading="lazy" alt="The same page with the large window, which stands in front of most of the page.">
+<img class="room-c" src="images/en/room-side.webp" srcset="images/en/room-side-1200.webp 1200w, images/en/room-side.webp 2000w" sizes="(max-width: 1100px) 92vw, 1040px" width="2000" height="1280" loading="lazy" alt="The same page with the assistant as a sidebar: the page is narrower, and the bundles stand below each other.">
+</div></div>
+<p class="room-go"><button type="button" class="button plain" data-open="side">Open the sidebar on this page</button></p>
+</div>
+</section>
+
+<section id="prep" class="band">
+<div class="wrap sec">
+<div class="say wide">
+<h2>Popbell reads your website and documents, and writes your FAQ from them</h2>
+</div>
+<ol class="flow">
+<li><b>Read your content</b>You enter the address of your website, and add Word, Excel, PDF or image files if you have them.</li>
+<li><b>List questions</b>The AI model lists what visitors are likely to ask. Questions that mean the same become one.</li>
+<li><b>Write answers</b>Each answer has to quote the passage it is based on. Without a passage there is no answer.</li>
+<li><b>Check them</b>A program compares quotes and numbers with your text. Then the model checks each sentence again.</li>
+</ol>
+<div class="flow-end">
+<p class="flow-ok"><b>95</b> of 102 answers for our demo shop passed both checks and were published. The shop has 6 pages, and it took 10 minutes.</p>
+<p class="flow-you"><b>7</b> were left to a person, because the pages don’t say or contradict each other.</p>
+</div>
+<div class="tally" role="img" aria-label="102 squares: 95 green for the questions with an answer, 7 yellow for those left to a person">
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i><i class="you"></i>
+</div>
+<div class="split start prep-more">
+<div class="say">
+<p>We call this step Prep. The numbers are from our demo shop, with the model Qwen4&nbsp;35B on our own server. Later, new public pages are read when a visitor opens them. When a page changes, answers that relied on the old text are no longer given, and only the changed part is read again. You can add questions that nobody could answer, and replies your team wrote, to the FAQ.</p>
+<p class="more"><a href="details.html#prep">How Prep works, and what happens when pages change</a></p>
+<ol class="notes">
+<li>At the top: how many questions have an answer, and how many wait for you.</li>
+<li>“Needs you” shows each open question with the passages it is about.</li>
+</ol>
+</div>
+<figure class="shot"><div class="win"><div class="pic" data-shot="prep"><picture><source media="(max-width: 640px)" srcset="images/en/prep-s.webp" width="840" height="1200"><img src="images/en/prep.webp" srcset="images/en/prep-1200.webp 1200w, images/en/prep.webp 2000w" sizes="(max-width: 1100px) 92vw, 700px" width="2000" height="1280" loading="lazy" alt="The Prep page of the console: 102 questions visitors may ask, 95 already have an answer, and 7 wait under “Needs you”. On the right, the knowledge map."></picture><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div></figure>
+</div>
+</div>
+</section>
+
+<section id="leads" class="wrap sec">
+<div class="say pair">
+<div>
+<h2>When someone asks about prices or stock after hours, Popbell answers and then asks for their contact details</h2>
+</div>
+<div>
+<p>It does the same during the day. Below the answer there is a field for an email address or a phone number, which visitors can ignore. If you connect a Slack, Lark, DingTalk or WeCom group, new leads are posted there, and once a week a summary: how many questions were asked, how many were answered, and how many leads came in.</p>
+<p class="more"><a href="details.html#leads">More on leads and the weekly summary</a></p>
+</div>
+</div>
+<div class="duo right">
+<div class="phone"><div class="pic" data-shot="lead-s"><img src="images/en/lead-s.webp" width="840" height="990" loading="lazy" alt="The assistant on a phone. A visitor asks what the G2 enthusiast bundle costs. Below the answer there is a field for an email address or a phone number."><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div>
+<div class="win"><div class="pic" data-shot="leads"><picture><source media="(max-width: 640px)" srcset="images/en/leads-s.webp" width="840" height="1040"><img src="images/en/leads.webp" srcset="images/en/leads-1200.webp 1200w, images/en/leads.webp 2000w" sizes="(max-width: 760px) 92vw, (max-width: 1300px) 80vw, 1030px" width="2000" height="1040" loading="lazy" alt="The leads in the console: five visitors left contact details, each listed next to the question they asked."></picture><b class="dot d1" aria-hidden="true">3</b></div></div>
+</div>
+<ol class="notes">
+<li>The visitor asked for the price of a bundle and gets it.</li>
+<li>The field for an email address or a phone number stands below the answer.</li>
+<li>“Leads” in the console lists each contact next to the question that was asked.</li>
+</ol>
+</section>
+
+<section id="install" class="board">
+<div class="wrap sec">
+<div class="split">
+<div class="say">
+<h2>One command installs it on your server, and one line of code adds it to your website</h2>
+<p>You need a Linux server with 1 GB of memory and Docker, and a domain that points to it. The script gets the HTTPS certificate and renews it. You don’t need a key for an AI model yet. The line of code works with plain HTML, WordPress, Shopify, Vue and React. There is also a chat page with its own link and QR code, and a way into WeChat mini programs and iOS, Android and HarmonyOS apps.</p>
+<p class="more"><a href="details.html#install">How to install it, or try it on your own computer</a></p>
+</div>
+<div class="code">
+<p>Step 1: on the server</p>
+<pre><code>git clone https://github.com/nersscom/popbell.git
+cd popbell
+./start.sh popbell.example.com</code></pre>
+<p>Step 2: in the footer that all your pages share</p>
+<pre><code>&lt;script src="https://popbell.example.com/popbell.js"
+  data-site="YOUR_SITE_ID" async&gt;&lt;/script&gt;</code></pre>
+</div>
+</div>
+<figure class="shot mid"><div class="win"><div class="pic" data-shot="channels"><picture><source media="(max-width: 640px)" srcset="images/en/channels-s.webp" width="840" height="1128"><img src="images/en/channels.webp" srcset="images/en/channels-1200.webp 1200w, images/en/channels.webp 2000w" sizes="(max-width: 1000px) 92vw, 920px" width="2000" height="1036" loading="lazy" alt="The channels page of the console. Under “Put the assistant on your website” it shows the line of code for this site, with a button to copy it."></picture><b class="dot d1" aria-hidden="true">1</b></div></div>
+<figcaption><ol class="notes">
+<li>“Channels” in the console shows the line for your site. Copy it and paste it before <code>&lt;/body&gt;</code>.</li>
+</ol></figcaption></figure>
+</div>
+</section>
+
+<section id="how" class="band">
+<div class="wrap sec">
+<div class="say pair">
+<div>
+<h2>Conversations are stored on your own server, and phone numbers and email addresses are masked before an AI model gets them</h2>
+</div>
+<div>
+<p>The knowledge base, conversations and leads are in one SQLite file on your server. If you connect a model from a provider, it receives each question that the FAQ doesn’t answer, together with matching passages and the last few messages. With a model on your own machine, or without one, no question goes to an AI provider.</p>
+<p class="more"><a href="details.html#data">What is sent, what is masked, and how to leave pages out</a></p>
+</div>
+</div>
+<div class="arch">
+<div class="arch-box arch-page">
+<p class="arch-tab">Visitor’s browser</p>
+<p class="arch-h">Your website</p>
+<p><code>&lt;script src="…/popbell.js" async&gt;</code><br>45 KB compressed. Your page doesn’t wait for it.</p>
+<p class="last"><b>6</b>A click on a source scrolls to <mark>the sentence</mark> and marks it.</p>
+</div>
+<div class="arch-link one">
+<p class="to"><b>1</b>Visitor question</p>
+<p class="from"><b>5</b>Answer + cited sources</p>
+</div>
+<div class="arch-box arch-server">
+<p class="arch-tab">Your server</p>
+<p class="arch-h">Popbell (single Node process)</p>
+<ol>
+<li><b>2</b>Looks in your FAQ. If an entry matches, that is the answer, and no model is asked.</li>
+<li><b>3</b>Otherwise it searches your pages and documents for matching passages.</li>
+<li><b>4</b>The model writes the answer from these passages. Without a model, or when the daily limit is used up, the visitor gets the passages themselves.</li>
+</ol>
+<p class="arch-file">One SQLite file: knowledge base, conversations, leads</p>
+</div>
+<div class="arch-link two opt">
+<p class="to">Question, matching passages, recent messages (masked)</p>
+<p class="from">Generated reply</p>
+</div>
+<div class="arch-box arch-out">
+<p class="arch-tab">Optional: external model</p>
+<p class="arch-h">The AI provider you connect</p>
+<p>Email addresses, card numbers and the usual phone number formats are masked first. Names and postal addresses are not. You can add up to two backup models.</p>
+<p>With a model on your own machine, for example in Ollama, or without a model, nothing is sent here.</p>
+</div>
+<div class="arch-box small arch-in">
+<p class="arch-tab">Where visitors can ask</p>
+<p>In a small window, a sidebar or an ask box on your website, on a chat page with its own link and QR code, in a WeChat mini program, and in iOS, Android and HarmonyOS apps.</p>
+</div>
+<div class="arch-box small arch-staff">
+<p class="arch-tab">Admin console (in browser)</p>
+<p>For Prep, live support, leads and reading conversations. Part of the same process.</p>
+</div>
+<div class="arch-link three">
+<p class="to">New leads and messages, visitors who ask for a person, weekly summary</p>
+</div>
+<div class="arch-box small arch-group">
+<p class="arch-tab">Team group chat</p>
+<p>Slack, Lark, DingTalk or WeCom. You enter the webhook address of a bot.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="try" class="wrap sec">
+<div class="say wide">
+<h2>Try the demo shop and its console without signing up</h2>
+</div>
+<div class="doors">
+<a class="door" href="/demo/">
+<span class="win"><span class="pic" data-shot="answer"><picture><source media="(max-width: 640px)" srcset="images/en/answer-s.webp" width="840" height="1200"><img src="images/en/answer.webp" srcset="images/en/answer-1200.webp 1200w, images/en/answer.webp 1576w" sizes="(max-width: 760px) 92vw, 600px" width="1576" height="1008" loading="lazy" alt="The guide of the demo shop with one sentence about roast times marked in yellow, and the small window in which the assistant has just answered."></picture></span></span>
+<span class="door-name">Demo shop (Gulu Roast)</span>
+<span class="door-say">A made-up shop for home coffee roasters. Ask how long 200 g take in the G2, then click the source below the answer.</span>
+</a>
+<a class="door" href="/try/?lang=en#/sites/demo-en/overview">
+<span class="win"><span class="pic" data-shot="overview"><picture><source media="(max-width: 640px)" srcset="images/en/overview-s.webp" width="840" height="1200"><img src="images/en/overview.webp" srcset="images/en/overview-1200.webp 1200w, images/en/overview.webp 2000w" sizes="(max-width: 760px) 92vw, 600px" width="2000" height="1280" loading="lazy" alt="The overview of the console: how many questions visitors asked in the last 30 days, how many were answered and how many leads came in."></picture></span></span>
+<span class="door-name">Shop console (read-only)</span>
+<span class="door-say">What the owner of this shop sees. Sign in as <code>guest</code> with the password <code>popbell-guest</code>. You can look at everything here, but not change it.</span>
+</a>
+</div>
+</section>
+
+<section id="limits" class="band">
+<div class="wrap sec split start">
+<div class="say">
+<h2>Good to know</h2>
+<ul class="nots">
+<li>It can’t place or change orders, or track parcels.</li>
+<li>It runs on one server. A website that needs several to handle its visitors needs something else.</li>
+<li>AI models make mistakes. Visitors can check the source below an answer, and if you save the right answer as an FAQ, Popbell gives yours when the same question comes up again.</li>
+<li>The chat window and the console are in English and Chinese. How well it answers in other languages depends on the model.</li>
+</ul>
+<p class="more"><a href="details.html#limits">More on wrong answers, data and limits</a></p>
+</div>
+<figure class="shot"><div class="win"><div class="pic" data-shot="gaps"><picture><source media="(max-width: 640px)" srcset="images/en/gaps-s.webp" width="840" height="842"><img src="images/en/gaps.webp" srcset="images/en/gaps-1200.webp 1200w, images/en/gaps.webp 2000w" sizes="(max-width: 1100px) 92vw, 700px" width="2000" height="960" loading="lazy" alt="The page “Unanswered” of the console: six questions that visitors asked and the knowledge base could not answer, each with a button to write an answer."></picture><b class="dot d1" aria-hidden="true">1</b></div></div>
+<figcaption><ol class="notes">
+<li>Questions that Popbell couldn’t answer are listed here. With “Write an answer” you add one to the FAQ.</li>
+</ol></figcaption></figure>
+</div>
+</section>
+
+<section id="setup" class="wrap sec">
+<div class="split start">
+<div class="say">
+<h2>If you’d rather not install it yourself, we can do it for you</h2>
+</div>
+<div class="say">
+<p>The people who build Popbell do the five steps below. Leave your website address and contact details. We’ll look at your site and tell you what we would do and what it costs. Nothing starts until you agree. The server and the data stay yours.</p>
+<p class="go"><button type="button" class="button" data-person>Leave your website and contact details</button><button type="button" class="link" data-ask="I would like you to set it up for me. What does that cost?">Ask how the fee is worked out</button></p>
+<p class="more"><a href="services.html">What the setup service includes</a></p>
+</div>
+</div>
+<ol class="steps">
+<li><b>Server</b>We install Popbell on your server, with your domain and an HTTPS certificate.</li>
+<li><b>Website</b>We add the code to your website, and to your app or WeChat mini program if you have one.</li>
+<li><b>First Prep</b>We run Prep and read every answer it wrote.</li>
+<li><b>Your decisions</b>You get one list of what your pages leave open or contradict.</li>
+<li><b>Hand-over</b>We connect your group chat and show your team how to use the console.</li>
+</ol>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<p class="foot-name"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 3h2.6v2.3a8.6 8.6 0 0 1 7.3 8.5H3.4a8.6 8.6 0 0 1 7.3-8.5V3ZM2.5 15.6h19v3h-9L8 22v-3.4H2.5v-3Z"/></svg>The bell in Popbell is the one on a shop counter you ring when you need a hand.</p>
+<div class="foot-links">
+<p>Interested in <a href="services.html">setup help or custom work</a>, or have another question? <button type="button" class="link" data-person>Leave your contact details</button>.</p>
+<p>The <a href="https://github.com/nersscom/popbell">source code</a> is on GitHub under the MIT license. Maintained by Nerss Digital Intelligence.</p>
+<p><a href="details.html">Details on installation, costs, data and limits</a>.</p>
+<p><a href="guides/">Guides to setup, integration and daily use</a>.</p>
+<p><a href="privacy.html">What this website does with your data</a>.</p>
+<p>To report a security issue, email <a href="mailto:open-core@nerss.com">open-core@nerss.com</a>.</p>
+</div>
+</div>
+</footer>
+<script src="/popbell.js" data-site="popbell" data-lang="en" async></script>
+</body>
+</html>

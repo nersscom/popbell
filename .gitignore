@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist.before/
+data/
+release/
+backups/
+*.log
+.env
+.env.new
+docker-compose.override.yml
+.DS_Store
+coverage/

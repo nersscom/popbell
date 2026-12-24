@@ -1,0 +1,2 @@
+# A clone on Windows gets the same line endings, or start.sh and the code style check would fail there.
+* text=auto eol=lf

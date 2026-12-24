@@ -1,0 +1,17 @@
+page {
+  background: #f3ecdf;
+  color: #231a13;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.page {
+  padding: 20px 20px 120px;
+}
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.soft {
+  color: #6e5d4e;
+}

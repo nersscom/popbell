@@ -1,0 +1,704 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the rules it compares belong to different parts */
+
+/* ---------------------------------------------------------------- navigation */
+
+.nav-live {
+  position: relative;
+}
+
+.nav-live .nav-link {
+  padding-right: 53px;
+  white-space: nowrap;
+}
+
+.nav-live > span {
+  position: absolute;
+  top: 0;
+  right: 11px;
+  height: 100%;
+}
+
+.nav-live .switch {
+  height: 100%;
+}
+
+.count.is-quiet {
+  background: var(--track);
+  color: var(--ink-2);
+}
+
+.nav-live .live-lost {
+  display: grid;
+  margin-left: auto;
+}
+
+/* The name of the website stays in the middle, whatever is next to it. */
+.topbar {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+}
+
+.topbar-end {
+  display: flex;
+  justify-self: end;
+}
+
+.topbar-live {
+  position: relative;
+  color: var(--accent);
+}
+
+.topbar-live .count,
+.topbar-live .live-lost {
+  position: absolute;
+  top: 1px;
+  right: 0;
+}
+
+.topbar-live .count {
+  min-width: 17px;
+  padding: 0 4px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+}
+
+.topbar-live .live-lost {
+  display: grid;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* A short interruption is not worth a word. */
+.live-lost {
+  animation: appear 0.3s 2s both;
+}
+
+/* ---------------------------------------------------------------- page */
+
+.live {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 56px);
+  min-height: 460px;
+  margin-bottom: -20px;
+}
+
+.live .page-actions {
+  align-items: center;
+  gap: 10px;
+}
+
+.live-notices {
+  display: grid;
+  gap: 10px;
+}
+
+.live-notices:not(:empty) {
+  margin-bottom: 14px;
+}
+
+.live-notices .btn {
+  margin: -3px -6px -3px 0;
+}
+
+.live .split {
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.live .split-list,
+.live .split-detail {
+  height: auto;
+  min-height: 0;
+}
+
+.live .split-detail {
+  overflow: hidden;
+}
+
+.live-colleagues {
+  display: block;
+  padding: 14px 16px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+.live-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.live-group span {
+  color: var(--ink-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-row {
+  position: relative;
+}
+
+.live-row .talk {
+  border-bottom: 0;
+}
+
+.live-row.is-waiting .talk {
+  padding-right: 124px;
+}
+
+.live-row .btn {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+}
+
+.live-row-top,
+.live-row-end {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.live-row .talk strong {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-row.is-waiting strong,
+.live-row .is-unread strong {
+  font-weight: 600;
+}
+
+.live-row em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.live-row time {
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+.live-row-about {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-row-end .count {
+  min-width: 18px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Somebody waits for a person: the one thing here that wears the highlighter. */
+.live-row-wait {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 6px;
+  border-radius: var(--r-s);
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: var(--fs-s);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What the waiting visitor said is read before taking over, so it gets a second line. */
+.live-row.is-waiting .talk strong {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---------------------------------------------------------------- conversation */
+
+.live .live-talk {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+}
+
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 9px 12px 9px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.live-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-head h2 {
+  display: flex;
+  gap: 6px;
+  font-size: var(--fs-m);
+  line-height: 20px;
+}
+
+.live-head h2 span {
+  flex: none;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.live-head h2 .out {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-head p {
+  font-size: var(--fs-s);
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-talk > .notice {
+  margin: 12px 20px 0;
+}
+
+.live-frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.live-log {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.live-log:focus-visible {
+  outline-offset: -2px;
+}
+
+.live-line {
+  margin: 18px auto 0;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+  line-height: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.live-line:first-child {
+  margin-top: 0;
+}
+
+.live-line + .live-line {
+  margin-top: 4px;
+}
+
+.live-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.said {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-top: 4px;
+}
+
+.said.is-first {
+  margin-top: 16px;
+}
+
+.said-visitor {
+  align-items: flex-start;
+}
+
+.said-who {
+  margin-bottom: 3px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+  line-height: 18px;
+}
+
+.said-text {
+  max-width: min(82%, 620px);
+  padding: 7px 13px;
+  border-radius: var(--r-l);
+  overflow-wrap: anywhere;
+}
+
+p.said-text {
+  white-space: pre-wrap;
+}
+
+.said-visitor .said-text {
+  border-bottom-left-radius: 2px;
+  background: var(--well);
+}
+
+.said-staff .said-text {
+  border-bottom-right-radius: 2px;
+  background: var(--accent-wash);
+}
+
+.said-assistant .said-text {
+  border: 1px solid var(--line);
+  border-bottom-right-radius: 2px;
+}
+
+.said-assistant .md {
+  line-height: 1.6;
+}
+
+.said-assistant .sources {
+  margin-top: 6px;
+}
+
+.said-assistant .tag {
+  margin-top: 5px;
+}
+
+.is-sending {
+  opacity: 0.65;
+}
+
+.said-text.is-failed {
+  background: var(--danger-wash);
+}
+
+.said-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+}
+
+.said-state.is-urgent {
+  color: var(--danger);
+}
+
+.said-state .link {
+  margin-left: 4px;
+}
+
+.said-state.is-late {
+  animation: appear 0.3s 1s both;
+}
+
+.live-typing span:first-child {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 12px 13px;
+  border-radius: 8px 8px 8px 2px;
+  background: var(--well);
+}
+
+.live-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+
+.live-typing i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.live-typing i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.live-below {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-s);
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(16, 32, 28, 0.18);
+  transform: translateX(-50%);
+}
+
+.live-below:hover {
+  background: var(--accent-hover);
+}
+
+/* ---------------------------------------------------------------- composer */
+
+/* At the bottom they would cover what is being typed. */
+body:has(.composer) .toasts {
+  top: 16px;
+  bottom: auto;
+}
+
+.composer {
+  padding: 0 14px 14px;
+}
+
+.composer-box {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  transition: border-color 0.12s;
+}
+
+.composer-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.composer-box textarea,
+.composer-box textarea:focus-visible {
+  max-height: 34vh;
+  padding: 10px 13px 4px;
+  border: 0;
+  outline: 0;
+  background: none;
+  resize: none;
+}
+
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 6px;
+}
+
+.composer-hint {
+  flex: 1;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+  text-align: right;
+}
+
+.composer .send {
+  width: 34px;
+  min-height: 32px;
+}
+
+.proposal {
+  max-height: 30vh;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border-radius: var(--r-l);
+  background: var(--well);
+  font-size: var(--fs-s);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.proposal > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-2);
+}
+
+.proposal > p span {
+  flex: 1;
+}
+
+.proposal .sources {
+  margin-top: 4px;
+}
+
+.proposal .sources p {
+  -webkit-line-clamp: 2;
+}
+
+.live-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 9px 9px 9px 16px;
+  border-radius: var(--r-l);
+  background: var(--well);
+}
+
+.live-bar p {
+  flex: 1;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+.live-bar p span {
+  display: block;
+}
+
+.live-bar + textarea {
+  max-height: 20vh;
+  margin-top: 8px;
+  color: var(--ink-2);
+  resize: none;
+}
+
+@media (max-width: 860px) {
+  .live {
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .live .page-actions .icon-btn {
+    margin-left: -10px;
+  }
+
+  .live-row + .live-row .talk {
+    border-top: 1px solid var(--line);
+  }
+
+  .live-group {
+    padding: 18px 4px 8px;
+  }
+
+  .live section:first-child .live-group {
+    padding-top: 4px;
+  }
+
+  .live-group + ul {
+    border: 1px solid var(--line);
+    border-radius: var(--r-l);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .live-colleagues {
+    padding: 14px 4px;
+  }
+
+  /* The open conversation takes the whole screen below the top bar. */
+  .live.has-selection {
+    display: flex;
+    height: calc(100dvh - 52px);
+    margin: -20px -16px -40px;
+    background: var(--surface);
+  }
+
+  .live.has-selection .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .live.has-selection .live-notices {
+    margin: 0;
+  }
+
+  .live.has-selection .live-notices > :not(.live-lost) {
+    display: none;
+  }
+
+  .live.has-selection .notice {
+    border-radius: 0;
+  }
+
+  .live-head {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    min-height: 0;
+    padding: 8px 12px 9px 16px;
+  }
+
+  .live-head .back {
+    flex: 1 0 60%;
+    align-items: center;
+    min-height: 30px;
+    margin: 0 0 0 -4px;
+  }
+
+  .live-head .back .count {
+    margin-left: 4px;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .live-head > div {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  body:has(.composer) .toasts {
+    top: 64px;
+  }
+
+  .live-log {
+    padding: 14px 16px 16px;
+  }
+
+  .said-text {
+    max-width: 88%;
+  }
+
+  .composer {
+    padding: 0 10px 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .live-notices .notice {
+    flex-wrap: wrap;
+  }
+
+  .live-notices .notice-text {
+    flex-basis: calc(100% - 40px);
+  }
+
+  .live-notices .btn {
+    margin: 0 0 2px 26px;
+  }
+
+  .composer-hint {
+    visibility: hidden;
+  }
+
+  .composer .send {
+    width: 40px;
+    min-height: 36px;
+  }
+}

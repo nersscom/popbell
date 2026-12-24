@@ -1,0 +1,451 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the rules it compares belong to different parts */
+
+/* ---------------------------------------------------------------- conversations */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.split-list,
+.split-detail {
+  height: calc(100dvh - 148px);
+  min-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.split-list {
+  border-right: 1px solid var(--line);
+}
+
+.split-list .search {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  max-width: none;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.split-list .search .icon {
+  top: 22px;
+  left: 23px;
+}
+
+.split-list .skeleton {
+  padding: 12px;
+}
+
+.split-list .more {
+  padding: 14px;
+}
+
+.talk {
+  display: block;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.talk:hover {
+  background: var(--well);
+  text-decoration: none;
+}
+
+.talk[aria-current] {
+  background: var(--accent-wash);
+}
+
+.talk:focus-visible {
+  outline-offset: -2px;
+}
+
+.talk strong {
+  display: -webkit-box;
+  font-weight: 500;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.talk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.talk-user {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.split-pick {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-3);
+}
+
+/* In live support nobody is chosen at first: the room goes to how a visitor gets here. */
+.live .split-pick {
+  place-items: normal;
+  align-content: start;
+  gap: var(--s-6);
+  height: auto;
+  min-height: 100%;
+  padding: var(--s-7) var(--s-6) var(--s-6);
+  overflow-y: auto;
+}
+
+.live .split-pick > p {
+  text-align: center;
+}
+
+.split-detail article,
+.split-detail > .skeleton,
+.split-detail > .notice {
+  padding: 18px 24px 32px;
+}
+
+.split-back {
+  display: none;
+}
+
+.talk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.talk-head p {
+  font-size: var(--fs-s);
+}
+
+.transcript {
+  display: grid;
+  gap: 18px;
+  max-width: 880px;
+  padding-top: 18px;
+  container-type: inline-size;
+}
+
+.transcript > li > .answer:not(.has-passages),
+.transcript > li > .staff-said {
+  max-width: 620px;
+}
+
+/* The answer, and beside it the passages it rests on, marked as on the visitor's page. Below it on a narrow screen. */
+.has-passages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.passages {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--mark);
+  font-size: var(--fs-s);
+  line-height: 20px;
+}
+
+.passages .cite {
+  margin: 0 4px 0 0;
+}
+
+.passages .cite + :not(.cite) {
+  margin-left: 2px;
+}
+
+.passages blockquote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+@container (min-width: 620px) {
+  .has-passages {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 8fr);
+    gap: var(--s-5);
+  }
+}
+
+.moved {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  /* The label stays whole, the title of the page gives way. */
+  white-space: nowrap;
+}
+
+.moved a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talk-staff {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.split-detail article > .notice {
+  margin-top: 16px;
+}
+
+.transcript .live-line {
+  margin: 0;
+}
+
+.staff-said {
+  max-width: 86%;
+}
+
+.staff-said span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.staff-said p {
+  width: fit-content;
+  padding: 7px 13px;
+  border-radius: 8px 8px 8px 2px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------------- messages */
+
+.letters {
+  container: letters / inline-size;
+}
+
+.letter-head {
+  display: grid;
+  grid-template-columns: 8px minmax(90px, 160px) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: none;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+/* Here the contact matters most: it is read out, typed and called. */
+.is-leads .letter-head {
+  grid-template-columns: 8px minmax(130px, 290px) minmax(0, 1fr) auto;
+  padding-block: 14px;
+}
+
+.letter-head:hover .letter-text,
+.letter-head:hover strong {
+  color: var(--ink);
+}
+
+.letter-head strong {
+  color: var(--ink);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A lead shows its contact nowhere else. */
+.letter-head[aria-expanded="true"] strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.letter-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.letter-head time {
+  font-size: var(--fs-s);
+}
+
+.letter-dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+}
+
+.is-unread .letter-dot {
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.is-unread .letter-head strong,
+.is-unread .letter-text {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.letter-head[aria-expanded="true"] .letter-text {
+  visibility: hidden;
+}
+
+.letter-body {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  padding: 0 18px 18px 38px;
+}
+
+.letter-message {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.letter-body .muted {
+  font-size: var(--fs-s);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The two panes fill the window below whatever stands above them: the page head, and in the trial console a note. So
+ * the field for a reply and the end of a conversation are never below the edge.
+ */
+@media (min-width: 861px) {
+  .shell > main:has(> .talks) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: 26px;
+  }
+
+  .shell > main > .talks {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    min-height: 460px;
+    margin-bottom: 0;
+  }
+
+  .talks > .split {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .talks .split-list,
+  .talks .split-detail {
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .split {
+    display: block;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .split-list,
+  .split-detail {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .split-list {
+    border: 0;
+  }
+
+  .split-list .search {
+    position: relative;
+    margin-bottom: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .split-list .search .icon {
+    top: 12px;
+    left: 11px;
+  }
+
+  .talk-list:empty,
+  .talk-list li:last-child .talk {
+    border: 0;
+  }
+
+  .talk[aria-current] {
+    background: none;
+  }
+
+  .split-pick,
+  .talks:not(.has-selection) .split-detail,
+  .has-selection .page-head,
+  .has-selection .split-list {
+    display: none;
+  }
+
+  .split-detail article,
+  .split-detail > .skeleton,
+  .split-detail > .notice {
+    padding: 0;
+  }
+
+  .talk-list {
+    border: 1px solid var(--line);
+    border-radius: var(--r-l);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .split-back {
+    display: inline-flex;
+  }
+}
+
+/* Where contact and question do not fit in one line, the question gets its own. */
+@container letters (max-width: 680px) {
+  .letter-head,
+  .is-leads .letter-head {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .letter-head time {
+    grid-area: 1 / 3;
+  }
+
+  .letter-head .letter-text {
+    grid-column: 2 / -1;
+  }
+
+  .letter-head[aria-expanded="true"] .letter-text {
+    display: none;
+  }
+}

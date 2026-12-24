@@ -1,0 +1,18 @@
+.machine {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #dccfb9;
+  border-radius: 8px;
+  background: #fbf7ef;
+}
+.on {
+  background: #f6efe2;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+}
+.name {
+  font-size: 17px;
+  font-weight: 600;
+}
