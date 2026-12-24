@@ -206,6 +206,10 @@ export function createAccounts(db: Db, config: Pick<Config, 'adminPassword'>): A
           db.prepare('DELETE FROM admin_sessions WHERE user_id = ?').run(id);
           db.prepare('UPDATE users SET invite_hash = NULL, invite_expires = NULL WHERE id = ?').run(id);
         }
+        if (role === 'owner' && user.role !== 'owner') {
+          // Making the link took no password, because it was not for an owner then.
+          db.prepare('UPDATE users SET invite_hash = NULL, invite_expires = NULL WHERE id = ?').run(id);
+        }
         return find(id);
       });
     },

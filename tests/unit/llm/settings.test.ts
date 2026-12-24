@@ -3,6 +3,7 @@ import { startMockLlm } from '../../../scripts/mock-llm.mjs';
 import { type Db, openDb } from '../../../src/server/db/index.ts';
 import { complete } from '../../../src/server/llm/complete.ts';
 import { eyeTest } from '../../../src/server/llm/eyetest.ts';
+import { LlmError, postJson } from '../../../src/server/llm/http.ts';
 import { createLlm } from '../../../src/server/llm/index.ts';
 import type { LlmInput } from '../../../src/shared/api.ts';
 import { type Handler, openAiChunks, startUpstream, writeInPieces } from '../chat/upstream.ts';
@@ -91,6 +92,23 @@ describe('the prep model', () => {
     restarted.configure({ provider: 'none', prep: { separate: false } });
     restarted.configure({ provider: 'none', prep: { separate: true, provider: 'anthropic' } });
     expect(restarted.describe().prep.hasApiKey).toBe(false);
+  });
+
+  it('refuses a key that was pasted with a line break, and never shows one', async () => {
+    const llm = start();
+    expect(() => llm.configure({ ...ANSWERS, apiKey: 'sk-first-half\nsecond-half' })).toThrow(/line break/);
+    expect(llm.configure({ ...ANSWERS, apiKey: ` ${KEY}\n` }).hasApiKey).toBe(true);
+    // From the environment, or stored by an earlier release.
+    const apiKey = 'sk-first-half\nsecond-half';
+    const request = {
+      url: 'http://127.0.0.1:9/',
+      headers: { authorization: `Bearer ${apiKey}` },
+      body: {},
+      apiKey,
+    };
+    const error = (await postJson(request, 5_000).catch((err) => err)) as LlmError;
+    expect(error).toBeInstanceOf(LlmError);
+    expect(error.detail).not.toMatch(/half/);
   });
 
   it('never sends a key to another host', () => {

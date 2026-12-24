@@ -35,7 +35,7 @@ Conventions:
 | `/v1/say` | `{token, text, clientId, page, pow?}` | `{message}`. Sends a message to staff, up to 2,000 characters, or as many as a question may have if that is more |
 | `/v1/typing` | `{token}` | `{ok:true}`. The visitor is typing |
 | `/v1/live` | `{token, after?, watch?}` | SSE with the messages of a conversation with staff |
-| `/v1/reset` | `{token}` | `{ok:true}`. Deletes this conversation |
+| `/v1/reset` | `{token}` | `{ok:true}`. Deletes this conversation. A signed-in user who is blocked gets 429, and the conversation stays |
 | `/v1/identify` | `{token, identity, fromLink?}` | `{token}`, which replaces the old one, see [Signed-in visitors](#signed-in-visitors). `fromLink: true` says that the identity came with a link: it is refused with 401 when the conversation has begun without an identity |
 
 `page` is `{url, title, headings?, excerpt?, selection?, vars?}`. It comes from the browser. The text is used only for the answer at hand; `url` and `title` are kept with the conversation.
@@ -185,7 +185,7 @@ Every account has a role, which is checked with every request. Without permissio
 | `POST /invitation` `{code}`, `POST /join` `{code, password}` | Without signing in. Look at an invitation, `{login, name, role}`; set the password and sign in, after which the code no longer works |
 | `GET /users`, `POST /users` | Owners only. The members; invite one with `{login, name?, role, password?}`, which returns `{user, code, expiresAt}` |
 | `PATCH` `DELETE /users/:id` | Owners only. `PATCH {login?, name?, role?, disabled?, password?}`. Whoever is disabled or removed is signed out at once |
-| `POST /users/:id/invite` | Owners only. `{password?}`, returns a new `{user, code, expiresAt}`, also to reset a password. Earlier codes stop working |
+| `POST /users/:id/invite` | Owners only. `{password?}`, returns a new `{user, code, expiresAt}`, also to reset a password. Earlier codes stop working, and so do all codes of an account that is made an owner |
 | `GET /audit?limit=&offset=` | Owners only. What was done by whom, kept for 180 days |
 | `GET /sites`, `POST /sites` | List; create with `{name, baseUrl, allowedOrigins?, settings?}` |
 | `GET` `PATCH` `DELETE /sites/:id` | Read, change in part, delete. `settings.behavior.timeZone` is the IANA name of a time zone, such as `America/New_York`, and decides which date the model is told. Empty stands for the time zone of the server process, and an unknown name is refused with 400. Daily limits always count in UTC |
@@ -211,7 +211,7 @@ Every account has a role, which is checked with every request. Without permissio
 | `POST /prep/items/:id/settle` | `{option}` chooses one of the suggested answers, counted from 0, or `{answer}` gives one in your own words. It is published as an FAQ entry written by a person and takes no model |
 | `POST /prep/items/:id/ignore` `{ignored}` | Ignore or restore. Ignoring withdraws the answer by AI, and the question does not come up again |
 | `POST /sites/:id/prep/sources` `{origin, accept}` | Accepting adds it to `behavior.sources` and starts reading it. A source that was turned down is not suggested again |
-| `GET /sites/:id/conversations?filter=&q=&limit=&offset=` | `filter`: `all` `unanswered` `negative` `interested` (asked about prices, custom orders or stock) |
+| `GET /sites/:id/conversations?filter=&q=&limit=&offset=` | `filter`: `all` `unanswered` `negative` `interested` (seems to ask about prices, custom orders or stock, guessed from the words) |
 | `GET` `PATCH` `DELETE /conversations/:id` | `PATCH {blocked}` blocks or unblocks. `channel` is where the visitor is, and `user` is the visitor who is signed in, `{id, name}`, or `null` |
 | `GET /live` | Staff who are available and the conversations going on: `{available, staff, conversations}` |
 | `PUT /live/available` | `{on}`, whether you take conversations |
@@ -222,7 +222,7 @@ Every account has a role, which is checked with every request. Without permissio
 | `POST /conversations/:id/draft` | `{text, sources}`: a reply drafted from the knowledge base, at most 10 times a minute for each person. An empty `text` means that nothing was found |
 | `GET /sites/:id/gaps?status=open` | Unanswered questions |
 | `PATCH /gaps/:id` `{status}`, `POST /gaps/:id/answer` `{answer}` | Change the status; answer it, which creates an FAQ entry |
-| `GET /sites/:id/contacts?kind=`, `PATCH` `DELETE /contacts/:id` | Contact details left by visitors. `kind`: `all` (default) `leads` `messages`; `lead` says for each which one it is. `PATCH {read}`, which for a lead means that somebody has got in touch |
+| `GET /sites/:id/contacts?kind=`, `PATCH` `DELETE /contacts/:id` | Contact details left by visitors. `kind`: `all` (default) `leads` `messages`; `lead` says for each which one it is, guessed from the words of the question. `PATCH {read}`, which for a lead means that somebody has got in touch |
 | `GET /sites/:id/conversations/export?format=csv\|json&filter=&from=&to=` | Download conversations. `from` and `to` are UTC days, `YYYY-MM-DD`. It contains the conversations with a matching message in this time, each one in full. The last columns of the CSV are `channel`, `user_id`, `user_name`. Its times are in the time zone of the website; in JSON they are UTC |
 | `GET /sites/:id/contacts/export?format=csv\|json&kind=` | Download leads and messages, `kind` as above. The CSV has a column `lead` |
 | `GET /sites/:id/faqs/export` | Download the FAQ as CSV, which can be imported as it is |
@@ -265,7 +265,7 @@ With a notification address in `settings.behavior.webhookUrl`, the server sends 
 
 If the address belongs to a group bot of one of these tools, it gets the text message format of that tool instead, and the content is the `text` from above: WeCom (`qyapi.weixin.qq.com`), DingTalk (`oapi.dingtalk.com`), Feishu and Lark (`open.feishu.cn`, `open.larksuite.com`) and Slack (`hooks.slack.com`).
 
-- `contact.lead` is `true` for a lead: the visitor left it after asking about prices, custom orders, stock or a trial. `text` says that it is a new lead.
+- `contact.lead` is `true` for a lead: the visitor left it after asking about prices, custom orders, stock or a trial. That the visitor may want to buy is a guess from the words of the question, so do not decide anything by it alone. `text` says that it is a new lead, and that this is a guess.
 - `human.waiting` is sent once for each conversation at most.
 - Each website sends at most 8 a minute of every event. Only `contact.created` to an address that is not a group bot has no limit.
 - The links to the console need `POPBELL_PUBLIC_URL`. Without it, `url` is `null` and `text` has no link.

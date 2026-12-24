@@ -63,7 +63,7 @@ What they leave is listed under “Leads” in the console, together with the qu
 
 Before you rely on it:
 
-- Whether someone may want to buy is decided by the words in the question. No model is called and no tokens are used. Buyers who put it differently are missed, and people who ask about a price out of curiosity see the field too.
+- A lead, and “May buy” next to a conversation, is a guess and not a fact. It is made from the words in the question, without a model and without tokens. In our own test with 156 questions that the rules had not been written for, it recognised about six in ten of the buyers and took 2 of 82 other questions for buyers. People who ask about a price out of curiosity are counted too. Read what the visitor wrote before you get in touch, and don't let a program decide anything about a visitor by this mark alone.
 - Leads are kept as long as conversations, 90 days by default, and then deleted. Export those you want to follow up for longer.
 - The field says “Used only to answer this enquiry.” To send offers later, you need the visitor's consent for that.
 

@@ -14,7 +14,10 @@ const COPIED = [
   'integrations/**',
   'docs/**',
   'start.sh',
-  'docker-compose*.yml',
+  // Each by its name: docker-compose.override.yml belongs to whoever runs the server and may hold keys.
+  'docker-compose.yml',
+  'docker-compose.browser.yml',
+  'docker-compose.https.yml',
   '.env.example',
   'README*.md',
   'CHANGELOG.md',

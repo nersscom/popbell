@@ -13,6 +13,7 @@ import { indexWords, type LongText } from './knowledge/documents.ts';
 import { type Markup, readMarkup } from './knowledge/fetcher.ts';
 import { createLogger } from './log.ts';
 import { closeInterruptedAnswers, startMaintenance } from './maintenance.ts';
+import { removeBackupLeftovers } from './routes/admin-export.ts';
 import { createAdminAuth } from './security/admin-auth.ts';
 import { CHECK_CONNECTIONS_MS, limitConnections } from './security/connections.ts';
 import { seedSite } from './seed.ts';
@@ -78,6 +79,7 @@ async function main(): Promise<void> {
   await listen(server, config);
   // Only now is it certain that no other copy is still writing answers.
   closeInterruptedAnswers(db);
+  removeBackupLeftovers(config.dataDir);
   const shipped = [...(config.website ? [WEBSITE] : []), ...(config.demo ? DEMOS : [])];
   for (const site of shipped) await seedSite(services, site);
   console.log(welcome(services, auth.setupToken, server));

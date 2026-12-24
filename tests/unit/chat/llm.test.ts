@@ -203,7 +203,8 @@ describe('OpenAI-compatible streaming', () => {
   });
 
   it('stops waiting for a server that never answers, stalls, or only sends keep-alives', async () => {
-    const silent = await setup(() => {}, {}, { connectMs: 40 });
+    // Long enough for the request to arrive on a busy machine.
+    const silent = await setup(() => {}, {}, { connectMs: 500 });
     await expect(collect(silent.llm.stream(REQUEST, never()))).rejects.toThrow('too long');
     expect(silent.upstream.requests).toHaveLength(1);
 

@@ -6,7 +6,8 @@ import type { Services } from './contracts.ts';
 import { tx } from './db/index.ts';
 import { extractHtml } from './knowledge/extract.ts';
 import { normalizeUrl } from './knowledge/url.ts';
-import { insertFaq } from './routes/admin-faqs.ts';
+import type { insertFaq } from './routes/admin-faqs.ts';
+import { type Place, updateShipped } from './shipped.ts';
 import { applySettings } from './site-settings.ts';
 
 export interface OwnSite {
@@ -34,7 +35,7 @@ export async function seedSite(services: Services, own: OwnSite): Promise<void> 
   const home = origin + own.path;
 
   const existing = sites.get(own.id);
-  const quoted: { id: string; file: string; heading: string; quote: string }[] = [];
+  const quoted: Place[] = [];
   if (!existing) {
     tx(db, () => {
       // Inserted directly because SiteStore.create chooses its own id.
@@ -48,10 +49,7 @@ export async function seedSite(services: Services, own: OwnSite): Promise<void> 
         JSON.stringify(applySettings({}, own.settings)),
         Date.now(),
       );
-      for (const faq of own.faqs) {
-        const { id } = insertFaq(db, own.id, faq);
-        if (faq.from) quoted.push({ id, ...faq.from });
-      }
+      quoted.push(...updateShipped(db, sites, sites.get(own.id)!, own, true).places);
     });
     knowledge.bumpVersion(own.id);
   } else if (existing.baseUrl !== home) {
@@ -70,6 +68,15 @@ export async function seedSite(services: Services, own: OwnSite): Promise<void> 
         .prepare("SELECT id FROM faqs WHERE site_id = ? AND question = ? AND evidence <> '[]'")
         .get(own.id, question) as { id: string } | undefined;
       if (kept && from) quoted.push({ id: kept.id, ...from });
+    }
+  }
+
+  if (existing) {
+    const { places, changed } = tx(db, () => updateShipped(db, sites, sites.get(own.id)!, own, false));
+    quoted.push(...places);
+    if (changed) {
+      knowledge.bumpVersion(own.id);
+      log.info('Answers and settings that come with the program are up to date', { site: own.name });
     }
   }
 

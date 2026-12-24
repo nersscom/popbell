@@ -544,6 +544,22 @@ describe('invitations', () => {
     expect(await status(new Client(app).send('POST', 'join', { code: third, password: PASSWORD }))).toBe(404);
   });
 
+  it('end when the account is made an owner, because making them took no password', async () => {
+    const { app, owner, invite } = await start();
+    const { code: first, user } = await invite('eve', 'editor');
+    await new Client(app).signIn('join', { code: first, password: 'eve password' });
+    const { code } = await owner.ok<Invitation>('POST', `users/${user.id}/invite`, {});
+    await owner.ok('PATCH', `users/${user.id}`, { role: 'agent' });
+    const known = () => status(new Client(app).send('POST', 'invitation', { code }));
+    expect(await known()).toBe(200);
+    await owner.ok('PATCH', `users/${user.id}`, { role: 'owner', password: PASSWORD });
+    expect(await known()).toBe(404);
+    expect(await status(new Client(app).send('POST', 'join', { code, password: 'other password' }))).toBe(
+      404,
+    );
+    expect(await status(login(app, { login: 'eve', password: 'eve password' }))).toBe(200);
+  });
+
   it('also give a new password to someone who forgot the old one', async () => {
     const { app, owner, add, actions } = await start();
     const ada = await add('ada', 'agent');

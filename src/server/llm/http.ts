@@ -187,7 +187,7 @@ class Scope {
   }
 
   /** Turns network failures into LlmError and keeps the abort reason. */
-  async guard<T>(work: Promise<T>, connected = true): Promise<T> {
+  async guard<T>(work: Promise<T>, connected = true, apiKey = ''): Promise<T> {
     try {
       return await work;
     } catch (err) {
@@ -195,7 +195,8 @@ class Scope {
       const cause = ((err as Error).cause ?? err) as NodeJS.ErrnoException;
       throw new LlmError(
         connected ? 'The model service closed the connection' : 'The model service could not be reached',
-        String(cause.message).slice(0, 200),
+        // A key that cannot be sent is quoted in the error.
+        scrub(String(cause.message), apiKey),
         { retryable: true, free: NOT_SENT.has(cause.code ?? '') },
       );
     }
@@ -225,6 +226,7 @@ async function send(req: HttpRequest, scope: Scope, connectMs: number): Promise<
       redirect: 'manual',
     }),
     false,
+    req.apiKey,
   );
   if (res.ok) return res;
   const retryAfter = Number(res.headers.get('retry-after')) * 1000 || 0;

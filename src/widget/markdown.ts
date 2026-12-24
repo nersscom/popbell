@@ -51,10 +51,24 @@ const MAX_DEPTH = 5;
 const MAX_FILLED = 1000;
 
 const FENCE = /^ {0,3}(```+|~~~+)\s*([\w+#.-]{0,20})/;
-const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*$/;
+// What ends a heading or a table row is cut off by hand: as part of a pattern, a long run of spaces takes seconds.
+const HEADING = /^ {0,3}(#{1,6})\s+(.*)/;
 const RULE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
 const ITEM = /^( {0,12})([-*+•]|\d{1,4}[.)、])(?:\s+|$)(.*)$/;
-const TABLE_RULE = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
+
+const isTableRule = (line: string): boolean =>
+  /^[\s|:-]+$/.test(line) &&
+  line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .every((cell) => /^:?-+:?$/.test(cell.trim()));
+
+function headingText(text: string): string {
+  let end = text.length;
+  while (text[end - 1] === '#') end--;
+  return text.slice(0, end).trim();
+}
 
 const el = (tag: Tag, children: MdNode[] = []): MdElement => ({ tag, children });
 
@@ -108,7 +122,7 @@ function blocks(lines: string[], opts: MdOptions, depth: number, live: boolean):
 
     const heading = HEADING.exec(line);
     if (heading) {
-      out.push(el(heading[1]!.length < 3 ? 'h3' : 'h4', inline(heading[2]!, opts, isLast)));
+      out.push(el(heading[1]!.length < 3 ? 'h3' : 'h4', inline(headingText(heading[2]!), opts, isLast)));
       i++;
       continue;
     }
@@ -122,7 +136,7 @@ function blocks(lines: string[], opts: MdOptions, depth: number, live: boolean):
     if (
       line.includes('|') &&
       i + 1 < lines.length &&
-      TABLE_RULE.test(lines[i + 1]!) &&
+      isTableRule(lines[i + 1]!) &&
       lines[i + 1]!.includes('-')
     ) {
       const head = cells(line);

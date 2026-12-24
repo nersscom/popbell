@@ -102,6 +102,7 @@ const TEXTS = {
   zh: {
     colon: '：',
     lead: '新线索',
+    guess: '是否想买是系统按用词推测的，请以访客的原话为准。',
     waiting: '有访客在等人工客服',
     page: '页面：',
     open: '打开：',
@@ -119,6 +120,7 @@ const TEXTS = {
   en: {
     colon: ': ',
     lead: 'New lead',
+    guess: 'That this visitor may want to buy is a guess from their words. Go by what they wrote.',
     waiting: 'A visitor is waiting for a person',
     page: 'Page: ',
     open: 'Open: ',
@@ -204,6 +206,7 @@ export function createWebhook({ config, log }: Pick<Services, 'config' | 'log'>)
         `${site.name}${words.colon}${contact.lead ? `${words.lead} ` : ''}${quoted(contact.contact)}`,
         quoted(contact.name),
         quoted(contact.message),
+        contact.lead && words.guess,
         contact.pageUrl,
         url && words.open + url,
       ];

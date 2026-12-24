@@ -84,6 +84,23 @@ describe('the release bundle', () => {
     expect(paths.filter((path) => /^(\.env|data|src|tests|node_modules)(\/|$)/.test(path))).toEqual([]);
   });
 
+  it('leaves out the Compose file of whoever packs it', () => {
+    const app = join(place, 'own');
+    mkdirSync(app);
+    for (const file of ['Dockerfile', 'package.json', 'docker-compose.yml', 'docker-compose.https.yml'])
+      cpSync(file, join(app, file));
+    writeFileSync(join(app, 'docker-compose.override.yml'), 'services: {}\n');
+    const before = process.cwd();
+    process.chdir(app);
+    try {
+      const paths = [...bundleFiles().keys()];
+      expect(paths).toContain('docker-compose.https.yml');
+      expect(paths).not.toContain('docker-compose.override.yml');
+    } finally {
+      process.chdir(before);
+    }
+  });
+
   it('unpacks with tar, and is the same archive each time', () => {
     const files = new Map([
       ['start.sh', Buffer.from('#!/bin/sh\n')],

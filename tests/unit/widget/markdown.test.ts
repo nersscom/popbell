@@ -135,6 +135,14 @@ describe('hostile input', () => {
     );
   });
 
+  it('takes no time for long runs of spaces in a line', () => {
+    const spaces = ' '.repeat(38_000);
+    const start = cpuTime();
+    for (const text of [`# a${spaces}b`, `a|b\n${spaces}x`, `a|b\n-${spaces}x`, `a|b\n|-|-${spaces}x`])
+      for (const live of [false, true]) parse(text, live);
+    expect(cpuTime() - start).toBeLessThan(500);
+  });
+
   it('stays fast and shallow on pathological text', () => {
     const start = cpuTime();
     for (const unit of [

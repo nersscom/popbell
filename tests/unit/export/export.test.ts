@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../src/server/app.ts';
 import { type Db, openDb } from '../../../src/server/db/index.ts';
 import { csvLine, faqCsvLine, parseCsv, parseFaqCsv } from '../../../src/server/routes/admin-csv.ts';
+import { removeBackupLeftovers } from '../../../src/server/routes/admin-export.ts';
 import { createAdminAuth } from '../../../src/server/security/admin-auth.ts';
 import type { AdminFaq, AdminMe, AdminSite, BackupCheck } from '../../../src/shared/api.ts';
 import { testServices } from '../core/helpers.ts';
@@ -336,6 +337,8 @@ describe('a CSV line', () => {
     "a\n'- b\n- c(1)\n'- d|e;- f",
     "'=1+1",
     'ordinary; text\twith = and -',
+    '＝1+1',
+    '\u200b=1+1',
   ];
 
   it('starts no formula where a spreadsheet splits at semicolons or tabs instead', () => {
@@ -349,6 +352,12 @@ describe('a CSV line', () => {
     // Lists are common in answers, and only with one of these characters can a line of one do any harm.
     expect(csvLine(['a：\n- 一\n- 二; 三'])).toBe('"a：\n- 一\n- 二; 三"\r\n');
     expect(csvLine(["a\n- cmd|' /C calc'!A0"])).toBe(`"a\n'- cmd|' /C calc'!A0"\r\n`);
+  });
+
+  it('protects a cell that begins with spaces, invisible or full-width characters', () => {
+    for (const text of [' =1+1', '\u200b=1+1', '\u00a0@x', '＝1+1', ' ＋1'])
+      expect(parseCsv(csvLine([text]))[0]![0]).toBe(`'${text}`);
+    expect(csvLine([' plain = text'])).toBe('" plain = text"\r\n');
   });
 
   it('gives the import back the same text', () => {
@@ -570,6 +579,9 @@ describe('backup', () => {
         writeFileSync(join(dir, name), 'x');
       }
     });
+    // Another console on the same folder, as the trial has one, must not touch a copy that is being written.
+    expect(leftovers(s.dataDir)).toHaveLength(2);
+    removeBackupLeftovers(s.dataDir);
     expect(leftovers(s.dataDir)).toEqual([]);
     expect(readdirSync(s.dataDir)).toContain('backup.db');
   });

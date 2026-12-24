@@ -271,8 +271,10 @@ export function widgetRoutes(services: Services): Hono {
 
   app.post('/reset', async (c) => {
     const body = await readBody(c);
-    const { site, session } = visitorOf(c, body);
+    const { site, session, blocked, signedIn } = visitorOf(c, body);
     guard.admit('action', site, ipHash(c));
+    // The block of a signed-in user is kept with their conversations: without them it would be gone.
+    input.refuseBlocked(blocked && signedIn);
     const answer = runningAnswer(db, session.id);
     if (answer) chat.stop(session, answer);
     db.prepare('DELETE FROM sessions WHERE id = ?').run(session.id);

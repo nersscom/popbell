@@ -53,7 +53,64 @@ Can you make a custom size?
 Do you offer customization?
 Can I get a free trial?
 I want to book a demo
-Could you send me a free sample?`.split('\n');
+Could you send me a free sample?
+这个怎么卖
+大概要多少
+一个月多少
+能再低点吗
+双十二有活动吗
+企业版和专业版差多少
+我想装一套
+能给个方案吗
+能上门看看吗
+想找你们做个官网
+有销售可以聊聊吗
+开通要多少
+支持货到付款吗
+来两台
+现在下单什么时候能到
+黑色还有吗
+哪里可以看到实物
+能体验一下吗
+续费多少
+怎么办理
+想订个包间
+what are your rates?
+how do I get one?
+we need 50 of these
+do you ship to Canada?
+who can I talk to about a partnership?
+is there a sale on?
+how do I upgrade to the paid plan?
+do you have size 42?
+can you build something like this for us?
+can I reserve a table for Saturday?
+what's the minimum I have to order?
+这个多少钱
+你们家套餐咋收费的
+周六晚上还有包间吗，8个人
+可以先体验一节私教课吗
+代理加盟怎么谈
+交期多久 我们下个月要用
+可以支付宝付吗 我现在想下单
+这辆车能试驾吗
+去日本的跟团游还有名额吗
+婚礼摄影还能接五月的单吗
+链接发我一下 我要拍
+运费多少 我打算多买几件
+生日蛋糕明天能做好吗 要8寸的
+how much is it
+can I try it before committing
+we're looking to become a reseller, who do I talk to
+can I schedule a test drive
+how much for a gym membership
+looking for invisalign, roughly what am i looking at
+is there a cheaper tier for nonprofits
+where do I checkout
+are you taking on new clients
+thinking about switching from our current provider, what would it cost for 50 seats
+想order五十套 有bulk discount吗
+你们接不接小批量打样`.split('\n');
 const OTHERS = `保修多久
 烘 200 克要几分钟
 退货运费多少钱
@@ -91,7 +148,59 @@ Is dark mode available?
 How do I quote a message?
 Where is the sample code?
 What are your opening hours?
-Which customers do you have?`.split('\n');
+Which customers do you have?
+这个怎么用
+要多少克豆子
+有多少种颜色
+怎么开通通知
+付款失败怎么办
+运费险怎么理赔
+怎么取消会员
+怎么联系客服
+几点关门
+这个方案有什么缺点
+还有别的办法吗
+体验不好怎么反馈
+免费版的数据保存多久
+位置怎么调
+快递到哪了
+能看看我的订单吗
+What size is it?
+How do I cancel my plan?
+Is there a manual available?
+Can I try another browser?
+I need help with setup
+What rate limit does the API have?
+Is it free of BPA?
+Where is my package?
+订单号在哪里看
+付款成功了但订单显示未支付
+我要取消明天的预约
+wifi密码是多少
+公司是哪年成立的
+登录不上去 一直说验证码错误
+支持mac系统吗
+上次修完又坏了
+结业证书啥时候发
+付款页面一直转圈我上周那单到底扣钱没
+少发了一件
+我的车保养提醒灯亮了是啥意思
+你好
+how do I reset my password
+my payment failed on the renewal and now I'm locked out
+what time do you open
+i left my jacket at your restaurant yesterday
+is there a manual online
+how to export my data
+it arrived damaged
+when will my test results be ready
+the pricing page wont load
+can I change the shipping address on an order I placed this morning
+do you have a newsletter
+are you a bot
+do you allow dogs in the lobby
+pro版的dark mode在哪里开
+How do I reserve disk space?`.split('\n');
 
 describe('buying interest', () => {
   it.each(BUYERS)('is recognised: %s', (text) => expect(showsInterest(text)).toBe(true));

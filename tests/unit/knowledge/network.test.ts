@@ -155,6 +155,19 @@ describe('requests of a page in the browser', () => {
     expect(net.quietFor()).toBeLessThan(1000);
   });
 
+  it('sends no more than a real page needs to', async () => {
+    const { ask, asked } = network();
+    const long = 'x'.repeat(20_000);
+    expect((await ask(`https://a.example/?q=${long}`, 'Fetch')).method).toBe('Fetch.failRequest');
+    expect((await ask('https://a.example/', 'Fetch', { headers: { 'X-Data': long } })).method).toBe(
+      'Fetch.failRequest',
+    );
+    expect(asked).toEqual([]);
+    expect((await ask('https://a.example/', 'Fetch', { headers: { 'X-Data': 'x' } })).method).toBe(
+      'Fetch.fulfillRequest',
+    );
+  });
+
   it('never has more than six requests under way', async () => {
     let running = 0;
     let most = 0;

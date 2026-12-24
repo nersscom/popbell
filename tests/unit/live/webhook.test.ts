@@ -141,8 +141,8 @@ describe('the webhook', () => {
     webhook.contactCreated(site, { ...CONTACT, lead: true }, 'zh');
     webhook.contactCreated(site, { ...CONTACT, lead: true, name: '', pageUrl: null }, 'en');
     expect(bodies().map(({ text }) => text.content)).toEqual([
-      '示例商店：新线索 “wang@example.cn”\n“王小明”\n“请回电”\nhttps://shop.example.com/a\n打开：https://popbell.example.com/admin/#/sites/site_1/leads',
-      '示例商店: New lead “wang@example.cn”\n“请回电”\nOpen: https://popbell.example.com/admin/#/sites/site_1/leads',
+      '示例商店：新线索 “wang@example.cn”\n“王小明”\n“请回电”\n是否想买是系统按用词推测的，请以访客的原话为准。\nhttps://shop.example.com/a\n打开：https://popbell.example.com/admin/#/sites/site_1/leads',
+      '示例商店: New lead “wang@example.cn”\n“请回电”\nThat this visitor may want to buy is a guess from their words. Go by what they wrote.\nOpen: https://popbell.example.com/admin/#/sites/site_1/leads',
     ]);
   });
 

@@ -14,6 +14,8 @@ export type Fetch = (url: string, options?: SafeFetchOptions) => Promise<SafeFet
 const MAX_REQUESTS = 250;
 const MAX_FILE = 10_000_000;
 const MAX_BYTES = 40_000_000;
+/** Address and headers of one request. A script on the page writes them, and could send any amount that way. */
+const MAX_SENT = 16_000;
 const PARALLEL = 6;
 const FILE_TIMEOUT = 10_000;
 const MAX_CACHE = 30_000_000;
@@ -128,6 +130,7 @@ export function createNetwork(
         .map(([name, value]) => [name.toLowerCase(), value] as const)
         .filter(([name]) => !NOT_SENT.has(name)),
     );
+    if (JSON.stringify([url, headers]).length > MAX_SENT) throw new Error('This request is too long');
     const isShared = method === 'GET' && (resourceType === 'Script' || resourceType === 'Stylesheet');
     // Whether a script may be used can depend on the website that asks.
     const key = `${headers.origin ?? headers.referer?.split('/', 3).join('/')} ${url}`;

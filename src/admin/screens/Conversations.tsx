@@ -81,6 +81,7 @@ export function Conversations({ site, rest }: { site: AdminSite; rest: string[] 
         <div class="split">
           <div class="split-list">
             <SearchField value={query} onInput={setQuery} placeholder={c.search} />
+            {filter === 'interested' && <p class="hint">{t.value.leads.interestedHint}</p>}
             <ErrorNotice error={list.error} retry={list.reload} />
             {!list.items && list.loading && <Skeleton />}
             {list.items?.length === 0 && <p class="no-match">{c.noMatch}</p>}
@@ -152,7 +153,13 @@ function ExportConversations(props: {
       />
       <Choice
         label={e.filter}
-        hint={props.searching ? e.searchIgnored : undefined}
+        hint={
+          props.searching
+            ? e.searchIgnored
+            : filter === 'interested'
+              ? t.value.leads.interestedHint
+              : undefined
+        }
         value={filter}
         options={{
           all: c.all,
@@ -180,7 +187,7 @@ function TalkLink({ site, item, active }: { site: AdminSite; item: AdminConversa
         {item.user && <span class="talk-user">{item.user.name || item.user.id}</span>}
         {item.channel !== 'web' && <span>{t.value.shell.channel[item.channel]}</span>}
         <span>{c.count(item.messages)}</span>
-        {item.interested && <span>{t.value.leads.interested}</span>}
+        {item.interested && <span title={t.value.leads.interestedHint}>{t.value.leads.interested}</span>}
         {item.unanswered > 0 && <span class="is-warn">{c.unansweredBadge(item.unanswered)}</span>}
         {item.negative > 0 && <span class="is-warn">{c.negativeBadge(item.negative)}</span>}
         {item.blocked && <span class="is-urgent">{c.blocked}</span>}

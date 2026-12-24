@@ -50,6 +50,15 @@ export function insertFaq(db: Db, siteId: string, faq: FaqRow, enabled = true): 
   return toFaq(find(db, id));
 }
 
+/** The caller must bump the knowledge version. */
+export function deleteFaq(db: Db, id: string): void {
+  // Whoever deletes an answer does not want it back after the next preparation.
+  db.prepare(
+    "UPDATE prep_items SET status = 'ignored', step = NULL, updated_at = ? WHERE faq_id = ? AND status = 'answered'",
+  ).run(Date.now(), id);
+  db.prepare('DELETE FROM faqs WHERE id = ?').run(id);
+}
+
 export function faqRoutes(services: Services): Hono<AdminEnv> {
   const { db, knowledge } = services;
   const app = new Hono<AdminEnv>();
@@ -134,13 +143,7 @@ export function faqRoutes(services: Services): Hono<AdminEnv> {
 
   app.delete('/faqs/:id', (c) => {
     const row = find(db, c.req.param('id'));
-    tx(db, () => {
-      // Whoever deletes an answer does not want it back after the next preparation.
-      db.prepare(
-        "UPDATE prep_items SET status = 'ignored', step = NULL, updated_at = ? WHERE faq_id = ? AND status = 'answered'",
-      ).run(Date.now(), row.id);
-      db.prepare('DELETE FROM faqs WHERE id = ?').run(row.id);
-    });
+    tx(db, () => deleteFaq(db, row.id));
     knowledge.bumpVersion(row.siteId);
     return c.json<OkResponse>({ ok: true });
   });

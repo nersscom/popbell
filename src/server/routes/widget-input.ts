@@ -12,6 +12,14 @@ export const MAX_BODY = 32 * 1024;
 
 type Json = Record<string, unknown>;
 
+/** Who sends a request inside a conversation. */
+interface Visitor {
+  site: Site;
+  session: VisitorSession;
+  blocked: boolean;
+  signedIn: boolean;
+}
+
 export const badRequest = (message: string) => new HttpError(400, 'bad_request', message);
 
 /** Reads what a widget sends: who asks, for which site, from which page. Nothing in it is trusted. */
@@ -62,7 +70,7 @@ export function createVisitorInput(services: Services) {
   }
 
   /** For requests inside a conversation. The token decides which one, never an id in the body. */
-  function visitorOf(c: Context, body: Json): { site: Site; session: VisitorSession; blocked: boolean } {
+  function visitorOf(c: Context, body: Json): Visitor {
     const found = findVisitor(text(body.token, 300));
     if (!found) throw new HttpError(401, 'invalid_token', 'This conversation has ended');
     if (!allows(c, found.site, visitorOrigin(c))) throw originError();
@@ -77,7 +85,7 @@ export function createVisitorInput(services: Services) {
       .prepare('SELECT blocked, user_id AS userId FROM sessions WHERE id = ? AND site_id = ?')
       .get(session.id, site.id) as { blocked: number; userId: string | null } | undefined;
     if (!row || guard.userMark(row.userId) !== session.user) return null;
-    return { site, session, blocked: row.blocked === 1 };
+    return { site, session, blocked: row.blocked === 1, signedIn: row.userId !== null };
   }
 
   /**

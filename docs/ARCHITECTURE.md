@@ -34,6 +34,7 @@ Staff ────────────  /admin ───────►│ a
 | `src/widget/` | The widget and the chat page, without a framework |
 | `src/admin/` | The console, with Preact |
 | `src/server/seed.ts`, `demo.ts`, `website.ts` | Websites that the server brings along: they are read from its own files, with a few FAQ entries |
+| `src/server/shipped.ts` | Brings the answers and settings of those websites up to the installed release, and leaves alone what the owner has changed, switched off or deleted |
 | `src/server/trial/` | The trial console at `/try/`, and the examples it shows |
 | `demo/` | The demo website, in English at `/demo/` and in Chinese at `/demo/zh/` |
 | `website/` | The website of this project, <https://popbell.nerss.dev> |
@@ -116,7 +117,7 @@ Images and PDF pages with almost no text go to the prep model (`knowledge/pictur
 
 ## Leads
 
-- `chat/interest.ts` decides by the words used whether a visitor may want to buy, without an LLM. That costs no tokens and no time, and it works just as well when the answer comes from the FAQ, the cache or a quoted passage. Questions after a purchase, such as returns, repairs and the state of an order, are left out. The price is that visitors who put it differently are missed.
+- `chat/interest.ts` decides by the words used whether a visitor may want to buy, without an LLM. That costs no tokens and no time, and it works just as well when the answer comes from the FAQ, the cache or a quoted passage. Questions after a purchase, such as returns, repairs and the state of an order, are left out. The price is that visitors who put it differently are missed: of questions that the rules were not written for, they recognise about six in ten.
 - The assistant answers first, and then the widget shows the field below the answer. It asks once in a conversation, which is recorded in `messages.interest`, and again only when a later question of this kind has no answer and no contact details have been left. It does not ask after questions that have nothing to do with the website.
 - Contact details in a question are recognised only on the server (`chat/contact.ts`), because older versions of Safari and WeChat cannot parse the regular expressions this takes. What was found goes back to the visitor with `done` to fill in the field, and is not stored separately.
 - Leads and messages are in the same table, `contacts`, and `lead` tells them apart. The server decides that from the conversation and does not believe what the client says. Both are deleted after the same number of days as conversations.

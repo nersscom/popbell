@@ -165,6 +165,18 @@ describe('signed-in visitors', () => {
     expect((await world.ask(await signIn(await world.visit()), '在吗')).status).toBe(200);
   });
 
+  it('does not let a blocked user delete the block with the conversation', async () => {
+    const token = await signIn(await world.visit());
+    await world.ask(token, '几天内可以退货');
+    const id = String(world.sessionOf(token).id);
+    await owner.ok('PATCH', `conversations/${id}`, { blocked: true });
+    expect((await world.call('reset', { token })).status).toBe(429);
+    expect((await world.ask(await signIn(await world.visit()), '在吗')).status).toBe(429);
+    // Staff still find the conversation, and with it the way to lift the block.
+    await owner.ok('PATCH', `conversations/${id}`, { blocked: false });
+    expect((await world.call('reset', { token })).status).toBe(200);
+  });
+
   it('does not unblock a conversation by signing in', async () => {
     const guest = await world.visit();
     await world.ask(guest, '几天内可以退货');

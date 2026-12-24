@@ -11,6 +11,8 @@ const MAX_BYTES = 3_000_000;
 const TIMEOUT_MS = 12_000;
 const MAX_REDIRECTS = 5;
 const MAX_DETAIL = 400;
+/** Of each, scripts named like ours and policies in the page. All policies are held against every script. */
+const MAX_FOUND = 20;
 
 /** What a check has to know about this server. */
 export interface Installation {
@@ -233,14 +235,20 @@ function readPage(html: string, page: URL) {
     const { tag, attrs, end } = readTag(html, at + 1, ATTRIBUTES, 20_000);
     const start = at;
     at = end;
-    if (tag === 'meta' && /^content-security-policy$/i.test(attrs['http-equiv']?.trim() ?? '')) {
+    if (
+      tag === 'meta' &&
+      policies.length < MAX_FOUND &&
+      /^content-security-policy$/i.test(attrs['http-equiv']?.trim() ?? '')
+    ) {
       policies.push(parsePolicy(attrs.content ?? ''));
     } else if (tag === 'base' && attrs.href && !hasBase) {
       hasBase = true;
       if (URL.canParse(attrs.href, page)) base = new URL(attrs.href, page).href;
     }
     if (tag === 'script') {
-      scripts.push({ attrs, policiesBefore: policies.length });
+      if (scripts.length < MAX_FOUND && attrs.src?.includes('popbell.js')) {
+        scripts.push({ attrs, policiesBefore: policies.length });
+      }
       findManager(attrs.src ?? '');
     }
     if (!OPAQUE.test(tag)) continue;

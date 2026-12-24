@@ -518,7 +518,6 @@ function copyDatabase(source: string, target: string): Promise<void> {
 
 function backupRoute(app: Hono<AdminEnv>, { config, db, log }: Services): void {
   let busy = false;
-  removeLeftovers(config.dataDir);
 
   const problem = async (): Promise<BackupCheck['problem']> => {
     if (busy) return 'busy';
@@ -580,7 +579,8 @@ function backupRoute(app: Hono<AdminEnv>, { config, db, log }: Services): void {
   });
 }
 
-function removeLeftovers(dataDir: string): void {
+/** Copies that a server left behind when it was killed. Only at the start: later one may be being written. */
+export function removeBackupLeftovers(dataDir: string): void {
   let names: string[];
   try {
     names = readdirSync(dataDir);

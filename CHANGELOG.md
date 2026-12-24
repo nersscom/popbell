@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.2
+
+- Popbell recognises more ways of asking about prices, stock, bookings, trials and offers, and so asks more of the visitors who may want to buy for their contact details.
+- The console, the notifications and the guides now say that a lead or “May buy” is a guess from the words a visitor used, and not a fact.
+- The answers and settings of the websites that come with Popbell are updated with each release. Whatever you have changed, switched off or deleted stays as it is.
+
+### Security
+
+The code was reviewed as a whole for this release. These are the changes that came out of it:
+
+- When someone is made an owner, links for choosing a password that were created for them before no longer work.
+- A signed-in visitor whom your team has blocked can no longer lift the block by deleting the conversation.
+- An answer with a very long run of spaces in a heading or a table no longer freezes the page.
+- A page made for the purpose can no longer stop the server while the installation is checked, or use the built-in browser to send large amounts of data.
+- An API key with a line break in it is refused, and no longer appears in the log.
+- Exported spreadsheets also protect cells that begin with spaces or full-width characters before a formula sign.
+- Looking at the trial console can no longer interrupt a backup that is being made.
+- The release archive never includes the Compose file of whoever packs it, and the log contains no control characters.
+
 ## 0.7.1
 
 - When every AI model is down, questions that the search finds nothing for now appear under Unanswered questions.

@@ -374,7 +374,15 @@ export function createLlm(deps: {
 
   /** An omitted key is kept only for the same host: a stored key must not travel to a new address. */
   function nextKey(input: string | undefined, before: Endpoint, storedKey: string, baseUrl: string): string {
-    if (input) return encryptSecret(config.secret, input.trim());
+    const key = input?.trim();
+    if (key && /[\s\p{Cc}]/u.test(key)) {
+      throw new HttpError(
+        400,
+        'bad_request',
+        'The API key has a space or a line break in it. Copy it again.',
+      );
+    }
+    if (input) return encryptSecret(config.secret, key!);
     if (input === '' || !before.apiKey) return '';
     return origin(before.baseUrl) === origin(baseUrl) ? storedKey : '';
   }

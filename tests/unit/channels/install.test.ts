@@ -95,6 +95,11 @@ describe('finding the script', () => {
     check('<!--'.repeat(200_000));
     check('<title>'.repeat(200_000));
     check('<a'.repeat(300_000));
+    // Every script that is kept out by one policy is held against all of them.
+    const none = '<meta http-equiv=content-security-policy content="script-src \'none\'">';
+    const policy = `<meta http-equiv=content-security-policy content="script-src ${SERVER}">`;
+    expect(check((policy + TAG).repeat(3_000) + none + TAG)).toMatch(/^ok/);
+    expect(check(none + (policy + TAG).repeat(3_000))).toMatch(/^csp/);
     expect(performance.now() - started).toBeLessThan(2000);
   });
 });

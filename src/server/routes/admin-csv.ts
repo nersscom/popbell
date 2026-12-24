@@ -34,8 +34,8 @@ export function parseCsv(input: string, delimiter = ','): string[][] {
   return rows;
 }
 
-/** A spreadsheet takes a cell that starts like this for a formula. */
-const FORMULA_LIKE = /^'*[=+\-@\t\r]/;
+/** A spreadsheet may take a cell that starts like this for a formula, also after spaces or in full-width characters. */
+const FORMULA_LIKE = /^(?:'*[\t\r]|['\s\p{Cf}]*[=+\-@＝＋－＠])/u;
 /**
  * In many countries spreadsheets split a file at ";", and some split it at tabs. Our quotes are then in the middle of
  * a cell and mean nothing, so a text falls apart there and at its line breaks, and any part can start a formula. Only
