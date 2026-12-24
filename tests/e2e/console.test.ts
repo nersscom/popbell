@@ -582,10 +582,18 @@ it('takes the number on a button from anywhere on the page, for the question tha
   await page.keyboard.press('1');
   expect(settled).toEqual([]);
 
+  // The key works from the moment its number is on the screen.
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      if (!document.querySelector('.ask.is-open kbd')) return;
+      seen.disconnect();
+      // Nothing in the question has the focus yet.
+      if (document.activeElement?.closest('.ask')) return;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    });
+    seen.observe(document, { subtree: true, childList: true, attributes: true });
+  });
   await page.reload();
-  await expect.poll(open).toEqual(['Question 0?']);
-  expect(await page.evaluate(() => document.activeElement?.closest('.ask'))).toBeNull();
-  await page.keyboard.press('1');
   await expect.poll(() => settled).toEqual(['q0 {"option":0}']);
   expect(problems).toEqual([]);
   await page.context().close();

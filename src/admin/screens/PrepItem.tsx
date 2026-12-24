@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { AdminSite, PrepDecision, PrepItem } from '../../shared/api.ts';
 import { describeError, t } from '../i18n/index.ts';
 import { api } from '../lib/api.ts';
@@ -102,7 +102,7 @@ export function PrepItemRow({
     if (!offered[choice] || !isInView(row.current!.querySelectorAll('kbd')[choice])) return;
     settle({ option: choice });
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!expanded) return;
     const listen = (e: KeyboardEvent) => onKey.current(e);
     document.addEventListener('keydown', listen);
