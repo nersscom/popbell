@@ -67,8 +67,8 @@ export async function draftReply(
     if (isEmpty || draft?.text === '') {
       // Once more in the website's words, as for an answer.
       const request = rephraseRequest(db, { site, question, turns, pageTitle: page.title });
-      const searches = readSearches((await call(deps, site, request, REPHRASE_MS, closing)) ?? '');
-      const wider = searches?.length ? await look(searches) : material;
+      const { searches } = readSearches((await call(deps, site, request, REPHRASE_MS, closing)) ?? '');
+      const wider = searches.length ? await look(searches) : material;
       const seen = new Set(material.passages.map(({ text }) => text));
       if (wider.passages.some(({ text }) => !seen.has(text))) {
         material = wider;

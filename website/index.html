@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popbell: open-source AI chatbot for your website</title>
-<meta name="description" content="An open-source assistant that answers visitors from your own pages and marks the sentence each answer comes from. Runs on your own server with Docker.">
+<title>Popbell: lightweight open-source AI chatbot for small websites</title>
+<meta name="description" content="A lightweight open-source chatbot for small websites, apps and shop screens. Answers from your own pages, in the visitor’s language. Usually online in under half an hour.">
 <link rel="canonical" href="https://popbell.dev/">
 <link rel="alternate" hreflang="en" href="https://popbell.dev/">
 <link rel="alternate" hreflang="zh" href="https://popbell.dev/zh.html">
 <link rel="alternate" hreflang="x-default" href="https://popbell.dev/">
-<meta property="og:title" content="Popbell: open-source AI chatbot for your website">
-<meta property="og:description" content="It answers visitors from your own pages and marks the sentence each answer comes from. Free under the MIT license, on your own server.">
+<meta property="og:title" content="Popbell: lightweight open-source AI chatbot for small websites">
+<meta property="og:description" content="It answers visitors from your own pages and marks the sentence each answer comes from. A small website is usually online in under half an hour. Free under the MIT license.">
 <meta property="og:image" content="https://popbell.dev/images/en/share.png">
 <meta property="og:url" content="https://popbell.dev/">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,7 +36,7 @@
 <h1>Add support chat to your website with one line, and <mark>highlight the exact quote</mark> on the page</h1>
 </div>
 <div class="hero-more">
-<p class="lead">Popbell runs on your own server. It reads your website and documents, writes answers to the questions visitors are likely to ask, and leaves the unclear ones to you. Visitors can also ask for a person, and your team takes over in the same chat.</p>
+<p class="lead">Popbell is a lightweight, open-source support chat for small and medium-sized websites, apps, and screens in shops. It runs on your own server, reads your website and documents, writes answers to the questions visitors are likely to ask, and leaves the unclear ones to you. Visitors can also ask for a person, and your team takes over in the same chat.</p>
 <p class="go"><a class="button" href="/demo/">Open the demo shop</a><a href="#install">See how to self-host</a></p>
 </div>
 <figure class="show">
@@ -120,6 +120,51 @@
 
 
 
+
+<section id="quick" class="wrap sec split">
+<div class="say">
+<h2>A small website is usually online in under half an hour</h2>
+<p>You enter the address, and Popbell reads the pages and writes the FAQ. You settle the few questions it isn’t sure about and paste one line of code. An AI agent of your own can do the installation and the knowledge base for you.</p>
+<p class="more"><a href="https://github.com/nersscom/popbell#let-an-ai-agent-install-it">Two texts to give to your agent</a><a href="details.html#install">How to install it</a></p>
+</div>
+<div class="times">
+<dl>
+<div><dt>Download, install, start</dt><dd>34 s</dd></div>
+<div><dt>Read 8 pages</dt><dd>3 s</dd></div>
+<div><dt>Prep: 39 questions, 34 of them answered</dt><dd>1 min 50 s</dd></div>
+<div><dt>Settle what was unclear, turn on the chat page, ask 8 questions</dt><dd>27 s</dd></div>
+<div><dt>A made-up bicycle shop, in total</dt><dd>2 min 54 s</dd></div>
+</dl>
+<p>A real product website with 10 pages and much more text took 17 min 25 s. An AI agent did both from the public documentation, with Qwen4 35B on our own server, on December 25, 2026. Not included: DNS, choosing the password, making the API key and pasting the line of code.</p>
+</div>
+</section>
+
+<section id="places" class="band">
+<div class="wrap sec">
+<div class="say pair">
+<div>
+<h2>It also works in apps, mini programs, and on a screen in your shop</h2>
+</div>
+<div>
+<p>You prepare the content once. The website, your app, a WeChat mini program and the chat page all use the same knowledge base. In a shop, a tablet with internet access is enough: open the chat page full screen, and customers ask about prices, opening hours and returns. Without a website, send a link or print a QR code.</p>
+<p class="more"><a href="guides/chat-on-a-shop-screen.html">Set up a screen in a shop, and clear it between customers</a><a href="guides/chat-in-your-app.html">Put it into an app</a></p>
+</div>
+</div>
+<figure class="shot mid"><div class="phone"><div class="pic" data-shot="screen"><img src="images/en/screen.webp" srcset="images/en/screen-1200.webp 1200w, images/en/screen.webp 2048w" sizes="(max-width: 1000px) 92vw, 920px" width="2048" height="1320" loading="lazy" alt="The chat page fills the screen of a tablet. A customer asks for the difference between the G1 and the G2. Below are the answer, its source and more questions to tap."></div></div></figure>
+</div>
+</section>
+
+<section id="languages" class="wrap sec split">
+<div class="say">
+<h2>Visitors get answers in their own language, even if your pages are only in English</h2>
+<p>Somebody asks in Japanese, French or Chinese. With an AI model connected, Popbell looks for the passage in your English text and answers in the language of the question. You don’t have to translate your website first. The buttons and hints of the chat window are in English and Chinese, and how good the answers are depends on the model.</p>
+<ol class="notes">
+<li>A visitor from Japan asks how long 200 g take, and reads the answer in Japanese.</li>
+<li>The source is still the passage on the English page, one tap away.</li>
+</ol>
+</div>
+<figure class="shot narrow"><div class="phone"><div class="pic" data-shot="foreign-s"><img src="images/en/foreign-s.webp" width="840" height="774" loading="lazy" alt="The chat window on a phone. A visitor asks in Japanese how long it takes to roast 200 g in the G2. The answer is in Japanese, and the source below it is the English passage “How long a roast takes”."><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div></figure>
+</section>
 
 <section id="honest" class="wrap sec">
 <div class="say pair">
@@ -301,7 +346,7 @@
 <div class="split">
 <div class="say">
 <h2>One command installs it on your server, and one line of code adds it to your website</h2>
-<p>You need a Linux server with 1 GB of memory and Docker, and a domain that points to it. The script gets the HTTPS certificate and renews it. You don’t need a key for an AI model yet. The line of code works with plain HTML, WordPress, Shopify, Vue and React. There is also a chat page with its own link and QR code, and a way into WeChat mini programs and iOS, Android and HarmonyOS apps.</p>
+<p>You need a Linux server with 1 GB of memory and Docker, and a domain that points to it. The script gets the HTTPS certificate and renews it. You don’t need a key for an AI model yet. The line of code works with plain HTML, WordPress, Shopify, Vue and React.</p>
 <p class="more"><a href="details.html#install">How to install it, or try it on your own computer</a></p>
 </div>
 <div class="code">
@@ -365,7 +410,7 @@ cd popbell
 </div>
 <div class="arch-box small arch-in">
 <p class="arch-tab">Where visitors can ask</p>
-<p>In a small window, a sidebar or an ask box on your website, on a chat page with its own link and QR code, in a WeChat mini program, and in iOS, Android and HarmonyOS apps.</p>
+<p>In a small window, a sidebar or an ask box on your website, on a chat page (a link, a QR code or a screen in a shop), in a WeChat mini program, and in iOS, Android and HarmonyOS apps.</p>
 </div>
 <div class="arch-box small arch-staff">
 <p class="arch-tab">Admin console (in browser)</p>
@@ -408,7 +453,6 @@ cd popbell
 <li>It can’t place or change orders, or track parcels.</li>
 <li>It runs on one server. A website that needs several to handle its visitors needs something else.</li>
 <li>AI models make mistakes. Visitors can check the source below an answer, and if you save the right answer as an FAQ, Popbell gives yours when the same question comes up again.</li>
-<li>The chat window and the console are in English and Chinese. How well it answers in other languages depends on the model.</li>
 </ul>
 <p class="more"><a href="details.html#limits">More on wrong answers, data and limits</a></p>
 </div>

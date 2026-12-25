@@ -17,6 +17,19 @@
 :lang(en) [data-shot="channels-s"] img {
   aspect-ratio: 420 / 564;
 }
+:lang(en) [data-shot="foreign-s"] {
+  --y1: 48.7%;
+  --l1: 4;
+  --r1: 0;
+  --o1: 1;
+  --y2: 91.4%;
+  --l2: 4;
+  --r2: 0;
+  --o2: 1;
+}
+:lang(en) [data-shot="foreign-s"] img {
+  aspect-ratio: 420 / 387;
+}
 :lang(en) [data-shot="gaps"] {
   --y1: 29.7%;
   --l1: 3.8;
@@ -167,6 +180,19 @@
 :lang(zh) [data-shot="channels-s"] img {
   aspect-ratio: 420 / 564;
 }
+:lang(zh) [data-shot="foreign-s"] {
+  --y1: 37.4%;
+  --l1: 4;
+  --r1: 0;
+  --o1: 1;
+  --y2: 93.4%;
+  --l2: 4;
+  --r2: 0;
+  --o2: 1;
+}
+:lang(zh) [data-shot="foreign-s"] img {
+  aspect-ratio: 420 / 504;
+}
 :lang(zh) [data-shot="gaps"] {
   --y1: 23.2%;
   --l1: 3.8;
@@ -309,6 +335,19 @@
   :lang(en) [data-shot="channels"] img {
     aspect-ratio: 420 / 564;
   }
+  :lang(en) [data-shot="foreign"] {
+    --y1: 48.7%;
+    --l1: 4;
+    --r1: 0;
+    --o1: 1;
+    --y2: 91.4%;
+    --l2: 4;
+    --r2: 0;
+    --o2: 1;
+  }
+  :lang(en) [data-shot="foreign"] img {
+    aspect-ratio: 420 / 387;
+  }
   :lang(en) [data-shot="gaps"] {
     --y1: 54.7%;
     --l1: 3.3;
@@ -384,6 +423,19 @@
   }
   :lang(zh) [data-shot="channels"] img {
     aspect-ratio: 420 / 564;
+  }
+  :lang(zh) [data-shot="foreign"] {
+    --y1: 37.4%;
+    --l1: 4;
+    --r1: 0;
+    --o1: 1;
+    --y2: 93.4%;
+    --l2: 4;
+    --r2: 0;
+    --o2: 1;
+  }
+  :lang(zh) [data-shot="foreign"] img {
+    aspect-ratio: 420 / 504;
   }
   :lang(zh) [data-shot="gaps"] {
     --y1: 54.7%;

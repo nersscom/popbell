@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { markDirty, type Question } from './store.ts';
 
 export interface Loaded<T> {
@@ -36,7 +36,8 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, deps: unkn
 /** Registers unsaved work, so that leaving the page asks first: `question`, or whether to discard what was typed. */
 export function useDirty(dirty: boolean, question?: () => Question): void {
   const key = useRef<symbol>(Symbol());
-  useEffect(() => {
+  // Before the page is painted: nobody may leave between seeing something and its being guarded.
+  useLayoutEffect(() => {
     markDirty(key.current, dirty, question);
     return () => markDirty(key.current, false);
   }, [dirty]);

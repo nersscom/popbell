@@ -237,6 +237,24 @@ describe('the chat page', () => {
     await close();
   });
 
+  // A screen in a shop: the browser deletes what is stored and loads the page again before the next customer. The
+  // tab stays, and with it the copy of the conversation that is there to show it at once after a reload.
+  it('shows nothing of the last conversation once the browser has deleted it', async () => {
+    const { page, close } = await visit('', {});
+    await ask(page, '车架保修多久？');
+    await expect.poll(() => page.locator('.a').innerText()).toContain('10 年');
+    await page.reload();
+    await expect.poll(() => page.locator('.a').innerText()).toContain('10 年');
+
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.locator('main.page textarea').waitFor();
+    expect(await page.locator('.a').count()).toBe(0);
+    await page.waitForTimeout(800);
+    expect(await page.locator('main.page').innerText()).not.toContain('10 年');
+    await close();
+  });
+
   it('says so when it is switched off, and when the server cannot be reached', async () => {
     await configure({ channels: { page: false } });
     const context = await newContext(PHONE);

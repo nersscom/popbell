@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popbell（泡贝）：开源的网站 AI 客服，自己部署</title>
-<meta name="description" content="开源免费的网站 AI 客服，装在自己的服务器上，按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。支持 DeepSeek、千问和本地模型，也能转人工。">
+<title>Popbell（泡贝）：轻量的开源 AI 客服，适合中小网站、App 和小程序</title>
+<meta name="description" content="轻量的开源 AI 客服，适合中小网站、App、小程序和店里的屏幕。按你网页和文档里写的回答，支持多种语言，小网站通常半小时以内就能上线。装在自己的服务器上，可以接 DeepSeek、千问和本地模型。">
 <link rel="canonical" href="https://popbell.dev/zh.html">
 <link rel="alternate" hreflang="en" href="https://popbell.dev/">
 <link rel="alternate" hreflang="zh" href="https://popbell.dev/zh.html">
 <link rel="alternate" hreflang="x-default" href="https://popbell.dev/">
-<meta property="og:title" content="Popbell（泡贝）：开源的网站 AI 客服，自己部署">
-<meta property="og:description" content="按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。开源免费，装在自己的服务器上。">
+<meta property="og:title" content="Popbell（泡贝）：轻量的开源 AI 客服，适合中小网站、App 和小程序">
+<meta property="og:description" content="按你网页和文档里写的回答访客，点一下出处就能看到原文那句话。小网站通常半小时以内就能上线，开源免费，装在自己的服务器上。">
 <meta property="og:image" content="https://popbell.dev/images/zh/share.png">
 <meta property="og:url" content="https://popbell.dev/zh.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,7 +36,7 @@
 <h1>一行代码就能<wbr>给网站加上客服，<wbr>回答直接把<wbr><mark>网页原话标黄</mark></h1>
 </div>
 <div class="hero-more">
-<p class="lead">Popbell 装在你自己的服务器上。它读完你的网页和文档，把访客可能会问的问题列出来，对照原文写好答案，拿不准的留给你定。访客想找人，同事可以在同一个窗口里接着聊。</p>
+<p class="lead">Popbell 是轻量的开源 AI 客服，适合中小网站、App、小程序和店里的屏幕，装在你自己的服务器上。它读完你的网页和文档，把访客可能会问的问题列出来，对照原文写好答案，拿不准的留给你定。访客想找人，同事可以在同一个窗口里接着聊。</p>
 <p class="go"><a class="button" href="/demo/zh/">打开演示商店</a><a href="#install">看怎么装到自己服务器</a></p>
 </div>
 <figure class="show">
@@ -120,6 +120,51 @@
 
 
 
+
+<section id="quick" class="wrap sec split">
+<div class="say">
+<h2>小网站从安装到上线，<wbr>通常半小时以内</h2>
+<p>填上网址，它自己读网页、写常见问答，你只要处理它拿不准的几条，再贴一行代码。安装和准备知识库，也可以交给你自己的 AI 智能体来做。</p>
+<p class="more"><a href="https://github.com/nersscom/popbell/blob/main/README.zh.md#让-ai-智能体来装">交给智能体的两段话</a><a href="details.zh.html#install">怎么安装</a></p>
+</div>
+<div class="times">
+<dl>
+<div><dt>下载、安装、启动</dt><dd>34 秒</dd></div>
+<div><dt>读完 8 个网页</dt><dd>3 秒</dd></div>
+<div><dt>备课：39 个问题，写好 34 个答案</dt><dd>1 分 50 秒</dd></div>
+<div><dt>处理拿不准的，打开聊天页，试问 8 个问题</dt><dd>27 秒</dd></div>
+<div><dt>一家虚构的修车店，一共</dt><dd>2 分 54 秒</dd></div>
+</dl>
+<p>换成一个真实的产品网站，10 个网页，字多得多，一共用了 17 分 25 秒。两次都由智能体照着公开的说明来做，用的是我们自己服务器上的千问4 35B，2026 年 12 月 25 日测的。解析域名、设密码、开密钥和贴代码的时间没有算在内。</p>
+</div>
+</section>
+
+<section id="places" class="band">
+<div class="wrap sec">
+<div class="say pair">
+<div>
+<h2>除了网站，<wbr>也能放进 App、<wbr>小程序和<wbr>店里的屏幕</h2>
+</div>
+<div>
+<p>内容只准备一份，网站、App、微信小程序和聊天页用的是同一个知识库。店里有一台能上网的平板就行，浏览器全屏打开聊天页，顾客自己问价格、营业时间和退换。没有网站也可以，发链接或贴二维码。</p>
+<p class="more"><a href="guides/chat-on-a-shop-screen.zh.html">店里的屏幕怎么设，换人时怎么清掉对话</a><a href="guides/chat-in-your-app.zh.html">放进 App</a><a href="guides/wechat-mini-program-chat.zh.html">放进小程序</a></p>
+</div>
+</div>
+<figure class="shot mid"><div class="phone"><div class="pic" data-shot="screen"><img src="images/zh/screen.webp" srcset="images/zh/screen-1200.webp 1200w, images/zh/screen.webp 2048w" sizes="(max-width: 1000px) 92vw, 920px" width="2048" height="1320" loading="lazy" alt="聊天页占满一台平板的屏幕。顾客问 G1 和 G2 有什么区别，下面是回答、出处和几个可以接着点的问题。"></div></div></figure>
+</div>
+</section>
+
+<section id="languages" class="wrap sec split">
+<div class="say">
+<h2>资料只有中文，<wbr>也能用访客的语言<wbr>回答</h2>
+<p>访客用英语、日语或法语来问，接了大模型的 Popbell 会先在你的中文资料里找依据，再用他的语言回答。你不用先把网站翻译一遍。对话窗口的按钮和提示只有中文和英文，答得好不好也要看你接的模型。</p>
+<ol class="notes">
+<li>法国访客问 200 克要烘几分钟，得到法语的回答。</li>
+<li>出处仍然是中文网页上的那一段，点一下就能核对。</li>
+</ol>
+</div>
+<figure class="shot narrow"><div class="phone"><div class="pic" data-shot="foreign-s"><img src="images/zh/foreign-s.webp" width="840" height="1008" loading="lazy" alt="手机上的问答窗口。访客用法语问用 G2 烘 200 克要几分钟，助手用法语回答，下面的出处是中文网页上的“烘多久”。"><b class="dot d1" aria-hidden="true">1</b><b class="dot d2" aria-hidden="true">2</b></div></div></figure>
+</section>
 
 <section id="honest" class="wrap sec">
 <div class="say pair">
@@ -300,7 +345,7 @@
 <div class="split">
 <div class="say">
 <h2>服务器上<wbr>一条命令装好，<wbr>网站上<wbr>贴一行代码</h2>
-<p>你要有一台装了 Docker 的 Linux 服务器，1 GB 内存就够，再把一个域名解析过去。服务器在中国大陆的，域名要先备案。HTTPS 证书由脚本申请和续期，大模型的密钥可以以后再填。那行代码在 HTML、WordPress、Shopify、Vue 和 React 做的网站上都能用。没有网站，可以单独开一个聊天页，发链接或二维码；也可以接进微信小程序和 iOS、Android、鸿蒙 App。</p>
+<p>你要有一台装了 Docker 的 Linux 服务器，1 GB 内存就够，再把一个域名解析过去。服务器在中国大陆的，域名要先备案。HTTPS 证书由脚本申请和续期，大模型的密钥可以以后再填。那行代码在 HTML、WordPress、Shopify、Vue 和 React 做的网站上都能用。</p>
 <p class="more"><a href="details.zh.html#install">怎么安装，怎么先在自己电脑上试</a></p>
 </div>
 <div class="code">
@@ -363,7 +408,7 @@ cd popbell
 </div>
 <div class="arch-box small arch-in">
 <p class="arch-tab">访客在哪里问</p>
-<p>网站上的小窗口、侧边栏和提问框，单独的聊天页（有链接和二维码），微信小程序，iOS、Android 和鸿蒙 App。</p>
+<p>网站上的小窗口、侧边栏和提问框，单独的聊天页（链接、二维码或店里的屏幕），微信小程序，iOS、Android 和鸿蒙 App。</p>
 </div>
 <div class="arch-box small arch-staff">
 <p class="arch-tab">管理后台（浏览器打开）</p>
@@ -406,7 +451,6 @@ cd popbell
 <li>它不能替访客下单、改订单，也不能查物流。</li>
 <li>它只能在一台服务器上运行，访问量大到要几台机器分担的网站不适合用。</li>
 <li>大模型会有答错的时候，访客可以点出处核对。你把正确的答案写成常见问答，以后同样的问题就按你写的回答。</li>
-<li>对话窗口和后台有中文、英文两套界面。访客用别的语言提问，答得好不好要看你接的大模型。</li>
 </ul>
 <p class="more"><a href="details.zh.html#limits">答错了怎么办、数据去哪里、有人恶意刷怎么办</a></p>
 </div>

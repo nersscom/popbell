@@ -1,8 +1,8 @@
 {
   "name": "popbell",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
-  "description": "A chat window for your website that answers visitors from your own pages. Open source, on your own server.",
+  "description": "Lightweight, open-source AI support chat for small websites, apps, mini programs and shop screens. Reads your pages, writes the FAQ and answers with sources, in the visitor’s language. Self-hosted: one Node process, one SQLite file.",
   "keywords": [
     "customer-support",
     "live-chat",
@@ -10,7 +10,10 @@
     "knowledge-base",
     "rag",
     "self-hosted",
-    "sqlite"
+    "sqlite",
+    "multilingual",
+    "kiosk",
+    "small-business"
   ],
   "homepage": "https://popbell.dev",
   "repository": {

@@ -8,6 +8,7 @@ The same assistant can sit on your website, be a link you send, fill part of a p
 |---|---|---|
 | Every page of a website | [One line of code](#on-a-website-one-line-of-code) | Access to the page template |
 | Chats, posters, account menus | [A link or QR code](#without-a-page-to-edit-send-a-link) | Nothing |
+| A tablet or touch screen in a shop | [The chat page, full screen](#on-a-tablet-or-touch-screen-in-a-shop) | A screen with internet access |
 | Part of a page | [An iframe](#inside-part-of-a-page) | Access to the page |
 | WeChat mini program | [A native component](#in-a-wechat-mini-program) | A company account, a domain with an ICP filing |
 | iOS, Android, HarmonyOS, desktop | [Open the chat page](#in-your-own-app) | One small file per platform |
@@ -150,6 +151,15 @@ Spaces and special characters have to be encoded. `encodeURIComponent('How do I 
 ### Menu of a WeChat official account
 
 In the WeChat admin platform, open 内容与互动 → 自定义菜单 (Content and interaction, Custom menu), add an item that opens a web page (跳转网页), and enter the link. Subscription accounts that are not verified cannot link to other websites from the menu. They can put the QR code into an automatic reply or an article.
+
+### On a tablet or touch screen in a shop
+
+Open the link full screen in the browser of the screen, for example `https://popbell.example.com/chat/site_xxx?title=Screen%20in%20the%20shop`. Two things need a decision before customers use it:
+
+- **The next customer must not see what the one before asked.** The chat page keeps the conversation and does not clear itself. “New conversation” in its menu deletes it, also on the server. A kiosk browser can do it after some time without input: it has to delete the web storage and load the link again.
+- **All questions come from one IP address.** The defaults are 15 per minute and 200 per day for one address. Raise them in the settings under “Usage and abuse protection” if your shop is busy.
+
+A tap on a source unfolds the passage, and “Open original” opens the web page in a new tab, so make sure that the browser finds its way back. [This guide](https://popbell.dev/guides/chat-on-a-shop-screen.html) names the settings of two kiosk browsers.
 
 ## Inside part of a page
 

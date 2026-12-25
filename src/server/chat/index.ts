@@ -466,10 +466,17 @@ export function createChat(deps: ChatDeps): Chat {
       return outcome === 'forgotten' ? null : outcome;
     };
     const asked = { site, page, onPage, turns, today };
+    /** The question in the language of the website, once a visitor who writes in another one has been understood. */
+    let restated: string | undefined;
     const write = (found: Material, onMiss?: OnMiss) =>
       heard
         ? writeReviewed(heard, found)
-        : writeOn(live, buildRequest({ ...asked, material: found, question, replyIn }), found, onMiss);
+        : writeOn(
+            live,
+            buildRequest({ ...asked, material: found, question, replyIn, restated }),
+            found,
+            onMiss,
+          );
     const inOriginal = async (text: string, translate: boolean): Promise<Said> =>
       (await soon('original', () => heard!.original(text, translate), signal)) ?? { text };
     /** The answer in the visitor's language. Nobody sees it before it has passed the review. */
@@ -540,14 +547,13 @@ export function createChat(deps: ChatDeps): Chat {
           return null;
         }
         const pageTitle = onPage ? (known?.title ?? page.title) : '';
-        const searches = await rephrase(
-          live,
-          site,
-          rephraseRequest(db, { site, question, turns, pageTitle }),
-        );
-        unrelated = searches === null;
-        if (searches === 'failed') return searches;
-        if (!searches?.length) return null;
+        const heardAs = await rephrase(live, site, rephraseRequest(db, { site, question, turns, pageTitle }));
+        if (heardAs === 'failed') return heardAs;
+        const { searches } = heardAs;
+        unrelated = heardAs.isUnrelated;
+        if (!searches.length) return null;
+        // The first line is the question itself then, see rephraseRequest.
+        if (isInAnotherLanguage(question, tag, [searches[0]!])) restated = searches[0];
         const wider = await look(searches);
         const seen = new Set(material.passages.map(({ text }) => text));
         return wider.passages.some(({ text }) => !seen.has(text)) || (material.isWeak && !wider.isWeak)
@@ -644,7 +650,7 @@ export function createChat(deps: ChatDeps): Chat {
     live: LiveAnswer,
     site: Site,
     request: TextRequest,
-  ): Promise<string[] | null | 'failed'> {
+  ): Promise<ReturnType<typeof readSearches> | 'failed'> {
     const tooSlow = AbortSignal.timeout(REPHRASE_MS);
     const signal = AbortSignal.any([live.controller.signal, tooSlow]);
     let text = '';
@@ -657,7 +663,7 @@ export function createChat(deps: ChatDeps): Chat {
     } catch {
       live.controller.signal.throwIfAborted();
       // A model that works but reasons for long would otherwise be "unavailable" for every such question.
-      return tooSlow.aborted && isAlive ? [] : 'failed';
+      return tooSlow.aborted && isAlive ? readSearches('') : 'failed';
     }
     return text.trim() ? readSearches(text) : 'failed';
   }

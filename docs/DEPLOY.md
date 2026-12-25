@@ -363,6 +363,8 @@ You need Node 22 (22.20 or later), 24 (24.7 or later) or 26. The SQLite interfac
 
 The service runs in the background, keeps its data and log in `data/` and listens on this machine only, while your own proxy does HTTPS. It does not start again after a reboot, so for real use let systemd run it: `./start.sh unit` prints a service file for the current directory, and its first lines say how to enable it.
 
+Without a domain, to try it on this machine only, `./start.sh --no-docker` is enough. The AI model can be entered in the console later. If a script or an AI agent installs Popbell and the model should be there from the start, copy `.env.example` to `.env`, fill in `POPBELL_LLM_BASE_URL`, `POPBELL_LLM_MODEL` and `POPBELL_LLM_API_KEY`, and then run `start.sh`. This works with Docker as well.
+
 `dist/` contains everything and needs no `node_modules` at runtime, so you can also do it all by hand:
 
 ```sh

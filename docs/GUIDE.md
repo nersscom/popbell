@@ -9,6 +9,7 @@ How the parts of Popbell work, and which options and limits they have. The [depl
 | Where | How |
 |---|---|
 | A chat group, a menu, a poster in the shop | Switch on the chat page in the console and get a link and a QR code |
+| A tablet or touch screen in the shop | Open the chat page full screen in a browser, and [decide how it is cleared between customers](INTEGRATE.md#on-a-tablet-or-touch-screen-in-a-shop) |
 | A fixed place in another web page | Embed the chat page in an `<iframe>`; only the websites you allow can do that |
 | An app for iOS, Android, HarmonyOS, Flutter or React Native | Open the chat page in a web view; the [samples](../integrations/app) take care of the close button and external links, and the page tells the app how many messages are unread |
 | A WeChat mini program | Copy the [component](../integrations/wechat-miniprogram) into the project and write one tag in the page |

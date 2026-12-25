@@ -834,6 +834,22 @@ it.skipIf(BROWSER === 'webkit')('copies a new API key on a page without https as
   await page.context().close();
 });
 
+it('asks about a new API key even if somebody leaves at the very moment it appears', async () => {
+  const { page, problems } = await signIn(1440, 'en-US');
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('dialog .key-handover')) return;
+      observer.disconnect();
+      document.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  const secret = await createKey(page, 'In a hurry');
+  await page.getByText(en.keys.closeTitle).waitFor();
+  await page.getByRole('dialog').last().getByRole('button', { name: en.common.cancel, exact: true }).click();
+  expect(await page.locator('dialog .snippet code').innerText()).toBe(secret);
+  expect(problems).toEqual([]);
+});
+
 it('shows the page for API keys to owners only', async () => {
   for (const role of ['editor', 'agent'] as const) {
     const { page, problems } = await signInAs(role, 'en-US');

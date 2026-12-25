@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1
+
+- Short questions in another language, such as “¿Cómo lo instalo?” on a Chinese website, are no longer turned away as if they had nothing to do with the website.
+- The chat page shows nothing of the last conversation once the browser has deleted what it stored. This matters on a screen that customers of a shop share. [A new guide](https://popbell.dev/guides/chat-on-a-shop-screen.html) explains how to set one up.
+- The console asks before you leave a page with a new API key on it, also at the very moment the key appears.
+- The README and the website say more clearly what Popbell is for, how long it takes to get a small website online, and how an AI agent can install it.
+
 ## 0.9.0
 
 0.8.0 was not published on its own, so this release brings its changes as well: API keys and a guide for AI agents, events for monitoring, reports for any period, and a chat window that shows it is working. [The changelog](https://github.com/nersscom/popbell/blob/main/CHANGELOG.md) lists them under 0.8.0.

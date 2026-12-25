@@ -1410,6 +1410,39 @@ figcaption {
 .split > .shot {
   margin-top: 0;
 }
+.shot.narrow {
+  width: min(100%, 420px);
+  margin-inline: auto;
+}
+.say > .notes {
+  margin-top: 28px;
+}
+
+/* How long it took, step by step. */
+.times dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.times dt {
+  flex: 1;
+}
+.times dd {
+  font: 700 20px / 1.2 var(--sans);
+  white-space: nowrap;
+}
+.times dl > div:last-child dd {
+  background: var(--mark, #ffe17a);
+  color: #16201b;
+  padding: 1px 6px;
+}
+.times p {
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
 
 /* What it costs, as the slip that a shop hands over the counter. */
 .bill {

@@ -69,7 +69,7 @@ export function buildRequest(input: {
   replyIn: string;
   /** From `todayOf`. */
   today: string;
-  /** The question in the language of the website, when an extension has translated it. */
+  /** The question in the language of the website, when the visitor asked in another one. */
   restated?: string | undefined;
   /** Our own words, from an extension. */
   rules?: string | undefined;

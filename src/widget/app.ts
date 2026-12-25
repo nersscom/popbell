@@ -912,8 +912,12 @@ export function createWidget(options: Options): Widget {
     speak();
     setPage(describe());
     // Not followed yet: the boot call tells whether the answer is still being written.
-    chat.restore(last.messages);
-    human.restore(last.human);
+    // Without a token the browser has deleted what it had stored, such as a shared screen between two customers.
+    // Then the copy in this tab belongs to somebody else.
+    if (session.token) {
+      chat.restore(last.messages);
+      human.restore(last.human);
+    }
   }
   ui.unsent?.forEach(chat.queue);
   if (last) render(true);

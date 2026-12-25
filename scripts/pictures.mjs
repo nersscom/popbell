@@ -61,6 +61,8 @@ const SIZES = [
   { suffix: '', viewport: { width: 1000, height: 640 } },
   { suffix: '-s', viewport: { width: 420, height: 600 } },
 ];
+/** A tablet in a shop. */
+const SCREEN = { width: 1024, height: 660 };
 /** The picture of the field for contact details on a phone is taller than the others. */
 const LEAD_HEIGHT = 760;
 /**
@@ -413,9 +415,9 @@ async function lead(lang, { suffix, viewport }) {
 }
 
 /** The window from its top to a little below `locator`, ending where no line of text is cut. */
-async function downTo(page, locator) {
+async function downTo(page, locator, below = 30) {
   const bottom = await locator.evaluate((element) => element.getBoundingClientRect().bottom);
-  const clip = { x: 0, y: 0, width: page.viewportSize().width, height: Math.ceil(bottom) + 30 };
+  const clip = { x: 0, y: 0, width: page.viewportSize().width, height: Math.ceil(bottom) + below };
   return { ...clip, height: await page.evaluate(cleanCut, clip) };
 }
 
@@ -427,6 +429,43 @@ async function unknown(lang, { suffix, viewport }) {
   const clip = await downTo(page, marks[1]);
   await mark(page, lang, `unknown${suffix}`, marks, clip);
   await save(page, lang, `unknown${suffix}`, clip);
+}
+
+/** Somebody asks the shop in a language that its pages are not in. Only as on a phone, down to the sources. */
+async function foreign(lang, { suffix, viewport }) {
+  if (!suffix || !wanted('foreign')) return;
+  // Taller, so that the whole answer fits and no button to scroll down lies over it.
+  const page = await visitor(
+    lang,
+    { ...viewport, height: LEAD_HEIGHT },
+    'guide.html',
+    LANGS[lang].foreign.ask,
+  );
+  const marks = [page.locator('.a').last(), page.locator('.src').last()];
+  // Not as far as the buttons under the sources.
+  const clip = await downTo(page, marks[1], 8);
+  await mark(page, lang, `foreign${suffix}`, marks, clip);
+  await save(page, lang, `foreign${suffix}`, clip);
+}
+
+/** The chat page as it fills a tablet in a shop. The demo shops have it switched off, so it is switched on. */
+async function screen(lang, { suffix }) {
+  if (suffix || !wanted('screen')) return;
+  const context = await open(lang, SCREEN);
+  await openShadows(context);
+  const page = await context.newPage();
+  await page.goto(`${base}/chat/${LANGS[lang].site}?lang=${lang}`);
+  await page.waitForFunction(() => window.Popbell);
+  await page.evaluate(
+    (q) =>
+      new Promise((done) => {
+        window.Popbell.push(['on', 'answer', done]);
+        window.Popbell.push(['ask', q]);
+      }),
+    LANGS[lang].onScreen,
+  );
+  await page.waitForTimeout(600);
+  await save(page, lang, 'screen');
 }
 
 /**
@@ -539,6 +578,8 @@ try {
         sidebar(lang, size),
         lead(lang, size),
         unknown(lang, size),
+        foreign(lang, size),
+        screen(lang, size),
         room(lang, size),
         owner(lang, size),
       ]),

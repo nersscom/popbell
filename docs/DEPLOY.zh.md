@@ -363,6 +363,8 @@ React、Vue、Angular 等单页应用，服务器只返回一个空壳，正文�
 
 服务在后台运行，数据和日志在 `data/` 里，只监听本机，由你自己的代理提供 HTTPS。机器重启后它不会自动启动，所以正式使用时交给 systemd。`./start.sh unit` 打印一份按当前目录写好的服务文件，开头几行写着怎么启用。
 
+还没有域名、只想在这台机器上试，运行 `./start.sh --no-docker` 就行。大模型可以以后在后台填。由脚本或智能体来装、想一次装好的，先把 `.env.example` 复制成 `.env`，填上 `POPBELL_LLM_BASE_URL`、`POPBELL_LLM_MODEL` 和 `POPBELL_LLM_API_KEY`，再运行 `start.sh`。用 Docker 时也一样。
+
 `dist/` 是自包含的，运行时不需要 `node_modules`，所以也可以完全手动：
 
 ```sh

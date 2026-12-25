@@ -293,6 +293,9 @@ describe('answer pipeline', () => {
       expect(message).toMatchObject({ mode: 'llm', answered: true, text: 'Le G1 coûte ¥899 [1]' });
       expect(world.knowledge.queries).toContain('G1 单机 价格');
       expect(world.llm.requests).toHaveLength(2);
+      // Models take a short question in another language for one about something else, so they get it in both.
+      const asked = world.llm.requests.at(-1)!.messages.at(-1)!.content;
+      expect(asked).toContain('In the words of the website the question is: "G1 单机 价格"');
     });
 
     it('asks for the question itself in the language of the website, and only when that is another one', async () => {
@@ -311,7 +314,36 @@ describe('answer pipeline', () => {
       const rule =
         "The first line is the visitor's question itself, translated faithfully into Simplified Chinese";
       expect(await told('Quel est le prix du G1 ?', 'fr')).toContain(rule);
-      expect(await told('G1 的价格是多少', 'zh')).not.toContain('The first line is');
+      expect(await told('¿Cómo lo instalo?', 'es')).toContain('add UNRELATED as the last line');
+      const own = await told('G1 的价格是多少', 'zh');
+      expect(own).not.toContain('The first line is');
+      expect(own).toContain('reply just UNRELATED');
+    });
+
+    it('turns a question in another language away only when its translation finds nothing either', async () => {
+      const size = hit({ text: 'G1 下载安装包，双击运行' });
+      world.knowledge.hits = [];
+      world.llm.script = inTurn((req, signal) => {
+        world.knowledge.hits = [size];
+        return says('怎么安装？\n安装包 下载\nUNRELATED')(req, signal);
+      }, says('Descarga el instalador [1]'));
+      const found = await world.answer('¿Cómo lo instalo?');
+      expect(found.message).toMatchObject({
+        mode: 'llm',
+        answered: true,
+        text: 'Descarga el instalador [1]',
+      });
+      expect(world.knowledge.queries).not.toContain('UNRELATED');
+
+      world.knowledge.hits = [];
+      world.llm.script = says('写一首关于大海的诗\nUNRELATED');
+      const { message } = await world.answer('Escribe un poema sobre el mar');
+      expect(message).toMatchObject({
+        mode: 'none',
+        answered: true,
+        text: expect.stringContaining('示例商店'),
+      });
+      expect(world.db.prepare('SELECT * FROM gaps').all()).toEqual([]);
     });
 
     it('replaces an answer that says nothing was found, before anyone has seen it', async () => {

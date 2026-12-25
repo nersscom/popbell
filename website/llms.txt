@@ -1,8 +1,8 @@
 # Popbell
 
-> Popbell is an open-source support chat for websites. It runs on the owner's server, answers visitors from the owner's pages and documents, and shows the sentence each answer is based on. A person can take over a conversation.
+> Popbell is a lightweight, open-source support chat for small and medium-sized websites, apps, WeChat mini programs, and screens in shops. It runs on the owner's server as one Node process with one SQLite file, reads the owner's pages and documents, writes an FAQ from them, and answers visitors in their own language with the sentence each answer is based on. A small website is usually online in under half an hour. A person can take over a conversation.
 
-An AI agent can work in the console of a Popbell server in place of a person: prepare material for Prep, answer open questions and read the operating data. For that, an owner of the server makes an API key in the console. If you were given such a key, read `/agent.md` on that server first, because it fits the version that runs there. This website has a trial console, and it accepts no keys.
+An AI agent can install Popbell from the source code; the README there has the text to give it. It can also work in the console of a Popbell server in place of a person: prepare material for Prep, answer open questions and read the operating data. For that, an owner of the server makes an API key in the console. If you were given such a key, read `/agent.md` on that server first, because it fits the version that runs there. This website has a trial console, and it accepts no keys.
 
 - [Guide for AI agents](https://popbell.dev/agent.md): how to use the console with an API key, and how to prepare good material
 - [给 AI 智能体的说明](https://popbell.dev/agent.zh.md): the same in Chinese
