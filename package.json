@@ -1,6 +1,6 @@
 {
   "name": "popbell",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "description": "Lightweight, open-source AI support chat for small websites, apps, mini programs and shop screens. Reads your pages, writes the FAQ and answers with sources, in the visitor’s language. Self-hosted: one Node process, one SQLite file.",
   "keywords": [

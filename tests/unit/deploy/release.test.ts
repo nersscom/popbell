@@ -98,6 +98,14 @@ describe('the release bundle', () => {
     );
   });
 
+  it('is the version that the deployment guides tell people to run', () => {
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+    for (const guide of ['docs/DEPLOY.md', 'docs/DEPLOY.zh.md']) {
+      const named = readFileSync(guide, 'utf8').match(/(?<=ghcr\.io\/nersscom\/popbell:)[\w.]+/g);
+      expect(named, guide).toEqual([version]);
+    }
+  });
+
   it('keeps of package.json only what running it takes', () => {
     const { scripts, dependencies } = JSON.parse(
       runtimePackage(JSON.parse(readFileSync('package.json', 'utf8'))),

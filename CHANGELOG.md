@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2
+
+- Website: a button leads back to the top of a long page, also after a jump from the menu to a part of it.
+- Website: the title of the English guide to a screen in a shop no longer stands in quotation marks.
+- The deployment guide names an image that exists. The command for running only the image asked for 0.8.0, which was never published.
+
 ## 0.9.1
 
 - Short questions in another language, such as “¿Cómo lo instalo?” on a Chinese website, are no longer turned away as if they had nothing to do with the website.

@@ -378,6 +378,31 @@ it('folds the list of contents of a guide on a phone, copies its code, and marks
   await page.context().close();
 });
 
+it.each([
+  ['/', 'Back to top', 1280],
+  ['/zh.html', '回到顶部', 390],
+  ['/details.html', 'Back to top', 390],
+  ['/guides/install-on-your-server.zh.html', '回到顶部', 1280],
+])('leads back up from far down %s with one click', async (path, name, width) => {
+  const page = await open(path, width);
+  const up = page.locator('.to-top');
+  const top = () => page.evaluate(() => Math.round(scrollY));
+  await page.locator('.launch').waitFor();
+  expect(await up.isVisible()).toBe(false);
+  // As far down as a jump from the menu to a part of the page leads.
+  await page.evaluate(() => scrollTo({ top: 2600, behavior: 'instant' }));
+  await page.getByRole('button', { name, exact: true }).waitFor();
+  // It stands clear of the button of the assistant, and inside the window.
+  const [mine, chat] = await Promise.all([up.boundingBox(), page.locator('.launch').boundingBox()]);
+  expect(mine!.y + mine!.height).toBeLessThan(chat!.y - 4);
+  expect(mine!.x + mine!.width / 2).toBeCloseTo(chat!.x + chat!.width / 2, 0);
+  await up.click();
+  await expect.poll(top, { timeout: 5000 }).toBe(0);
+  await up.waitFor({ state: 'hidden' });
+  expect(await page.evaluate(() => document.activeElement?.className)).toBe('name');
+  await page.context().close();
+});
+
 it('says beside the text of a guide which part is being read', async () => {
   const page = await open('/guides/add-ai-chat-to-your-website.html', 1280);
   const current = () =>

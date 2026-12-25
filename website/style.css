@@ -3200,6 +3200,37 @@ pre {
     border-top: 1px solid var(--line);
   }
 }
+/* The way back up. site.js adds it. It stands above the button of the assistant, in the middle of its width. */
+.to-top {
+  position: fixed;
+  right: 29px;
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px -8px rgba(22, 32, 27, 0.45);
+  color: var(--accent);
+}
+.to-top[hidden] {
+  display: none;
+}
+.to-top:hover {
+  border-color: var(--accent);
+}
+.to-top svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -3231,6 +3262,7 @@ pre {
   .foot,
   .onward,
   .copy,
+  .to-top,
   .go {
     display: none;
   }

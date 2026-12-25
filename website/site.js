@@ -369,6 +369,33 @@ function contents(nav) {
 }
 document.querySelectorAll('.page-nav').forEach(contents);
 
+/** The way back up from far down a page, also after a jump to one of its parts. It stays away on the first screens. */
+function wayUp(head) {
+  const label = document.documentElement.lang.startsWith('zh') ? '回到顶部' : 'Back to top';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'to-top';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  button.hidden = true;
+  button.addEventListener('click', () => {
+    scrollTo({ top: 0 });
+    // The button is about to disappear. Whoever uses the keyboard goes on from the top as well.
+    head.querySelector('a').focus({ preventScroll: true });
+  });
+  document.body.append(button);
+  // The head of the page counts as near until it is a whole window further up.
+  new IntersectionObserver(
+    ([entry]) => {
+      button.hidden = entry.isIntersecting;
+    },
+    { rootMargin: '100% 0px 0px' },
+  ).observe(head);
+}
+if ('IntersectionObserver' in window) wayUp(document.querySelector('.top'));
+
 /** A button on every block of code of a page of text that copies it. Browsers copy only on pages with HTTPS. */
 function copyButton(pre) {
   const [copy, copied] = document.documentElement.lang.startsWith('zh')

@@ -98,7 +98,14 @@ export function frontMatter(text) {
     found[1].split('\n').map((line) => {
       const colon = line.indexOf(': ');
       if (colon < 1) throw new Error(`Not "key: value": ${line}`);
-      return [line.slice(0, colon), line.slice(colon + 2).trim()];
+      // GitHub reads these lines as YAML, where a value with a colon in it has to stand in quotation marks.
+      return [
+        line.slice(0, colon),
+        line
+          .slice(colon + 2)
+          .trim()
+          .replace(/^"(.*)"$/, '$1'),
+      ];
     }),
   );
   return { data, body: found[2] };

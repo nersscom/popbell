@@ -49,6 +49,15 @@ describe('Markdown of the guides', () => {
     expect(() => html('```\ncode')).toThrow('no end');
     expect(() => frontMatter('No title')).toThrow('missing');
   });
+
+  it('reads a title with a colon in it, which has to stand in quotation marks, without the marks', () => {
+    expect(frontMatter('---\ntitle: "Kiosk: a screen"\ndescription: The "best" one\n---\nText').data).toEqual(
+      {
+        title: 'Kiosk: a screen',
+        description: 'The "best" one',
+      },
+    );
+  });
 });
 
 describe('guides of the website', () => {
@@ -85,6 +94,7 @@ describe('guides of the website', () => {
     expect(guides.length).toBeGreaterThan(0);
     const long = guides.filter(({ title, description }) => wide(title) > 65 || wide(description) > 170);
     expect(long.map(({ slug, lang }) => `${slug} (${lang})`)).toEqual([]);
+    expect(guides.map(({ title }) => title).filter((title) => title.startsWith('"'))).toEqual([]);
     for (const lang of ['en', 'zh']) {
       const titles = guides.filter((guide) => guide.lang === lang).map(({ title }) => title);
       expect(new Set(titles).size).toBe(titles.length);
